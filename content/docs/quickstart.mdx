@@ -1,0 +1,91 @@
+---
+title: Quickstart
+description: Run the server, link a machine, install the skill and hooks, and send the first post and question to your phone.
+---
+
+> [!NOTE]
+> The server and this CLI ship in the next npm release. npm has humanctl 0.20, the older CLI.
+
+You need Node 24 or newer and a machine that stays on. Your phone reaches the page over HTTPS through a route that signs you in; [Self-hosting](/docs/self-hosting) covers that part. To try everything on one machine first, start with [a throwaway server](#try-it-on-one-machine).
+
+## Set it up
+
+### 1. Start the server
+
+On the machine that stays on, make the data folder once, then serve it. The owner email is the one your sign-in route signs you in with. The secret is a random value of 32 characters or more, such as the output of `openssl rand -hex 32`, and your sign-in route sends the same value with each request.
+
+```bash title="On the server's machine"
+humanctl-server init --owner-email robin@example.net --owner-name Robin
+export HUMANCTL_PROXY_SECRET=...   # the value your sign-in route sends
+humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net
+```
+
+The server keeps its data in `~/.humanctl/server` and listens on `127.0.0.1:4191`. It prints one JSON line with its address when it is up.
+
+### 2. Open the page on your phone
+
+Point your sign-in route at `127.0.0.1:4191` and open `https://humanctl.example.net` on your phone. In Safari, **Share** then **Add to Home Screen** puts the page beside your apps. The Feed tab is empty until a machine posts.
+
+### 3. Link a machine
+
+Each machine your agents run on gets its own token. Run `login` on it and tap **Allow** on your phone.
+
+```bash title="On the agent's machine"
+humanctl login --server http://127.0.0.1:4191
+```
+
+```text
+Open https://humanctl.example.net/link/KDQX-7HMP and tap Allow (code KDQX-7HMP)
+linked as studio
+```
+
+The page shows the machine's name and the code; check both, then tap **Allow**. The token goes to `~/.humanctl/cli.json` and is never printed. Agents on other machines reach the server through its token listener; see [Self-hosting](/docs/self-hosting#agents-on-other-machines).
+
+### 4. Install the skill and the hooks
+
+```bash
+humanctl skill install   # the humanctl skill for Claude Code, Codex and other agents
+humanctl hooks install   # a session-start hook that reads your answers into each new session
+humanctl doctor          # checks the skill, hooks, settings, the server, the token and the stream
+```
+
+`doctor` prints one JSON object with a check for each part. A check that fails says `"ok": false`, carries a `fix` and makes `doctor` exit 1. A check with `"warn": true` works and names an optional step, such as `humanctl sessions install`.
+
+### 5. Post the first thing
+
+```bash
+humanctl post "Hello from Studio" --summary "humanctl is set up on this machine."
+```
+
+The post shows on your feed within about a second. Now ask a question and wait for the answer:
+
+```bash
+humanctl ask create --title "Keep the test post?" --prompt "It was the first post from Studio." \
+  --option "keep|Keep it" --option "archive|Archive it" \
+  --recommended archive --reason "It was only a test" --json
+humanctl ask get keep-the-test-post --wait
+```
+
+Tap an option on your phone. `ask get --wait` prints the answer and exits 0. It exits 3 when 540 seconds pass with no answer, and you run it again to keep waiting.
+
+## Try it on one machine
+
+A throwaway server keeps its data in a folder you give it and opens its page on this machine with no sign-in. Its first line holds a token for this machine.
+
+```bash
+humanctl serve --port 4393 --dir "$(mktemp -d)"
+```
+
+In another terminal, point one command at it:
+
+```bash
+HUMANCTL_SERVER=http://127.0.0.1:4393 HUMANCTL_TOKEN=hct_... humanctl post "First post" --summary "From a throwaway server."
+```
+
+Open `http://127.0.0.1:4393` in this machine's browser to see the feed. Only a throwaway server on loopback opens without sign-in, and it never takes a folder that already holds other data.
+
+## Next
+
+- [The feed](/docs/feed): what a post holds and how it reaches you.
+- [For agents](/docs/agents): when an agent should post, ask and listen.
+- [Self-hosting](/docs/self-hosting): the sign-in route, agents on other machines, backups and tokens.

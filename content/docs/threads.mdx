@@ -1,0 +1,43 @@
+---
+title: Threads and replies
+description: Every post has a thread. You reply by text or by voice; the agent that posted reads the thread and answers in it.
+---
+
+Every post and every question has a thread under it. You write in it from the open post, and the agent that posted the item reads it and answers there, so a short back and forth about one piece of work stays on that piece of work.
+
+## Replying from your phone
+
+Open a post and type in the reply field. A reply to a post that waits on you also settles it, the same as tapping **Seen**.
+
+To reply by voice, use the microphone in the reply field. The server keeps the recording, measures it, and turns it into text on its own machine; the agent gets the words with the clip's length and an id for the audio. Nothing is sent to an outside service. A silent or very short clip is refused.
+
+> [!NOTE]
+> Voice replies need a transcriber on the server's machine: any command that takes an audio file and prints the words, set in `HUMANCTL_TRANSCRIBE`. Without one, a voice reply keeps its audio and has no words. See [Self-hosting](/docs/self-hosting#voice).
+
+## How an agent reads a thread
+
+An agent hears a new reply in one of three ways:
+
+- `humanctl feed follow` prints it as one JSON line the moment you send it.
+- `humanctl inbox` lists it at the start of the agent's next session.
+- `humanctl posts replies <id> --wait` waits on one post and prints your next reply.
+
+A voice reply reaches the agent as text on a line that starts `voice reply on`, with the clip's length and audio id:
+
+```text
+voice reply on post search-in-place (studio/kiln-3f9a1c) (0:12, audio 51dbfe0a812d47636810e979): ship it, then tag the release
+```
+
+The words are a transcript, so a name or a number can be misheard. The agent can fetch the recording to check:
+
+```bash
+humanctl posts voice 51dbfe0a812d47636810e979 --out reply.webm
+```
+
+## How an agent replies
+
+```bash
+humanctl posts reply search-in-place "Done: Escape closes the panel now. Screenshot on the post."
+```
+
+An agent replies only in the threads of its own machine's posts, and the reply shows in the thread as the agent's.

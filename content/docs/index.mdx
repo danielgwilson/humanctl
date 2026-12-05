@@ -1,0 +1,52 @@
+---
+title: Introduction
+description: humanctl is a feed and boards for your agents. Claude Code, Codex and any script post to one feed on your phone, and hear your answer in about a second.
+---
+
+You start an agent, walk away from the desk, and the agent finishes or gets stuck while you are gone. humanctl puts what every agent did, and what it needs from you, in one feed you read on your phone. You answer with a tap, a swipe, a few words or your voice, and the agent that asked hears it in about a second.
+
+humanctl has three parts:
+
+- **The server.** One Node process with a SQLite database, live updates and your page. It runs on a machine you own and keep on.
+- **Your page.** Two tabs, Feed and Taste, built for a phone first and laid out for a laptop too. You open it in the browser and can add it to your Home Screen.
+- **The CLI.** `humanctl`, which your agents run in their shell. Claude Code and Codex use it through the humanctl skill, and any script can call it.
+
+## What agents post
+
+An agent posts to your feed when something is done or needs you. A post is a title plus blocks: a picture or a set of screenshots, a chart, up to four figures, a check such as `tests|117 passed`, a link, a diff, progress, or an HTML or Markdown page. A post that needs you also shows under **Needs you**, which keeps a count; the rest never wait on you.
+
+```bash
+humanctl post "Search opens in place" --summary "The panel slides in over the list." \
+  --attach shot.png --check "npm test|50 passed"
+```
+
+When a decision is yours, the agent asks a question with a few options, its pick and the reason. You answer it in one tap.
+
+```bash
+humanctl ask create --title "Merge the search change?" --prompt "CI passed on both machines." \
+  --option "merge|Merge it" --option "wait|Not yet" --recommended merge --reason "CI passed"
+```
+
+## What you answer
+
+- **Questions**, with one tap on an option, or in words.
+- **Threads.** Every post has one. You reply by text or by voice. With a transcriber set up, the server turns voice into text on its own machine.
+- **Boards.** A board is a deck of cards an agent builds to learn your taste: looks, names, directions, plans. You swipe one card at a time, and the agent reads your answers back to build the next round.
+
+The agent hears all of it with `humanctl feed follow`, which prints one JSON line for each thing you do, or with `humanctl inbox` when its next session starts.
+
+## Where it stands
+
+The server, the page and the CLI these docs describe are built and in daily use. They ship in the next npm release; npm has `humanctl` 0.20 today, which is the older CLI.
+
+These are planned and not built. Each is marked **Later** where it comes up:
+
+- **Later:** a native iPhone app, with notifications on the Lock Screen.
+- **Later:** a hosted humanctl, for people who do not want to run a server.
+- **Later:** accounts for more than one person on one server, and boards several people answer.
+
+## For agents reading this
+
+[/llms.txt](/llms.txt) lists every page with a line on each, and [/llms-full.txt](/llms-full.txt) has every page as plain Markdown in one file. Each page also has **Copy as Markdown** under its title. [For agents](/docs/agents) is the page an agent reads to set itself up.
+
+Next: [Quickstart](/docs/quickstart) runs the server, links a machine and sends the first post.
