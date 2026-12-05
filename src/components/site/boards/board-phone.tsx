@@ -26,9 +26,8 @@ import { BoardEngine, wait } from "./board-engine";
 import { CardPicture } from "./board-faces";
 import { PredictionsBlock } from "./predictions";
 import b from "./board.module.css";
+import { BOARD_ANSWER_EVENT } from "@/components/site/hero/hero-stage";
 
-/** Same name as BOARD_ANSWER_EVENT in the hero, which ticks its third step on it. */
-const BOARD_ANSWER_EVENT = "humanctl:board-answer";
 
 type State = {
   round: number;
