@@ -1,0 +1,142 @@
+/* The chart tile: the app's chart block (packages/ui blocks), bars rolling one day left as a new one grows. */
+.chart {
+  margin-top: 10px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: var(--a-inset);
+  user-select: none;
+}
+.unit {
+  font: 400 13px/18px var(--font-text);
+  letter-spacing: -0.08px;
+  color: var(--a-label2);
+}
+.plot {
+  --plot: 148px;
+  --gap: 5px;
+  --col: calc((100% - 13 * var(--gap)) / 14);
+  position: relative;
+  height: var(--plot);
+  margin: 26px 30px 0 0;
+}
+.gline {
+  position: absolute;
+  left: 0;
+  right: -30px;
+  bottom: calc(var(--plot) * var(--f));
+  height: 1px;
+  transform: scaleY(0.5);
+  transform-origin: 0 100%;
+  background: var(--a-sep);
+}
+.gline em {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  font: 400 13px/14px var(--font-text);
+  font-style: normal;
+  color: var(--a-label2);
+  transform: scaleY(2);
+  transform-origin: 100% 100%;
+  font-variant-numeric: tabular-nums;
+}
+.clip {
+  position: absolute;
+  inset: -1px 0 0;
+  overflow: hidden;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s var(--a-ease);
+}
+.bars > * {
+  flex: 0 0 calc((100% - 13 * var(--gap)) / 14);
+}
+.bars i {
+  display: block;
+  height: calc(var(--plot) * var(--f));
+  min-height: 1px;
+  border-radius: 4px 4px 1px 1px;
+  background: rgba(120, 120, 128, 0.26);
+  transition:
+    height 0.8s var(--a-ease),
+    background-color 0.4s var(--a-ease);
+}
+@media (prefers-color-scheme: dark) {
+  .bars i {
+    background: rgba(120, 120, 128, 0.42);
+  }
+}
+.bars i.on {
+  background: var(--a-tint);
+}
+.chart[data-phase="slide"] .bars {
+  transform: translateX(calc(-1 * (100% - 13 * var(--gap)) / 14 - var(--gap)));
+}
+.chart[data-phase="snap"] .bars,
+.chart[data-phase="snap"] .bars i {
+  transition: none;
+}
+.rule {
+  position: absolute;
+  top: -10px;
+  left: calc(100% - var(--col) / 2);
+  width: 1px;
+  height: calc(var(--plot) * (1 - var(--f)) + 10px);
+  background: var(--a-tint);
+  opacity: 0.9;
+  transition:
+    height 0.8s var(--a-ease),
+    opacity 0.3s var(--a-ease);
+}
+.call {
+  position: absolute;
+  right: 0;
+  top: -36px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  background: var(--a-fill);
+  white-space: nowrap;
+  transition:
+    opacity 0.35s var(--a-ease),
+    transform 0.5s var(--a-ease);
+}
+.call b {
+  font: 600 15px/20px var(--font-text);
+  letter-spacing: -0.23px;
+  font-variant-numeric: tabular-nums;
+}
+.call span {
+  font: 400 13px/18px var(--font-text);
+  color: var(--a-label2);
+}
+.rule[data-on="0"],
+.call[data-on="0"] {
+  opacity: 0;
+}
+.call[data-on="0"] {
+  transform: translateY(3px);
+}
+.axis {
+  margin: 6px 30px 0 0;
+  overflow: hidden;
+  --gap: 5px;
+  font: 400 13px/18px var(--font-text);
+  letter-spacing: -0.08px;
+  color: var(--a-label2);
+}
+.axis .bars {
+  height: 18px;
+  align-items: flex-start;
+}
+.axis .bars span {
+  white-space: nowrap;
+  overflow: visible;
+}

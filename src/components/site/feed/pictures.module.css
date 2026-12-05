@@ -1,0 +1,145 @@
+/* The pictures tile: a set of pages, one page wide, with dots, as the app's images block draws a swipe set. */
+.set {
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  outline: 0.5px solid var(--a-sep);
+  outline-offset: -0.5px;
+  isolation: isolate;
+}
+.track {
+  display: flex;
+  transition: transform 0.7s var(--a-ease);
+}
+.shot {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 196px;
+  padding: 0 16px;
+  background: #f5eee8;
+  color: #3b3129;
+  font-family: var(--font-text);
+  overflow: hidden;
+  letter-spacing: -0.01em;
+}
+.sbar {
+  margin: 0 -16px;
+  padding: 7px 16px 6px;
+  background: #e9e1da;
+  font: 600 11px/13px var(--font-text);
+}
+.sh {
+  display: block;
+  margin-top: 12px;
+  font: 500 19px/23px var(--font-display);
+  letter-spacing: -0.02em;
+}
+.ss {
+  display: block;
+  font: 400 12px/16px var(--font-text);
+  color: #8d7f72;
+}
+.slist {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+.slist > span {
+  position: relative;
+  display: grid;
+  padding: 7px 34px 7px 11px;
+  border-radius: 9px;
+  background: #e6ddd4;
+}
+.slist > span[data-sel="1"] {
+  background: #fffaf5;
+  box-shadow: inset 0 0 0 1.5px #574a3e;
+}
+.slist b {
+  font: 600 13px/16px var(--font-text);
+}
+.slist small {
+  font: 400 11px/14px var(--font-text);
+  color: #8d7f72;
+}
+.slist svg,
+.slist em {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: #574a3e;
+}
+.slist em {
+  width: auto;
+  height: auto;
+  margin-top: -8px;
+  font: 600 13px/16px var(--font-text);
+  font-style: normal;
+}
+.seats {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px 12px;
+  max-width: 214px;
+}
+.seats span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 12px/1 var(--font-text);
+  box-shadow: inset 0 0 0 1.5px #b9aa9b;
+  color: #574a3e;
+}
+.seats span[data-s="taken"] {
+  box-shadow: none;
+  background: #e0d6cc;
+  color: #b3a597;
+}
+.seats span[data-s="me"] {
+  box-shadow: none;
+  background: #574a3e;
+  color: #fff;
+}
+.skey {
+  display: block;
+  margin-top: 12px;
+  font: 400 12px/16px var(--font-text);
+  color: #8d7f72;
+}
+.scta {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  height: 30px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: #574a3e;
+  color: #fff;
+  font: 600 12px/1 var(--font-text);
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin-top: 2px;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--a-label3);
+  transition: background-color 0.35s var(--a-ease);
+}
+.dots i[data-on="1"] {
+  background: var(--a-label);
+}
