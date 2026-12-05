@@ -1,0 +1,48 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 12px;
+  background: var(--code);
+}
+.line code {
+  flex: 1;
+  min-width: 0;
+  font: 400 14.5px/1.45 var(--font-mono);
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.line code::-webkit-scrollbar {
+  display: none;
+}
+.ps {
+  color: var(--ink-3);
+  user-select: none;
+}
+.copy {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.copy:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.copy svg {
+  width: 18px;
+  height: 18px;
+}

@@ -2,14 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "pbs.twimg.com"
-      }
-    ]
-  }
+  // The site, the docs and the old /app page each have their own root layout, so a 404 needs its own page.
+  experimental: {
+    globalNotFound: true,
+  },
 };
 
 export default nextConfig;

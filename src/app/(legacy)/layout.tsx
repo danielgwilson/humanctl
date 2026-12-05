@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fira_Code, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
-import "./globals.css";
+import "./legacy.css";
 
 const display = Fira_Code({
   subsets: ["latin"],

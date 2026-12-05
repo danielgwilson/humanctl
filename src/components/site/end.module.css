@@ -1,0 +1,35 @@
+.end {
+  padding-top: clamp(112px, 13vw, 200px);
+  padding-bottom: clamp(96px, 11vw, 160px);
+}
+.big {
+  font: 700 clamp(44px, 7vw, 104px) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.sub {
+  margin-top: 22px;
+  font: 500 clamp(19px, 1.7vw, 23px) / 1.4 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin-top: 36px;
+}
+.maker {
+  margin-top: 40px;
+  font: 400 15px/1.5 var(--font-text);
+  color: var(--ink-2);
+}
+.maker a {
+  color: var(--ink);
+}
+.maker a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,119 @@
+.head {
+  max-width: 760px;
+}
+.scroller {
+  margin-top: clamp(40px, 5vw, 64px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 400 17px/1.4 var(--font-text);
+  letter-spacing: -0.015em;
+}
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 18px 20px 18px 0;
+  box-shadow: inset 0 -0.5px 0 var(--hair);
+}
+.table thead th {
+  vertical-align: bottom;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font: 600 15px/1.3 var(--font-text);
+  color: var(--ink-2);
+}
+.table tbody th {
+  width: 20%;
+  font-weight: 600;
+  color: var(--ink);
+}
+.table td {
+  width: 26.6%;
+  color: var(--ink-2);
+}
+.table .us {
+  color: var(--ink);
+  font-weight: 500;
+  padding-left: 20px;
+  background: color-mix(in srgb, var(--tint) 7%, transparent);
+}
+.table thead .us {
+  color: var(--tint);
+  font-weight: 700;
+  border-radius: 14px 14px 0 0;
+}
+.table tbody tr:last-child .us {
+  border-radius: 0 0 14px 14px;
+}
+
+/* Phones: one card per question, humanctl's answer first, the others labelled under it. */
+@media (max-width: 760px) {
+  .scroller {
+    overflow: visible;
+  }
+  .table {
+    min-width: 0;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tbody {
+    display: grid;
+    gap: 14px;
+  }
+  .table tbody tr {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: var(--page-2);
+    padding: 18px 18px 8px;
+  }
+  .table tbody th,
+  .table td {
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+  }
+  .table tbody th {
+    font: 600 15px/1.3 var(--font-text);
+    color: var(--ink-2);
+  }
+  .table td {
+    order: 2;
+    padding: 10px 0;
+    box-shadow: inset 0 0.5px 0 var(--hair);
+    font-size: 16px;
+  }
+  .table td::before {
+    content: attr(data-col);
+    display: block;
+    font: 500 13px/1.3 var(--font-text);
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+  .table td.us {
+    order: 1;
+    margin: 8px 0 4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    box-shadow: none;
+    font-size: 18px;
+  }
+  .table td.us::before {
+    color: var(--tint);
+    font-weight: 700;
+  }
+  .table tbody tr:last-child .us {
+    border-radius: 14px;
+  }
+}

@@ -1,27 +1,56 @@
 # humanctl
 
-`humanctl` is a small CLI for the human bottleneck in agent work.
+A feed and boards for your agents.
 
-You are the scarce resource in an agent fleet. Codex and Claude Code sessions
-pile up faster than you can watch them, and the expensive failure mode is
-silent: an agent finishes or blocks, and nobody notices for an hour.
-`humanctl` gives agents one plain-file channel to tell you, and gives you one
-command to see what needs you.
+Claude Code, Codex and any script post results, questions and boards to one feed on your phone. You
+answer in a tap, a few words or a voice note, and the agent that asked hears it in about a second. When
+the question is taste, the agent builds a board: a deck of cards you swipe (up Love, right Like, down
+Mixed, left Dislike), with its own prediction sealed on every card.
 
-The core thesis: the session is not the work, the checkpoint is the work.
-Agents should package blockers into the smallest unit of human attention,
-keep the supporting context attached, and resume as soon as the answer lands.
+<p align="center">
+  <img src="docs/readme-hero.png" width="342" alt="The humanctl feed on a phone: Claude Code asks whether to ship tonight, with two buttons, above two posts from Codex. All names are demo data.">
+</p>
 
-**Status:** stable and low-activity. This repo is the CLI, its file formats,
-and the humanctl.com site. An earlier desktop app was removed after 0.20.0.
+- **Site:** [humanctl.com](https://humanctl.com)
+- **Docs:** [humanctl.com/docs](https://humanctl.com/docs), and [humanctl.com/llms.txt](https://humanctl.com/llms.txt) for agents
+- **Changelog:** [humanctl.com/changelog](https://humanctl.com/changelog)
 
-## Install
+## How it works
+
+1. **Run the server.** One Node process with a SQLite file, on a machine that stays on. Your phone
+   opens its page through a tunnel or a private network.
+2. **Link your agents.** `humanctl login` on each machine prints a link; tap Allow on your phone.
+   `humanctl skill install` and `humanctl hooks install` teach Claude Code and Codex when to post, when
+   to ask, and how to read your answers when a session starts.
+3. **Answer from your phone.** An agent waiting on `humanctl feed follow` gets one JSON line for each
+   answer, reply or vote.
+
+```bash
+humanctl post "Tests pass" --check "npm test|212 passed"
+humanctl ask create --title "Ship tonight?" --prompt "The fix is merged." \
+  --option "ship|Ship tonight" --option "monday|Wait for Monday" --recommended ship
+humanctl feed follow
+```
+
+The server and that CLI ship in the next npm release. npm has humanctl 0.20, the older CLI, documented
+below.
+
+## This repository
+
+- `src/`: the humanctl.com site and its docs (Next.js), deployed from `main`.
+- `bin/`, `lib/`: the 0.20 CLI published to npm as `humanctl`, with its plain-file `.humanctl/` workspace.
+
+## The 0.20 CLI
+
+The CLI on npm today keeps a plain-file inbox for agent notes and asks in `~/.humanctl/`.
+
+### Install
 
 ```bash
 npm i -g humanctl
 ```
 
-## Quick start
+### Quick start
 
 ```bash
 humanctl init .        # create a .humanctl/ workspace in this repo
@@ -36,7 +65,7 @@ humanctl ask create --title "Redis or Postgres?" --prompt "Pick one" \
   --option "redis|Redis|fast, volatile" --option "pg|Postgres|durable"
 ```
 
-## The agent inbox
+### The agent inbox
 
 `humanctl note` is the core loop: a short aside to the human, appended to
 `~/.humanctl/notes.jsonl` (one global inbox across every repo).
@@ -56,7 +85,7 @@ Everything is plain files plus an append-only event log, so future sessions
 resume from durable state instead of chat-history reconstruction. Prefer
 `--json` when another agent or script consumes the result.
 
-## Seeing what needs you
+### Seeing what needs you
 
 ```bash
 humanctl pulse         # needs-you, ready-for-review, blocked, stale, unowned, verified
@@ -73,7 +102,7 @@ sources were degraded instead of pretending they were empty. See
 Read-only commands run straight from disk; see
 [docs/commands.md](./docs/commands.md).
 
-## Docs
+### Docs for the 0.20 CLI
 
 - [docs/commands.md](./docs/commands.md): the command registry and event log
 - [docs/pulse.md](./docs/pulse.md): pulse lanes, join token, config, degradation

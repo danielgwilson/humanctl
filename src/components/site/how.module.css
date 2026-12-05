@@ -1,0 +1,257 @@
+.diagram {
+  --src-1: #ff2d55;
+  --src-2: #5856d6;
+  --src-3: #8e8e93;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  max-width: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  .diagram {
+    --src-1: #ff375f;
+    --src-2: #5e5ce6;
+    --src-3: #8e8e93;
+  }
+}
+.wide {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.narrow {
+  display: none;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+@media (max-width: 760px) {
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+}
+
+.chip {
+  fill: var(--card);
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+.label {
+  font: 600 19px var(--font-text);
+  letter-spacing: -0.02em;
+  fill: var(--ink);
+}
+.sub {
+  font: 400 16px var(--font-text);
+  letter-spacing: -0.01em;
+  fill: var(--ink-2);
+}
+.line {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.server {
+  fill: var(--card);
+  stroke: color-mix(in srgb, var(--tint) 55%, transparent);
+  stroke-width: 1.5;
+}
+.serverT {
+  font: 700 24px var(--font-display);
+  letter-spacing: -0.03em;
+  fill: var(--ink);
+}
+.phone {
+  fill: #0b0b0c;
+}
+.island {
+  fill: #0b0b0c;
+}
+.screen {
+  fill: var(--card);
+}
+.row {
+  fill: var(--ink);
+  opacity: 0.8;
+}
+.rowDim {
+  fill: var(--ink-3);
+}
+.btnA {
+  fill: var(--tint-fill);
+}
+.btnB {
+  fill: var(--fill);
+}
+
+/* Dots: posts ride in (indigo), the answer rides back (pink). */
+.dot {
+  fill: var(--tint);
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  opacity: 0;
+  animation: ride 3.3s var(--ease) infinite;
+}
+.dotOut {
+  animation: rideOut 3.3s var(--ease) infinite 1.4s;
+}
+.dotBack {
+  fill: var(--pink);
+  animation: rideBack 6.6s cubic-bezier(0.45, 0, 0.25, 1) infinite 2.4s;
+}
+.narrow .dotBack {
+  animation-name: rideBackNarrow;
+}
+@keyframes ride {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  52% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  60%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rideOut {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  40% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  48%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+/* The back trip hides while it crosses the server box. */
+@keyframes rideBack {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0;
+  }
+  27% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  44% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rideBackNarrow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0;
+  }
+  23% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  44% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    display: none;
+  }
+}
+
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: clamp(44px, 5vw, 64px);
+}
+.step {
+  border-radius: 24px;
+  background: var(--card);
+  padding: 28px 28px 30px;
+}
+.n {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tint-fill);
+  color: #fff;
+  font: 600 16px/1 var(--font-display);
+}
+.step h3 {
+  margin-top: 18px;
+  font: 700 24px/1.2 var(--font-display);
+  letter-spacing: -0.022em;
+}
+.step p {
+  margin-top: 10px;
+  font: 400 17px/1.5 var(--font-text);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.step code {
+  font-size: 0.86em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

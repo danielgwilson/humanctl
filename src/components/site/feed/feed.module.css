@@ -1,0 +1,487 @@
+/*
+ * The feed chapter: a header, then six tiles in a calm grid. Each tile is one post drawn with the app's
+ * a- classes on the app's surface; the blocks below copy the app's own block styles (packages/ui blocks/*.css).
+ */
+
+.head {
+  max-width: 780px;
+}
+
+.grid {
+  list-style: none;
+  margin: clamp(56px, 6vw, 80px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px 20px;
+}
+@media (max-width: 1080px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- The app surface ---------- */
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--a-bg);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 18px 40px -28px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .card {
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.09),
+      0 18px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+}
+.post {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 16px 16px 14px;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.foot {
+  margin-top: auto;
+}
+.foot :global(.a-foot) {
+  margin-top: 14px;
+}
+
+.cap {
+  margin-top: 14px;
+  padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.cap code {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+/* ---------- Check rows: consecutive checks share one grouped box ---------- */
+.rows {
+  margin-top: 10px;
+  border-radius: 12px;
+  background: var(--a-inset);
+  overflow: hidden;
+}
+.row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.23px;
+}
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  height: 1px;
+  transform: scaleY(0.5);
+  background: var(--a-sep);
+}
+.val {
+  color: var(--a-label2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.swap {
+  display: grid;
+  justify-items: end;
+}
+.swap > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.45s var(--a-ease),
+    transform 0.6s var(--a-ease);
+}
+.swap[data-on="1"] > span:first-child,
+.swap[data-on="0"] > span:last-child {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition-duration: 0.25s;
+}
+/* The old value leaves first; the new one comes in after it. */
+.swap[data-on="1"] > span:last-child,
+.swap[data-on="0"] > span:first-child {
+  transition-delay: 0.22s;
+}
+.swap[data-on="0"] > span:last-child {
+  transform: translateY(6px);
+}
+
+/* ---------- Progress ---------- */
+.prog {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--a-inset);
+}
+.progTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.progTop b {
+  font: 700 22px/28px var(--font-display);
+  letter-spacing: 0.35px;
+  font-variant-numeric: tabular-nums;
+}
+.progTop span {
+  font: 400 15px/20px var(--font-text);
+  color: var(--a-label2);
+  font-variant-numeric: tabular-nums;
+}
+.segs {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.segs i {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(120, 120, 128, 0.26);
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .segs i {
+    background: rgba(120, 120, 128, 0.42);
+  }
+}
+.segs i b {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--a-tint-fill);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition:
+    transform 0.9s var(--a-ease),
+    opacity 0.35s var(--a-ease);
+}
+.segs i[data-s="on"] b {
+  transform: none;
+  opacity: 1;
+}
+.segs i[data-s="run"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--a-tint-fill);
+  animation: seg-run 1.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  animation-play-state: paused;
+}
+.card[data-live="1"] .segs i[data-s="run"]::after {
+  animation-play-state: running;
+}
+@keyframes seg-run {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Diff: a summary row, file rows, the open file's lines ---------- */
+.diff {
+  margin-top: 10px;
+  border-radius: 12px;
+  background: var(--a-inset);
+  overflow: hidden;
+}
+.drow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 12px;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.23px;
+}
+.dsum {
+  color: var(--a-label2);
+}
+.dfile > .drow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  height: 1px;
+  transform: scaleY(0.5);
+  transform-origin: 0 0;
+  background: var(--a-sep);
+}
+.dpath {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  font: 400 13px/18px var(--font-mono);
+}
+.dpath span {
+  color: var(--a-label2);
+}
+.dpath b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dcount {
+  margin-left: auto;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  font: 600 13px/18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.plus {
+  color: #1f7a35;
+}
+.minus {
+  color: #c4271b;
+}
+@media (prefers-color-scheme: dark) {
+  .plus {
+    color: #30d158;
+  }
+  .minus {
+    color: #ff6961;
+  }
+}
+.dhunk {
+  display: flex;
+  gap: 8px;
+  padding: 3px 12px;
+  background: var(--a-fill);
+  color: var(--a-label2);
+  font: 400 13px/18px var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dhunk code {
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dlines {
+  padding: 2px 0 6px;
+}
+.dline {
+  position: relative;
+  height: 19px;
+  padding: 0 12px 0 28px;
+  font: 400 13px/19px var(--font-mono);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    opacity 0.4s var(--a-ease),
+    transform 0.55s var(--a-ease),
+    background-color 0.5s var(--a-ease);
+}
+.dline::before {
+  position: absolute;
+  left: 10px;
+  width: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+.dline[data-k="add"] {
+  background: rgba(52, 199, 89, 0.17);
+}
+.dline[data-k="add"]::before {
+  content: "+";
+  color: #1f7a35;
+}
+.dline[data-k="del"] {
+  background: rgba(255, 59, 48, 0.12);
+}
+.dline[data-k="del"]::before {
+  content: "\2212";
+  color: #c4271b;
+}
+@media (prefers-color-scheme: dark) {
+  .dline[data-k="add"] {
+    background: rgba(48, 209, 88, 0.2);
+  }
+  .dline[data-k="add"]::before {
+    color: #30d158;
+  }
+  .dline[data-k="del"] {
+    background: rgba(255, 69, 58, 0.22);
+  }
+  .dline[data-k="del"]::before {
+    color: #ff6961;
+  }
+}
+.dline[data-in="0"] {
+  opacity: 0;
+  transform: translateY(-5px);
+  background-color: transparent;
+}
+
+/* ---------- Question: two buttons, the tap, the settle ---------- */
+.ans {
+  position: relative;
+  margin-top: 12px;
+  height: 50px;
+  transition: height 0.45s var(--a-ease);
+}
+.ans[data-phase="settled"] {
+  height: 20px;
+}
+.btns {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  transition: opacity 0.25s var(--a-ease);
+}
+.btns button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  font: 600 17px/22px var(--font-text);
+  letter-spacing: -0.43px;
+  white-space: nowrap;
+  overflow: hidden;
+  background: var(--a-fill);
+  color: var(--a-label);
+  cursor: pointer;
+  transition:
+    flex-grow 0.45s var(--a-ease),
+    margin 0.45s var(--a-ease),
+    padding 0.45s var(--a-ease),
+    opacity 0.25s ease-out,
+    transform 0.2s ease-out,
+    background-color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btns button + button {
+  margin-left: 8px;
+}
+.btns button.pri {
+  background: var(--a-tint-fill);
+  color: #fff;
+}
+.btns button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--a-tint) 60%, transparent);
+  outline-offset: 2px;
+}
+.btns button:active {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+.ans[data-phase="press"] button[data-me="1"] {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+.ans[data-phase="take"] button[data-me="0"],
+.ans[data-phase="settled"] button[data-me="0"] {
+  flex-grow: 0.0001;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+.ans[data-phase="take"] button[data-me="1"],
+.ans[data-phase="settled"] button[data-me="1"] {
+  background: var(--a-tint-fill);
+  color: #fff;
+}
+.ans[data-phase="settled"] .btns {
+  opacity: 0;
+  pointer-events: none;
+}
+.settled {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.settled :global(.a-settled) {
+  margin-top: 0;
+  animation: settle-in 0.35s var(--a-ease) 0.12s both;
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* The visible tap: a soft disc under the finger. */
+.touch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.3s var(--a-ease);
+}
+.ans[data-phase="press"] button[data-me="1"] .touch {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segs i[data-s="run"]::after {
+    animation: none;
+  }
+}

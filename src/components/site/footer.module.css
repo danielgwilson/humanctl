@@ -1,0 +1,37 @@
+.footer {
+  padding: 0 0 44px;
+}
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 40px;
+  padding-top: 28px;
+  border-top: 0.5px solid var(--hair);
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--ink-2);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 600 17px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.mark img {
+  border-radius: 6px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.links a:hover {
+  color: var(--ink);
+}
+.note {
+  flex-basis: 100%;
+  font-size: 13px;
+}
