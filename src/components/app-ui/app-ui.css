@@ -378,6 +378,7 @@
   height: 15px;
   vertical-align: -2px;
   margin-right: 3px;
+  display: inline-block;
 }
 .a-who .a-more {
   position: absolute;

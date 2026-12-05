@@ -58,7 +58,7 @@ export const POSTS: Record<string, DemoPost> = {
     machine: "studio",
     needsYou: true,
     title: "Ship the radar fix to TestFlight tonight?",
-    body: "The fix is merged and the radar loads in 0.4 s on the three test phones. Tonight puts it in front of the 40 testers before the storm on Tuesday.",
+    body: "The fix is merged and the radar loads in 0.4\u00a0s on the three test phones. Tonight puts it in front of the 40 testers before the storm on Tuesday.",
     blocks: [
       {
         type: "question",
@@ -159,7 +159,7 @@ export const POSTS: Record<string, DemoPost> = {
       {
         type: "stats",
         items: [
-          { value: "0.4 s", label: "Radar load" },
+          { value: "0.4\u00a0s", label: "Radar load" },
           { value: "40", label: "Testers" },
           { value: "3", label: "Test phones" },
           { value: "214", label: "Build" },

@@ -56,7 +56,15 @@ export function TabBar({ on = "feed", badge }: { on?: "feed" | "taste"; badge?: 
 }
 
 /** The feed's large title and its count line. */
-export function FeedHeader({ posts, needYou, title = "Friday night" }: { posts: number; needYou: number; title?: string }) {
+export function FeedHeader({
+  posts,
+  needYou,
+  title = "Friday night",
+}: {
+  posts: number;
+  needYou: ReactNode;
+  title?: string;
+}) {
   return (
     <div className="a-fh">
       <div className="a-fh-meta">
