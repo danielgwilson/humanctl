@@ -1,0 +1,333 @@
+/*
+ * The laptop and phone chapter. The laptop is drawn in CSS; inside it the app's wide layout is laid out at a fixed
+ * logical size (1280 x 800, or 900 x 562.5 when the page is phone-width) and scaled with zoom. Sizes in px inside
+ * .app are the app's own (packages/ui tokens: rail 200 at 16 px, Search at 128 px, rail offset 232, column 640,
+ * rail radius 22).
+ */
+
+.head {
+  max-width: 780px;
+}
+.figure {
+  margin: clamp(56px, 6vw, 84px) 0 0;
+}
+
+.stage {
+  --lw: 1280;
+  --lh: 800;
+  --k: 0.742;
+  --mac: 983px;
+  --pw: 224;
+  --pleft: 936px;
+  --ptop: 367px;
+  --pb: 218px;
+  position: relative;
+  padding-bottom: var(--pb);
+}
+.stage[data-wide="0"] {
+  --lw: 900;
+  --lh: 562.5;
+}
+/* Without scripts on a phone-width page, a rough fit until the stage measures itself. */
+@media (max-width: 660px) {
+  .stage {
+    --lw: 900;
+    --lh: 562.5;
+    --k: 0.35;
+    --mac: 91%;
+    --pw: 150;
+    --pleft: calc(100% - 162px);
+    --ptop: 180px;
+    --pb: 300px;
+  }
+}
+
+/* ---------- The laptop ---------- */
+.mac {
+  --edge: #c4c5ca;
+  position: relative;
+  width: var(--mac);
+  margin-left: calc(var(--mac) * 0.05);
+  container-type: inline-size;
+}
+@media (prefers-color-scheme: dark) {
+  .mac {
+    --edge: #4a4a4e;
+  }
+}
+.lid {
+  position: relative;
+  padding: 1.7cqw 1.7cqw 2.6cqw;
+  border-radius: 2.4cqw 2.4cqw 0.9cqw 0.9cqw;
+  background: #0c0c0d;
+  box-shadow:
+    0 0 0 1.5px var(--edge),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+/* The camera in the top bezel. */
+.lid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.62cqw;
+  width: 0.5cqw;
+  height: 0.5cqw;
+  margin-left: -0.25cqw;
+  border-radius: 50%;
+  background: #1f2024;
+  box-shadow: inset 0 0 0 0.12cqw #2c2e34;
+}
+.screen {
+  position: relative;
+  aspect-ratio: 1.6;
+  border-radius: 1cqw 1cqw 0.2cqw 0.2cqw;
+  overflow: hidden;
+  background: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .screen {
+    background: #1c1c1e;
+  }
+}
+/* The base: a thin slab past the lid on both sides, with the thumb notch under the hinge. */
+.base {
+  position: relative;
+  height: 2.1cqw;
+  margin: 0 -5cqw;
+  border-radius: 0.3cqw 0.3cqw 2.6cqw 2.6cqw / 0.3cqw 0.3cqw 1.9cqw 1.9cqw;
+  background: linear-gradient(#e6e7ea, #d2d3d7 38%, #b5b6bb 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 34px 60px -28px rgba(0, 0, 0, 0.35);
+}
+.base::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13cqw;
+  height: 0.75cqw;
+  transform: translateX(-50%);
+  border-radius: 0 0 1cqw 1cqw;
+  background: linear-gradient(#a9aaaf, #bfc0c5);
+}
+@media (prefers-color-scheme: dark) {
+  .base {
+    background: linear-gradient(#4b4b50, #3a3a3e 40%, #2b2b2e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 34px 60px -26px rgba(0, 0, 0, 0.8);
+  }
+  .base::before {
+    background: linear-gradient(#262629, #303034);
+  }
+}
+
+/* ---------- The app's wide layout, at its logical size ---------- */
+.app {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--lw) * 1px);
+  height: calc(var(--lh) * 1px);
+  zoom: var(--k);
+  overflow: hidden;
+  background: var(--a-bg);
+}
+.rail {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 200px;
+  padding: 6px;
+  border-radius: 22px;
+  display: grid;
+  gap: 2px;
+  background: var(--a-glass);
+  box-shadow:
+    inset 0 0 0 0.5px var(--a-glass-edge),
+    var(--a-glass-shadow);
+  z-index: 3;
+}
+.railRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font: 400 17px/22px var(--font-text);
+  letter-spacing: -0.43px;
+  color: var(--a-label);
+}
+.railRow svg {
+  width: 24px;
+  height: 24px;
+  color: var(--a-label2);
+}
+.railRow[data-on="1"] {
+  background: var(--a-sel);
+  color: var(--a-tint);
+}
+.railRow[data-on="1"] svg {
+  color: var(--a-tint);
+}
+.badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--red);
+  color: #fff;
+  font: 600 13px/22px var(--font-text);
+  text-align: center;
+}
+.search {
+  position: absolute;
+  left: 16px;
+  top: 128px;
+  width: 200px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--a-glass);
+  box-shadow:
+    inset 0 0 0 0.5px var(--a-glass-edge),
+    var(--a-glass-shadow);
+  color: var(--a-label3);
+  font: 400 17px/22px var(--font-text);
+  letter-spacing: -0.43px;
+  z-index: 3;
+}
+.search svg {
+  width: 20px;
+  height: 20px;
+  color: var(--a-label2);
+}
+.search kbd {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px var(--a-label3);
+  font: 400 13px/1 var(--font-text);
+  color: var(--a-label2);
+}
+.col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(232px + (var(--lw) * 1px - 872px) / 2);
+  width: 640px;
+  padding-top: 12px;
+}
+
+/* ---------- The phone, in front of the laptop's lower right corner ---------- */
+.stage .phone {
+  --w: var(--pw);
+  position: absolute;
+  left: var(--pleft);
+  top: var(--ptop);
+  z-index: 4;
+}
+.stage[data-wide="0"] .phone {
+  padding: 6px;
+  width: calc(var(--w) * 1px + 12px);
+  border-radius: calc(55px * var(--k) + 6px);
+}
+
+/* ---------- Feed rows and the answer ---------- */
+.list {
+  position: relative;
+}
+.still,
+.still :global(.a-post) {
+  transition: none;
+  animation: none;
+}
+.ans {
+  position: relative;
+  margin-top: 12px;
+  height: 50px;
+  transition: height 0.45s var(--ease);
+}
+.ans[data-done="1"] {
+  height: 20px;
+}
+.ans .btns {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.ans[data-done="1"] .btns {
+  opacity: 0;
+}
+.btn {
+  position: relative;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--a-fill);
+  color: var(--a-label);
+  white-space: nowrap;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+.btn b {
+  font: 600 17px/22px var(--font-text);
+  letter-spacing: -0.43px;
+}
+.btn:global(.a-pri) {
+  background: var(--a-tint-fill);
+  color: #fff;
+}
+.press {
+  transform: scale(0.96);
+  opacity: 0.7;
+}
+.settled {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.settled :global(.a-settled) {
+  margin-top: 0;
+  animation: settle-in 0.35s var(--ease) 0.1s both;
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* The visible tap on the phone: a soft disc under the finger. */
+.touch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.3s var(--ease);
+}
+.touch[data-on="1"] {
+  opacity: 1;
+  transform: none;
+}
