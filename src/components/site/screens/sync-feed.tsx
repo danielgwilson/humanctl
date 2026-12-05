@@ -8,25 +8,29 @@ import s from "./screens.module.css";
 /*
  * The feed both screens draw from one state, so a post lands on both in the same frame and an answer settles on
  * both in the same frame. `cur` is the question now in play (a running count; QUESTIONS[cur % 3] is its post),
- * `arrived` the questions in the feed, newest first.
+ * `arrived` the questions in the feed, newest first. `open` and `replied` have the laptop showing the post in place
+ * of its column; `back` returns it to the feed.
  */
-export type Phase = "in" | "tap" | "settled" | "replied";
+export type Phase = "in" | "tap" | "settled" | "open" | "replied" | "back";
 export type Sync = { cur: number; arrived: number[]; phase: Phase; instant: boolean };
 
 export const questionAt = (n: number): Question => QUESTIONS[((n % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
 
-/** Where one question stands: still asking, the tap, settled, or settled with the agent's reply counted. */
+/** Where one question stands: still asking, the tap, settled, or settled with the agent's reply in its thread. */
 export function standing(sync: Sync, n: number): "ask" | "tap" | "settled" | "replied" {
   if (n < sync.cur) return "replied";
   if (sync.phase === "in") return "ask";
   if (sync.phase === "tap") return "tap";
-  if (sync.phase === "settled") return "settled";
+  if (sync.phase === "settled" || sync.phase === "open") return "settled";
   return "replied";
 }
 
 export function needYou(sync: Sync, base: number) {
   return base + (sync.cur >= 0 && (sync.phase === "in" || sync.phase === "tap") ? 1 : 0);
 }
+
+/** The recommended option, the one the loop taps. */
+export const pick = (q: Question) => q.options.find((o) => o.recommended) ?? q.options[0];
 
 /** A new post opens its row and drops in, as the app's arrive motion does. Rows there from the start skip it. */
 function Arrive({ instant, children }: { instant: boolean; children: ReactNode }) {
@@ -55,7 +59,7 @@ function Answer({
   touch?: boolean;
   draw: boolean;
 }) {
-  const rec = q.options.find((o) => o.recommended) ?? q.options[0];
+  const rec = pick(q);
   const done = state === "settled" || state === "replied";
   return (
     <div className={s.ans} data-done={done ? "1" : "0"}>

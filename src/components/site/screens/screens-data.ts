@@ -2,11 +2,13 @@
  * Invented demo data for the laptop and phone chapter. Three questions take turns arriving on both screens; the
  * posts under them are the same on both. Same world as app-ui/demo.ts.
  */
-import { POSTS, type DemoPost } from "@/components/app-ui/demo";
+import { POSTS, RADAR_REPLY, type DemoPost } from "@/components/app-ui/demo";
 
 export type Question = {
   post: DemoPost;
   options: { id: string; label: string; recommended?: boolean }[];
+  /** The agent's answer in the thread once the recommended option is taken. */
+  reply: string;
 };
 
 export const QUESTIONS: Question[] = [
@@ -16,6 +18,7 @@ export const QUESTIONS: Question[] = [
       { id: "ship", label: "Ship tonight", recommended: true },
       { id: "monday", label: "Wait for Monday" },
     ],
+    reply: RADAR_REPLY.ship,
   },
   {
     post: {
@@ -33,6 +36,7 @@ export const QUESTIONS: Question[] = [
       { id: "on", label: "Turn it on", recommended: true },
       { id: "desk", label: "Front desk only" },
     ],
+    reply: "Turning it on at 8 AM. The old list stays behind a Seats as list button for a week.",
   },
   {
     post: {
@@ -50,6 +54,7 @@ export const QUESTIONS: Question[] = [
       { id: "two", label: "Move to 2 AM", recommended: true },
       { id: "keep", label: "Keep 11 PM" },
     ],
+    reply: "Moved. Tonight's deploy runs at 2 AM, and the timings go in tomorrow's post.",
   },
 ];
 

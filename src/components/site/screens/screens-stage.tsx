@@ -6,18 +6,28 @@ import { useInView } from "../use-in-view";
 import { useLoop } from "../feed/use-loop";
 import { Laptop } from "./laptop";
 import { BASE_NEED_YOU, BASE_POSTS } from "./screens-data";
-import { FeedList, needYou, type Sync } from "./sync-feed";
+import { FeedList, needYou, type Phase, type Sync } from "./sync-feed";
 import s from "./screens.module.css";
 
 /*
  * A laptop with the phone in front of its lower right corner. One state drives both screens: a question arrives at
- * the top of both feeds, the recommended answer is tapped on the phone, it settles on both, the agent's reply is
- * counted on both, and the next question comes in. With reduced motion, or without scripts, both show the first
- * question settled with its reply.
+ * the top of both feeds, the recommended answer is tapped on the phone and settles on both, the laptop opens the
+ * post and the agent's reply lands in its thread (the phone counts it), the laptop goes back to the feed, and the
+ * next question comes in. With reduced motion, or without scripts, both feeds show the first question settled with
+ * its reply.
  */
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const FINISHED: Sync = { cur: 0, arrived: [0], phase: "replied", instant: true };
-const START: Sync = { cur: -1, arrived: [], phase: "replied", instant: false };
+const FINISHED: Sync = { cur: 0, arrived: [0], phase: "back", instant: true };
+const START: Sync = { cur: -1, arrived: [], phase: "back", instant: false };
+
+/** After the arrival: the tap, the settle, the laptop opening the post, the reply landing, the way back. */
+const STEPS: [Phase, number][] = [
+  ["tap", 360],
+  ["settled", 1400],
+  ["open", 1000],
+  ["replied", 3600],
+  ["back", 1000],
+];
 
 type Fit = { wide: boolean; mac: number; pw: number; left: number; top: number; pb: number };
 
@@ -74,22 +84,15 @@ export function ScreensStage() {
   }, [ref]);
 
   useLoop(
-    4,
+    6,
     (step) => {
       if (step === 0) {
         setSync((x) => ({ cur: x.cur + 1, arrived: [x.cur + 1, ...x.arrived].slice(0, 3), phase: "in", instant: false }));
         return 3000;
       }
-      if (step === 1) {
-        setSync((x) => ({ ...x, phase: "tap" }));
-        return 360;
-      }
-      if (step === 2) {
-        setSync((x) => ({ ...x, phase: "settled" }));
-        return 1500;
-      }
-      setSync((x) => ({ ...x, phase: "replied" }));
-      return 4600;
+      const [phase, wait] = STEPS[step - 1];
+      setSync((x) => ({ ...x, phase }));
+      return wait;
     },
     inView && !still,
     700,
