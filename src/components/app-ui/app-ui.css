@@ -926,3 +926,9 @@
     transition: none !important;
   }
 }
+
+/* site.css makes every svg a block; glyphs inside a line of text stay inline. */
+.a-who svg,
+.a-foot svg {
+  display: inline-block;
+}
