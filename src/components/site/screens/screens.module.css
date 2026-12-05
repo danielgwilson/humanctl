@@ -227,6 +227,63 @@
   left: calc(232px + (var(--lw) * 1px - 872px) / 2);
   width: 640px;
   padding-top: 12px;
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.5s var(--ease);
+}
+.col[data-off="1"] {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+/* The open post, in place of the column: the nav bar and reply row span the space right of the rail, and their
+ * contents line up with the 640 px column. */
+.view {
+  position: absolute;
+  left: 232px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--a-bg);
+  opacity: 0;
+  transform: translateX(16px);
+  visibility: hidden;
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.5s var(--ease),
+    visibility 0s linear 0.5s;
+}
+.view[data-on="1"] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.35s var(--ease) 0.12s,
+    transform 0.5s var(--ease) 0.12s,
+    visibility 0s;
+}
+.navBar {
+  height: 44px;
+}
+.nav,
+.inner {
+  width: 640px;
+  margin: 0 auto;
+}
+.inner {
+  padding-top: 8px;
+}
+.replyRow {
+  padding: 10px calc((100% - 608px) / 2) 12px;
+}
+.land {
+  animation: land 0.5s var(--ease) both;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 /* ---------- The phone, in front of the laptop's lower right corner ---------- */
