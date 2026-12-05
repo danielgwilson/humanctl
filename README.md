@@ -7,7 +7,9 @@ answer in a tap, a few words or a voice note, and the agent that asked hears it 
 the question is taste, the agent builds a board: a deck of cards you swipe (up Love, right Like, down
 Mixed, left Dislike), with its own prediction sealed on every card.
 
-![The humanctl feed on a phone: a question from Claude Code with two buttons, and posts from Codex](docs/readme-hero.png)
+<p align="center">
+  <img src="docs/readme-hero.png" width="342" alt="The humanctl feed on a phone: Claude Code asks whether to ship tonight, with two buttons, above two posts from Codex. All names are demo data.">
+</p>
 
 - **Site:** [humanctl.com](https://humanctl.com)
 - **Docs:** [humanctl.com/docs](https://humanctl.com/docs), and [humanctl.com/llms.txt](https://humanctl.com/llms.txt) for agents
