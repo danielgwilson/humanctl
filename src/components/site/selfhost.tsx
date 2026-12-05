@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { G } from "@/components/app-ui/icons";
 import { CopyLine } from "./copy-line";
 import styles from "./selfhost.module.css";
@@ -67,10 +68,10 @@ export function SelfHostSection() {
             </div>
             <p className={styles.note}>
               The server and this CLI ship in the next npm release. npm has humanctl 0.20, the older CLI.{" "}
-              <a className="link" href="/docs/quickstart">
+              <Link className="link" href="/docs/quickstart">
                 <span>Full setup in the docs</span>
                 <G name="chev" />
-              </a>
+              </Link>
             </p>
           </div>
         </div>

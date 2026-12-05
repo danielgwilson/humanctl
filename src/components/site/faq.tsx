@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { G } from "@/components/app-ui/icons";
 import styles from "./faq.module.css";
 
@@ -65,10 +66,10 @@ export function FaqSection() {
           <span className="kicker">Questions</span>
           <h2 className="h2">FAQ</h2>
           <p className={styles.more}>
-            <a className="link" href="/docs">
+            <Link className="link" href="/docs">
               <span>More in the docs</span>
               <G name="chev" />
-            </a>
+            </Link>
           </p>
         </div>
         <div className={styles.list}>

@@ -15,7 +15,7 @@ export function Nav() {
           <span>humanctl</span>
         </Link>
         <nav className={styles.links} aria-label="Site">
-          <a href="/docs">Docs</a>
+          <Link href="/docs">Docs</Link>
           <Link href="/changelog">Changelog</Link>
           <a className={styles.gh} href={GITHUB_URL}>
             <G name="github" />

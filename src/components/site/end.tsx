@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { G } from "@/components/app-ui/icons";
 import { GITHUB_URL } from "./nav";
 import styles from "./end.module.css";
@@ -16,10 +17,10 @@ export function EndSection() {
             <G name="github" />
             View on GitHub
           </a>
-          <a className="link" href="/docs">
+          <Link className="link" href="/docs">
             <span>Read the docs</span>
             <G name="chev" />
-          </a>
+          </Link>
         </div>
         <p className={styles.maker}>
           Made by{" "}

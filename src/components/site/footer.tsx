@@ -12,8 +12,8 @@ export function Footer() {
           humanctl
         </Link>
         <nav className={styles.links} aria-label="Footer">
-          <a href="/docs">Docs</a>
-          <a href="/docs/quickstart">Quickstart</a>
+          <Link href="/docs">Docs</Link>
+          <Link href="/docs/quickstart">Quickstart</Link>
           <Link href="/changelog">Changelog</Link>
           <a href="/llms.txt">llms.txt</a>
           <a href={GITHUB_URL}>GitHub</a>
