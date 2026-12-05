@@ -1,0 +1,377 @@
+/*
+ * The first screen. Copy on the left edge of the nav's .wrap, the phone on the right; under 1024 px the copy
+ * comes first and the phone sits centered under it. The phone's top lines up with the headline's cap height.
+ */
+
+.hero {
+  position: relative;
+  /* Above the next section, so the phone's shadow is never cut by its background. */
+  z-index: 1;
+  --switch-h: 32px;
+  --switch-gap: 26px;
+  --pad-top: 28px;
+  --pad-bottom: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(40px, 5vw, 88px);
+  align-items: start;
+  align-content: center;
+  min-height: calc(100svh - 56px);
+  padding-top: var(--pad-top);
+  padding-bottom: var(--pad-bottom);
+}
+
+.copy {
+  min-width: 0;
+  max-width: 640px;
+}
+
+/* ---------- Human / Agent switch, the iOS segmented control ---------- */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--switch-h);
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill);
+  isolation: isolate;
+}
+.seg button {
+  position: relative;
+  z-index: 1;
+  min-width: 78px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: 500 14px/1 var(--font-text);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: font-weight 0.2s;
+}
+.seg button[aria-checked="true"] {
+  font-weight: 600;
+}
+.seg button:focus-visible {
+  outline-offset: 1px;
+}
+.thumb {
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 7px;
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform 0.32s var(--ease);
+}
+.seg[data-mode="agent"] .thumb {
+  transform: translateX(100%);
+}
+@media (prefers-color-scheme: dark) {
+  .thumb {
+    background: #636366;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.12),
+      0 3px 1px rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* ---------- Headline ---------- */
+.h1 {
+  margin-top: var(--switch-gap);
+  font: 700 clamp(48px, 6vw, 84px) / 1.02 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.h1Stack {
+  display: grid;
+}
+.h1Stack > * {
+  grid-area: 1 / 1;
+  text-wrap: balance;
+}
+.h1Size {
+  visibility: hidden;
+}
+.word {
+  white-space: nowrap;
+}
+.h1Live [data-i] {
+  position: relative;
+}
+/* An unresolved letter keeps its final letter's slot and shows a random one over it. */
+.h1Live .scr {
+  color: transparent;
+}
+.h1Live .scr::after {
+  content: attr(data-r);
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--tint);
+}
+
+/* ---------- Two versions in one cell, so switching never moves what is below ---------- */
+.stack {
+  display: grid;
+}
+.stack > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.3s var(--ease),
+    visibility 0.3s;
+}
+.stack > [data-on="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sub {
+  margin-top: 22px;
+  max-width: 560px;
+  font: 400 clamp(18px, 1.45vw, 20px) / 1.5 var(--font-text);
+  letter-spacing: -0.012em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 32px;
+}
+
+.panels {
+  margin-top: 40px;
+}
+
+/* ---------- Try the phone ---------- */
+.try {
+  max-width: 440px;
+}
+.tryHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.tryHead p {
+  font: 600 15px/20px var(--font-text);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.again {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.015em;
+  color: var(--tint);
+  cursor: pointer;
+}
+.again:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.again[hidden] {
+  display: inline;
+  visibility: hidden;
+}
+.try ol {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.try li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  min-height: 34px;
+  font: 400 17px/22px var(--font-text);
+  letter-spacing: -0.02em;
+  color: var(--ink-3);
+  transition: color 0.3s var(--ease);
+}
+.try li[data-state="on"] {
+  color: var(--ink);
+}
+.try li[data-state="done"] {
+  color: var(--ink-2);
+}
+.try li a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+.try li a:hover {
+  text-decoration-color: currentColor;
+}
+.try li[data-state="on"] a {
+  color: var(--tint);
+}
+.n {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font: 600 12px/1 var(--font-text);
+  letter-spacing: 0;
+  transition:
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.n i {
+  font-style: normal;
+  transition: opacity 0.15s;
+}
+.n svg {
+  position: absolute;
+  inset: 4px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+li[data-state="done"] .n {
+  background: var(--tint-fill);
+  box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+}
+li[data-state="done"] .n i {
+  opacity: 0;
+}
+li[data-state="done"] .n svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0, 0, 0.58, 1) 0.12s;
+}
+
+/* ---------- The agent's three commands ---------- */
+.cmds ol {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+.cmds li p {
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+}
+.cmds pre {
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--code);
+  font: 400 12.5px/19px var(--font-mono);
+  color: var(--ink);
+  white-space: pre;
+  overflow: hidden;
+}
+.line {
+  display: block;
+  /* A wrapped flag hangs two characters in, under the command it belongs to. */
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+.tok {
+  white-space: nowrap;
+}
+.llms {
+  margin-top: 18px;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+}
+.llms a {
+  color: var(--tint);
+}
+.llms a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- The phone's column ---------- */
+.phoneCol {
+  justify-self: end;
+  /* The phone's top meets the headline's cap height: the switch, its gap, and the line's half-leading. */
+  padding-top: calc(var(--switch-h) + var(--switch-gap) + 13px);
+  /* The frame's right edge on the nav's right edge; the side button sticks out 3 px past it. */
+  margin-right: 0;
+}
+
+/* ---------- Under 1024 px: copy first, then the phone ---------- */
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 36px;
+    padding-bottom: 72px;
+  }
+  .copy {
+    max-width: 640px;
+  }
+  .phoneCol {
+    justify-self: center;
+    padding-top: 48px;
+    margin-right: 0;
+  }
+  /* One version at a time here: the column is tall enough already. */
+  .panels > [data-on="false"] {
+    display: none;
+  }
+  .cmds pre {
+    white-space: pre-wrap;
+  }
+}
+@media (max-width: 520px) {
+  .grid {
+    padding-top: 28px;
+  }
+  .sub {
+    margin-top: 18px;
+    font-size: 17px;
+  }
+  .actions {
+    margin-top: 26px;
+    gap: 12px 24px;
+  }
+  .panels {
+    margin-top: 32px;
+  }
+  .cmds pre {
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .stack > *,
+  .try li,
+  .n,
+  .n svg {
+    transition: none !important;
+  }
+}
