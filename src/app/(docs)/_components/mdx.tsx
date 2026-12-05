@@ -2,8 +2,8 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { CodeBlock } from "./copy";
-import { InfoIcon, WarnIcon } from "./icons";
+import { AgentPrompt, CodeBlock } from "./copy";
+import { ArrowIcon, InfoIcon, WarnIcon } from "./icons";
 
 function heading(Tag: "h2" | "h3" | "h4") {
   return function Heading({ id, children, ...rest }: ComponentProps<"h2">) {
@@ -45,6 +45,23 @@ export function Callout({ type = "note", children }: { type?: "note" | "warning"
   );
 }
 
+/** A grid of links to the pages most people open first. */
+export function Cards({ children }: { children: ReactNode }) {
+  return <div className="d-cards">{children}</div>;
+}
+
+export function Card({ href, title, children }: { href: string; title: string; children?: ReactNode }) {
+  return (
+    <Link href={href} className="d-card">
+      <span className="d-card-title">
+        {title}
+        <ArrowIcon />
+      </span>
+      {children ? <span className="d-card-text">{children}</span> : null}
+    </Link>
+  );
+}
+
 function Table(props: ComponentProps<"table">) {
   return (
     <div className="d-table" tabIndex={0} role="region" aria-label="Table">
@@ -74,4 +91,7 @@ export const mdxComponents: MDXComponents = {
   pre: CodeBlock,
   table: Table,
   Callout,
+  Cards,
+  Card,
+  AgentPrompt,
 };

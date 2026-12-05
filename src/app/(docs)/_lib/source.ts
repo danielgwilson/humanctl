@@ -97,7 +97,17 @@ export function groupOf(url: string): string {
 }
 
 /** A page as plain Markdown, for agents: its title, its description, then its body as written. */
+/** The page components an agent reading Markdown has no use for, written as plain Markdown instead. */
+function plainComponents(body: string): string {
+  return body
+    .replace(/^<\/?Cards>\n?/gm, "")
+    .replace(/^<Card href="([^"]+)" title="([^"]+)">([\s\S]*?)<\/Card>$/gm, (_m, href: string, t: string, text: string) =>
+      `- [${t}](${href.startsWith("/") ? SITE + href : href}): ${text.trim()}`,
+    )
+    .replace(/^<AgentPrompt text="([^"]+)" \/>$/gm, (_m, text: string) => "```text\n" + text + "\n```");
+}
+
 export function pageMarkdown(page: DocPage): string {
   const { title, description, body } = page.data;
-  return `# ${title}\n\n> ${description}\n\nSource: ${SITE}${page.url}\n\n${body.trimEnd()}\n`;
+  return `# ${title}\n\n> ${description}\n\nSource: ${SITE}${page.url}\n\n${plainComponents(body).trimEnd()}\n`;
 }
