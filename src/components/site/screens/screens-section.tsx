@@ -6,7 +6,7 @@ export function ScreensSection() {
     <section id="screens" className="section" aria-labelledby="screens-h">
       <div className="wrap">
         <header className={s.head}>
-          <span className="kicker">Laptop</span>
+          <span className="kicker">Live updates</span>
           <h2 id="screens-h" className="h2">
             One server, every screen.
           </h2>
