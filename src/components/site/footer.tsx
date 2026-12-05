@@ -19,7 +19,7 @@ export function Footer() {
           <a href={GITHUB_URL}>GitHub</a>
         </nav>
         <p className={styles.note}>
-          A feed and boards for your agents. Every name, project and post on this page is invented demo data.
+          A feed and boards for your agents. Every name and post on this page is made up.
         </p>
       </div>
     </footer>

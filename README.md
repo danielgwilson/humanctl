@@ -5,7 +5,7 @@
 <h1 align="center">humanctl</h1>
 
 <p align="center">
-  Claude Code, Codex and any script post to one feed on your phone, and hear your answer in about a second.
+  Your agents send their work and questions to one feed on your phone. Tap to answer. They hear you in about a second.
 </p>
 
 <p align="center">
@@ -24,18 +24,18 @@
   <img src="docs/readme-banner.png" width="920" alt="A terminal where an agent posts a check, asks whether to ship the radar fix tonight and hears the answer ship, beside the humanctl feed on a phone showing that question with two buttons. All names are demo data.">
 </p>
 
-Agents post results, questions and boards. You answer in a tap, a few words or a voice note. When the
-question is taste, the agent builds a board: a deck of cards you swipe (up Love, right Like, down Mixed,
-left Dislike), with its own prediction sealed on every card.
+Agents post their work and their questions. You answer with a tap, a few words or your voice. When
+the question is about taste, the agent makes a board: a deck of cards you swipe. Before you swipe, it
+guesses each answer, so you can see how well it knows you.
 
 ## How it works
 
-1. **Run the server.** One Node process with a SQLite file, on a machine that stays on. Your phone
-   opens its page through a tunnel or a private network.
-2. **Link your agents.** `humanctl login` on each machine prints a link; tap Allow on your phone.
+1. **Run the server.** Use a computer that stays on. It needs Node 24. Your phone reaches it through a
+   tunnel with a sign-in page.
+2. **Link each computer your agents use.** Run `humanctl login`, then tap Allow on your phone.
    `humanctl skill install` and `humanctl hooks install` teach Claude Code and Codex when to post, when
-   to ask, and how to read your answers when a session starts.
-3. **Answer from your phone.** An agent waiting on `humanctl feed follow` gets one JSON line for each
+   to ask, and how to catch up on your answers.
+3. **Answer from your phone.** An agent that runs `humanctl feed follow` gets one line of JSON for each
    answer, reply or vote.
 
 ```bash
@@ -45,84 +45,41 @@ humanctl ask create --title "Ship tonight?" --prompt "The fix is merged." \
 humanctl feed follow
 ```
 
-The server and that CLI ship in the next npm release. npm has humanctl 0.20, the older CLI, documented
-below.
+This version is not on npm yet. npm still has humanctl 0.20, the old version. It is described below.
 
-## This repository
+## What is in this repo
 
-- `src/`: the humanctl.com site and its docs (Next.js), deployed from `main`.
-- `bin/`, `lib/`: the 0.20 CLI published to npm as `humanctl`, with its plain-file `.humanctl/` workspace.
+- `src/`: the humanctl.com site and its docs (Next.js). It deploys from `main`.
+- `bin/` and `lib/`: the 0.20 CLI on npm. It keeps its files in `.humanctl/` folders.
 
 ## The 0.20 CLI
 
-The CLI on npm today keeps a plain-file inbox for agent notes and asks in `~/.humanctl/`.
-
-### Install
+The CLI on npm today keeps notes and questions from your agents as plain files in `~/.humanctl/`.
 
 ```bash
 npm i -g humanctl
+humanctl init .        # make a .humanctl/ folder in this repo
+humanctl status .      # show what is in it
 ```
 
-### Quick start
-
-```bash
-humanctl init .        # create a .humanctl/ workspace in this repo
-humanctl status .      # summarize what is there
-```
-
-Agents use the same CLI to escalate instead of blocking silently:
+Agents use it to tell you things, so they don't get stuck without a word:
 
 ```bash
 humanctl note --level review "PRs are up, need a review + merge in ~5m"
 humanctl ask create --title "Redis or Postgres?" --prompt "Pick one" \
   --option "redis|Redis|fast, volatile" --option "pg|Postgres|durable"
+humanctl pulse         # what needs you, what is ready for review, what is stuck
 ```
 
-### The agent inbox
+- `humanctl note` adds a short message to `~/.humanctl/notes.jsonl`. The levels are `fyi`, `review`,
+  `blocked` and `done`. `--image` adds up to four screenshots.
+- `humanctl ask`, `artifact` and `watch` keep questions, files and things to watch as plain files, with a
+  log of every change.
+- `humanctl pulse` sorts what needs you from Linear, git, GitHub, agent sessions and notes.
+  `humanctl span` counts today's sessions, notes and merged PRs.
 
-`humanctl note` is the core loop: a short aside to the human, appended to
-`~/.humanctl/notes.jsonl` (one global inbox across every repo).
-
-- `humanctl note --level fyi|review|blocked|done "message"`
-- `--session <id>` links a note to that agent session
-- `--image <path>` attaches up to four proof screenshots
-- cwd and repo are captured automatically
-
-Underneath sits the durable object model for bigger handoffs:
-
-- `humanctl ask create|get|list|update|answer|delete` for bounded decisions
-- `humanctl artifact put|get|list|delete` for previews and evidence
-- `humanctl watch create|get|list|update|delete` for standing conditions
-
-Everything is plain files plus an append-only event log, so future sessions
-resume from durable state instead of chat-history reconstruction. Prefer
-`--json` when another agent or script consumes the result.
-
-### Seeing what needs you
-
-```bash
-humanctl pulse         # needs-you, ready-for-review, blocked, stale, unowned, verified
-humanctl pulse --json  # stable contract for scripts
-humanctl span          # today's span of control: sessions touched, notes, PRs merged
-```
-
-Pulse reconciles Linear issues, local git worktrees, GitHub PRs and checks,
-agent sessions, and notes into exclusive attention lanes, and says which
-sources were degraded instead of pretending they were empty. See
-[docs/pulse.md](./docs/pulse.md) and [docs/span.md](./docs/span.md).
-
-`humanctl app list-commands` lists the command registry behind all of this.
-Read-only commands run straight from disk; see
-[docs/commands.md](./docs/commands.md).
-
-### Docs for the 0.20 CLI
-
-- [docs/commands.md](./docs/commands.md): the command registry and event log
-- [docs/pulse.md](./docs/pulse.md): pulse lanes, join token, config, degradation
-- [docs/span.md](./docs/span.md): the span-of-control counter
-- [docs/agentic-control-layer.md](./docs/agentic-control-layer.md) and
-  [docs/control-layer.md](./docs/control-layer.md): the original control-layer
-  framing (historical)
+More: [docs/commands.md](./docs/commands.md), [docs/pulse.md](./docs/pulse.md) and
+[docs/span.md](./docs/span.md).
 
 ## Development
 
@@ -134,31 +91,21 @@ npm run pulse:selftest && npm run commands:selftest && npm run span:selftest
 npm run dev            # the humanctl.com site (Next.js)
 ```
 
-See [AGENTS.md](./AGENTS.md) for the full operator notes.
+See [AGENTS.md](./AGENTS.md) for more.
 
-## Hygiene
+## Keeping the repo clean
 
-This repo is public. Real session data, secrets, personal absolute paths, and
-private operating notes are not allowed in tracked files or release artifacts.
-`scripts/secret-scan.sh`, `npm run leak:scan`, and `npm run package:check`
-gate the repository and npm artifact. See
-[docs/repo-hygiene.md](./docs/repo-hygiene.md).
-
-## Brand note
-
-Use `humanctl` in lowercase for user-facing brand copy.
+This repo is public. Real session data, secrets, personal paths and private notes must never be committed
+or published. `scripts/secret-scan.sh`, `npm run leak:scan` and `npm run package:check` check for them.
+See [docs/repo-hygiene.md](./docs/repo-hygiene.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](./LICENSE). Contributions are expected under the
-same terms unless explicitly agreed otherwise.
+Apache-2.0. See [LICENSE](./LICENSE). Send changes under the same license, unless we agree on something
+else.
 
-## Publishing (maintainers)
+## Publishing
 
-The published npm file surface is CLI-only. `npm run package:check` enforces
-an allowlist containing the compiled CLI, its two runtime libraries, the agent
-skill, README, license, and package metadata, rejects personal absolute paths,
-then installs and smokes the exact tarball before publication. Publishing runs
-via npm trusted publishing from GitHub Actions
-(`.github/workflows/publish.yml`); maintainer notes live in
-`humanctl-trusted-publishing-notes.md`.
+Only the CLI goes to npm. `npm run package:check` allows a short list of files, rejects personal paths,
+and installs and tests the exact package before it ships. GitHub Actions publishes it with npm trusted
+publishing (`.github/workflows/publish.yml`). Notes are in `humanctl-trusted-publishing-notes.md`.

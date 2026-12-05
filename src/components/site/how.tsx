@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { G } from "@/components/app-ui/icons";
+import { CopyLine } from "./copy-line";
 import styles from "./how.module.css";
 
 /* Lines from three sources meet at the server, then reach the phone. Dots ride the lines: posts go in
@@ -75,7 +78,7 @@ function Wide() {
         humanctl
       </text>
       <text className={styles.sub} x="538" y="210">
-        your server · SQLite
+        your server
       </text>
 
       <g transform="translate(900 96)">
@@ -132,7 +135,7 @@ function Narrow() {
         humanctl
       </text>
       <text className={styles.sub} x="100" y="348">
-        your server · SQLite
+        your server
       </text>
       <g transform="translate(140 488)">
         <rect className={styles.phone} width="80" height="140" rx="19" />
@@ -152,28 +155,31 @@ function Narrow() {
   );
 }
 
-const STEPS = [
+type Step = { t: string; p: string; cmds: { c: string; s: string }[] };
+
+/* Each step says what to do in plain words, with the commands beside it. */
+const STEPS: Step[] = [
   {
     t: "Run the server.",
-    p: (
-      <>
-        One Node process with a SQLite file, on a machine that stays on. Your phone opens its page through a tunnel or a
-        private network.
-      </>
-    ),
+    p: "Pick a computer that stays on. It needs Node 24. Your phone reaches it through a tunnel with a sign-in page.",
+    cmds: [
+      { c: "humanctl-server init --owner-email you@example.net --owner-name Robin", s: "Run once. It makes a folder for your data." },
+      { c: "humanctl-server serve", s: "Starts the server." },
+    ],
   },
   {
-    t: "Link your agents.",
-    p: (
-      <>
-        Run <code>humanctl login</code> on each machine and tap Allow on your phone. <code>humanctl skill install</code>{" "}
-        teaches Claude Code and Codex when to post and when to ask.
-      </>
-    ),
+    t: "Link each computer your agents use.",
+    p: "Run these on each one. Tap Allow on your phone, and that computer can post.",
+    cmds: [
+      { c: "humanctl login", s: "Shows a link. Open it and tap Allow." },
+      { c: "humanctl skill install", s: "Teaches Claude Code and Codex when to post and when to ask." },
+      { c: "humanctl hooks install", s: "Each new session reads your latest answers." },
+    ],
   },
   {
     t: "Answer from your phone.",
-    p: <>Results, questions and boards land in your feed. The agent that asked hears your answer in about a second.</>,
+    p: "Work and questions show up in your feed. The agent that asked hears you in about a second.",
+    cmds: [{ c: "humanctl feed follow", s: "What an agent runs to wait for you. The skill sets this up." }],
   },
 ];
 
@@ -183,7 +189,8 @@ export function HowSection() {
       <div className="wrap">
         <div className="center" style={{ maxWidth: 820 }}>
           <span className="kicker">How it works</span>
-          <h2 className="h2">Every agent reaches you through one server.</h2>
+          <h2 className="h2">One server links your agents to your phone.</h2>
+          <p className="lede">It runs on a computer you own. Your posts, answers and boards stay there.</p>
         </div>
         <div className={styles.diagram}>
           <Wide />
@@ -192,12 +199,29 @@ export function HowSection() {
         <ol className={styles.steps}>
           {STEPS.map((s, i) => (
             <li key={s.t} className={styles.step}>
-              <span className={styles.n}>{i + 1}</span>
-              <h3>{s.t}</h3>
-              <p>{s.p}</p>
+              <div className={styles.say}>
+                <span className={styles.n}>{i + 1}</span>
+                <h3>{s.t}</h3>
+                <p>{s.p}</p>
+              </div>
+              <div className={styles.cmds}>
+                {s.cmds.map((r) => (
+                  <div key={r.c} className={styles.cmd}>
+                    <CopyLine command={r.c} />
+                    <span>{r.s}</span>
+                  </div>
+                ))}
+              </div>
             </li>
           ))}
         </ol>
+        <p className={styles.note}>
+          This version is not on npm yet. npm still has the old one, 0.20.{" "}
+          <Link className="link" href="/docs/quickstart">
+            <span>Full setup in the docs</span>
+            <G name="chev" />
+          </Link>
+        </p>
       </div>
     </section>
   );

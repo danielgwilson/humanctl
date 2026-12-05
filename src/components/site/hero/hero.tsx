@@ -13,11 +13,11 @@ import s from "./hero.module.css";
 /** Real syntax from the lab CLI (apps/cli/src/commands/ask.ts, post-flags.ts, feed.ts). */
 const COMMANDS: { say: string; lines: string[] }[] = [
   {
-    say: "Post finished work with its proof.",
+    say: "Post your work, with proof that it works.",
     lines: ['humanctl post "Rounding fixed" --status done --check "tests|212 pass"'],
   },
   {
-    say: "Ask a question with options and your recommended pick.",
+    say: "Ask a question. Give choices and say which one you would pick.",
     lines: [
       'humanctl ask create --title "Ship the radar fix tonight?" \\',
       '  --prompt "Build 214 is ready for testers." --recommended ship \\',
@@ -80,7 +80,7 @@ function AgentCommands() {
         ))}
       </ol>
       <p className={s.llms}>
-        Everything an agent needs to set up: <a href="/llms.txt">/llms.txt</a>
+        Set yourself up from here: <a href="/llms.txt">/llms.txt</a>
       </p>
     </div>
   );
