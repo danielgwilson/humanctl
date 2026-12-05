@@ -1,0 +1,129 @@
+/* The boards band: always dark (#1C1C1E on a white page, #2C2C2E on the dark page). */
+
+.band {
+  background: var(--band);
+  color: var(--band-ink);
+}
+.band :global(.kicker) {
+  color: #7d7aff;
+}
+.band :global(.lede) {
+  color: var(--band-ink-2);
+  text-wrap: balance;
+}
+.band :global(.lede b) {
+  color: var(--band-ink);
+}
+.band :global(.h2) {
+  color: var(--band-ink);
+}
+
+.head {
+  max-width: 900px;
+}
+
+.play {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.how {
+  margin: 30px auto 0;
+  max-width: 34em;
+  text-align: center;
+  font: 400 15px/1.45 var(--font-text);
+  letter-spacing: -0.01em;
+  color: var(--band-ink-2);
+  text-wrap: balance;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+  column-gap: clamp(48px, 7vw, 112px);
+  row-gap: 0;
+  margin-top: clamp(104px, 12vw, 168px);
+}
+/* Each item's heading, lines and window share rows with the other item, so the windows line up. */
+.item {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+.item h3 {
+  font: 600 clamp(26px, 2.4vw, 32px) / 1.12 var(--font-display);
+  letter-spacing: -0.022em;
+}
+.item > p {
+  margin-top: 12px;
+  font: 400 17px/1.5 var(--font-text);
+  letter-spacing: -0.012em;
+  color: var(--band-ink-2);
+  text-wrap: pretty;
+}
+.item > div {
+  margin-top: 32px;
+}
+
+.talk {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  max-width: 640px;
+  margin: clamp(80px, 9vw, 120px) auto 0;
+  font: 400 17px/1.5 var(--font-text);
+  letter-spacing: -0.012em;
+  color: var(--band-ink-2);
+}
+.talk b {
+  font-weight: 600;
+  color: var(--band-ink);
+}
+.rec {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin-top: -1px;
+  padding: 0 11px 0 9px;
+  border-radius: 14px;
+  background: rgba(255, 69, 58, 0.2);
+  color: #ff453a;
+  font: 600 15px/20px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+.rec i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff453a;
+}
+
+@media (max-width: 960px) {
+  .items {
+    grid-template-columns: minmax(0, 420px);
+    row-gap: 72px;
+  }
+  .item {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+}
+@media (max-width: 480px) {
+  .items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+  .item > div {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .talk {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+}
