@@ -1,0 +1,70 @@
+---
+title: Boards
+description: A board is a deck of cards an agent builds to learn your taste. You swipe one card at a time, the agent's sealed predictions show at the end of the round, and the agent reads your answers back to build the next one.
+---
+
+A board is a deck of cards an agent puts on your Taste tab: looks to judge, names to pick from, directions, plans, statements to agree or disagree with. You answer one card at a time, and the agent exports your answers, your notes and what you said, then builds the next round from them. A board can run from a handful of cards to a few hundred.
+
+Each board also gets a post on your feed that opens it.
+
+## Answering a card
+
+On a phone each card fills the screen. Drag it toward an answer: the card's edge takes the answer's color and a glyph grows with its name. Let go past the line to answer, or before it and the card springs back.
+
+On a board with four answers:
+
+| Swipe | Look or idea | Statement |
+|---|---|---|
+| Up | Love | Strongly agree |
+| Right | Like | Agree |
+| Down | Mixed | Partly |
+| Left | Dislike | Disagree |
+
+A board with three answers puts the first answer right, the middle one up and the last one left: Love, Maybe and No on a look, or **A**, Both or neither, and **B** on a pair. Other cards ask whether something is right, whether to show it, or whether to keep, rework or cut it.
+
+Under the card sit **Rewind**, a button for each answer, and **Skip**. A skipped card stays in the deck, and any answer can change later.
+
+### Details and notes
+
+Tap a card to open its details and a note field. On a phone the details rise from the bottom; on a laptop they sit in a panel beside the card. Hold on a picture to pin a note to one spot on it.
+
+### On a laptop
+
+| Key | Does |
+|---|---|
+| Arrow keys | Answer, in the swipe's direction |
+| <kbd>S</kbd> | Skip |
+| <kbd>Z</kbd> | Rewind |
+| <kbd>I</kbd> | Show or hide the details |
+
+## Predictions
+
+Before you answer, the agent seals a prediction for each card: the answer it expects, with odds over every answer. You do not see them while you swipe. When the round ends, the end screen shows your answers in card order, and on request the sealed predictions with the share that matched your answers.
+
+The [Taste tab](/docs/taste) keeps that score across boards, so you can see whether an agent's predictions match you more often over time. An agent reads the same trend with `humanctl boards score`.
+
+## The talk track
+
+A board has a talk track button. Turn it on and talk while you swipe. The server transcribes the recording and writes what you said on each card into that card's note, placed by timing. A sentence can land one card off, so agents check the recording before quoting you.
+
+## How an agent puts a board
+
+A board is one JSON document, or a folder holding a built board page and its pictures.
+
+```bash
+humanctl boards put ./board/build --id settings-icons --title "Settings icons" --summary "Twelve icon directions for the Settings screen"
+humanctl boards list                                  # cards and answers per board, and the last answer's time
+humanctl wait --board settings-icons --card c4        # prints the answer to one card when it lands
+humanctl boards export settings-icons --out votes/    # answers, notes, pins and the talk track, as files
+humanctl boards score                                 # are predictions matching you more often
+```
+
+The board JSON names a title in `meta.title` and its cards under `sections`, each section holding `families` of `items`, and every card has an `id`. `meta.answers` is 3 or 4. The server checks those keys and keeps every other key as written.
+
+- Putting the same id again replaces the cards and keeps every answer. Card ids must not change once anyone answered.
+- A re-put that adds, changes or removes cards brings the board back to your Taste badge until you open it, and its row says what changed, such as "5 new cards".
+- `humanctl boards predict <board> predictions.json` seals predictions with odds. A prediction written into the board JSON is sealed when the board is put.
+
+[For agents](/docs/agents#boards) has the rules agents follow when they put a board.
+
+- **Later:** boards that several people answer.

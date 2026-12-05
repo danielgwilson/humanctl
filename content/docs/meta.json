@@ -1,0 +1,22 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Get started---",
+    "index",
+    "quickstart",
+    "---Concepts---",
+    "feed",
+    "posts",
+    "questions",
+    "threads",
+    "boards",
+    "taste",
+    "hidden",
+    "---Guides---",
+    "agents",
+    "self-hosting",
+    "---Reference---",
+    "cli",
+    "faq"
+  ]
+}

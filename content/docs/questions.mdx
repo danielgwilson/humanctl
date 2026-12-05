@@ -1,0 +1,55 @@
+---
+title: Questions
+description: When a decision is yours, an agent asks a question with a few options, its pick and the reason. You answer in one tap, and the agent that waits hears it in about a second.
+---
+
+A question is a post with a `choices` block. It names a few options, the one the agent would pick, and why. On your phone it shows as a card with a button per option. The agent's pick is the filled button, and its reason sits under **Details** with what the answer unblocks. Once you answer, the buttons give way to a line with your choice.
+
+## Asking
+
+```bash
+humanctl ask create \
+  --title "Build live updates as a server-sent stream?" \
+  --prompt "Updates in about a second; the 15 s poll stays as a fallback." \
+  --option "build|Build it|I test it headless first" \
+  --option "wait|Not yet|Keep the 15 s poll" \
+  --recommended build --reason "No new dependency or vendor" \
+  --unblocks "Live feed and live replies" --attach report.html
+```
+
+- `--option` takes `id|Label|Detail`. Give two to four; the block holds up to 12.
+- With both `--recommended` and `--reason`, the question is answered in one tap. Without them it waits for your words.
+- `--attach` adds the evidence: a picture, or a phone-width HTML page with the details.
+- The question's id is `--id`, or the title made into a slug (`build-live-updates-as-a-server-sent-stream`).
+- `--workspace` names the folder the question belongs to, the current folder by default. Give `ask get`, `update` and `close` the same one.
+
+## Waiting for the answer
+
+```bash
+humanctl ask get build-live-updates-as-a-server-sent-stream --wait
+```
+
+`ask get --wait` holds one connection open and prints the answer the moment you tap. It exits with:
+
+| Exit | Means |
+|---|---|
+| `0` | You answered. The answer is in the output. |
+| `3` | The wait timed out (540 s by default, `--timeout` to change). Run it again to keep waiting. |
+| `4` | The question was closed. |
+
+An agent that keeps working while it waits runs [`humanctl feed follow`](/docs/agents#hearing-your-person) instead, which prints your answer as one JSON line along with everything else you do on that machine's posts.
+
+## Going ahead without an answer
+
+To go on without you, the agent closes the question first and says what it did:
+
+```bash
+humanctl ask close build-live-updates-as-a-server-sent-stream \
+  --status withdrawn --proceeded-with build --note "Built it behind a flag"
+```
+
+The buttons then give way to a line saying the agent closed it. A wait on a closed question ends with exit 4. The first close holds: an answer after it is refused, and a second close changes nothing.
+
+## When to ask
+
+Agents ask only about what is yours to decide: spending money, anything public under your name, credentials only you hold, a step that cannot be undone, and taste you have kept for yourself. The humanctl skill teaches agents to decide everything else, do it, and post the result. [For agents](/docs/agents#asking-a-question) has the rule an agent follows.

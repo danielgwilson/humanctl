@@ -1,0 +1,616 @@
+/*
+ * humanctl.com/docs: tokens, the shell, the header, the sidebar, search and the table of contents. The page text is
+ * in prose.css. Both load only under the (docs) root layout. Light or dark follows the visitor's setting; the
+ * palette is the site's (src/app/(site)/site.css), which is the app's.
+ */
+
+:root {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --page: #ffffff;
+  --card: #ffffff;
+  --ink: #000000;
+  --text: rgba(0, 0, 0, 0.82);
+  --ink-2: rgba(60, 60, 67, 0.66);
+  --ink-3: rgba(60, 60, 67, 0.36);
+  --hair: rgba(60, 60, 67, 0.16);
+  --hair-strong: rgba(60, 60, 67, 0.24);
+  --fill: rgba(118, 118, 128, 0.1);
+  --fill-2: rgba(118, 118, 128, 0.16);
+  --tint: #5856d6;
+  --tint-soft: rgba(88, 86, 214, 0.09);
+  --tint-ring: rgba(88, 86, 214, 0.24);
+  --warn: #c93400;
+  --warn-fill: rgba(255, 149, 0, 0.1);
+  --warn-ring: rgba(255, 149, 0, 0.32);
+  --code: rgba(118, 118, 128, 0.11);
+  --code-bg: #f7f7f9;
+  --pop: #ffffff;
+  --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 48px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
+
+  --header: 56px;
+  --side: 264px;
+  --toc: 208px;
+  --measure: 712px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1c1c1e;
+    --card: #2c2c2e;
+    --ink: #ffffff;
+    --text: rgba(255, 255, 255, 0.86);
+    --ink-2: rgba(235, 235, 245, 0.62);
+    --ink-3: rgba(235, 235, 245, 0.32);
+    --hair: rgba(84, 84, 88, 0.55);
+    --hair-strong: rgba(99, 99, 102, 0.7);
+    --fill: rgba(118, 118, 128, 0.2);
+    --fill-2: rgba(118, 118, 128, 0.28);
+    --tint: #7d7aff;
+    --tint-soft: rgba(125, 122, 255, 0.14);
+    --tint-ring: rgba(125, 122, 255, 0.32);
+    --warn: #ffb340;
+    --warn-fill: rgba(255, 159, 10, 0.12);
+    --warn-ring: rgba(255, 159, 10, 0.34);
+    --code: rgba(118, 118, 128, 0.22);
+    --code-bg: #242426;
+    --pop: #2c2c2e;
+    --pop-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 18px 56px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 24px);
+}
+html[data-lock] {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+::selection {
+  background: var(--tint-ring);
+}
+:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.d-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.d-skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: var(--tint);
+  color: #fff;
+  font-size: 14px;
+  transform: translateY(-160%);
+}
+.d-skip:focus-visible {
+  transform: none;
+}
+
+/* ---------- Header ---------- */
+
+.d-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header);
+  box-shadow: inset 0 -0.5px 0 var(--hair-strong);
+}
+/* The glass sits on a layer of its own: a backdrop-filter on the header itself would make it the containing block
+   of the fixed menu and search sheet, and they would be cut to the header's 56 px. */
+.d-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--page) 80%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.d-header-in {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.d-brand {
+  flex: 0 0 calc(var(--side) - 28px + 20px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.d-brand-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 600 17px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.d-brand-home img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6.5px;
+}
+.d-brand-docs {
+  padding-left: 12px;
+  border-left: 1px solid var(--hair-strong);
+  font: 500 15px/18px var(--font-text);
+  color: var(--ink-2);
+  transition: color 0.15s;
+}
+.d-brand-docs:hover {
+  color: var(--ink);
+}
+.d-links {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.d-links a {
+  transition: color 0.15s;
+}
+.d-links a:hover {
+  color: var(--ink);
+}
+.d-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink) !important;
+}
+.d-gh svg {
+  width: 16px;
+  height: 16px;
+}
+.d-icon-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+}
+.d-icon-btn:hover {
+  background: var(--fill);
+}
+.d-icon-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ---------- Frame ---------- */
+
+.d-frame {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+}
+.d-aside {
+  position: sticky;
+  top: var(--header);
+  height: calc(100dvh - var(--header));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 18px 48px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+}
+.d-main {
+  min-width: 0;
+  padding: 0 32px 96px 40px;
+}
+
+/* ---------- Sidebar ---------- */
+
+.d-side ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.d-side-group + .d-side-group {
+  margin-top: 24px;
+}
+.d-side-label {
+  margin: 0 0 5px;
+  padding: 0 10px;
+  font: 600 13px/1.3 var(--font-display);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.d-side-link {
+  display: block;
+  padding: 5.5px 10px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.d-side-link:hover {
+  color: var(--ink);
+  background: var(--fill);
+}
+.d-side-link[aria-current="page"] {
+  color: var(--tint);
+  background: var(--tint-soft);
+  font-weight: 500;
+}
+
+/* ---------- The page frame: article and table of contents ---------- */
+
+.d-page {
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure)) var(--toc);
+  justify-content: space-between;
+  gap: 56px;
+  max-width: calc(var(--measure) + var(--toc) + 120px);
+}
+.d-article {
+  min-width: 0;
+}
+.d-pagehead {
+  padding: 48px 0 30px;
+  box-shadow: inset 0 -0.5px 0 var(--hair-strong);
+}
+.d-eyebrow {
+  margin: 0 0 10px;
+  font: 600 14.5px/1.3 var(--font-display);
+  letter-spacing: -0.005em;
+  color: var(--tint);
+}
+.d-title {
+  margin: 0;
+  font: 700 40px/1.08 var(--font-display);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.d-lede {
+  margin: 14px 0 0;
+  max-width: 640px;
+  font: 400 19px/1.5 var(--font-display);
+  letter-spacing: -0.012em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.d-pageactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.d-pagebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill);
+  font: 500 13px/1 var(--font-text);
+  color: var(--ink-2);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.d-pagebtn:hover {
+  color: var(--ink);
+  background: var(--fill-2);
+}
+.d-pagebtn svg {
+  width: 15px;
+  height: 15px;
+}
+.d-pagebtn[data-copied="true"] {
+  color: var(--tint);
+}
+
+.d-tocwrap {
+  position: sticky;
+  top: var(--header);
+  align-self: start;
+  max-height: calc(100dvh - var(--header));
+  overflow-y: auto;
+  padding: 52px 0 32px;
+  scrollbar-width: none;
+}
+.d-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: inset 1px 0 0 var(--hair-strong);
+}
+.d-toc-label {
+  margin: 0 0 12px;
+  font: 600 13px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.d-toc-link {
+  display: block;
+  padding: 5px 0 5px 14px;
+  border-left: 1px solid transparent;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.d-toc li[data-depth="3"] .d-toc-link {
+  padding-left: 26px;
+  font-size: 13px;
+}
+.d-toc-link:hover {
+  color: var(--ink);
+}
+.d-toc-link[data-active="true"] {
+  color: var(--tint);
+  border-left-color: var(--tint);
+}
+.d-toc-link code,
+.d-tocfold code {
+  font-size: 0.92em;
+}
+
+.d-tocfold {
+  display: none;
+  margin-top: 22px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.d-tocfold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  font: 500 14px/1.3 var(--font-text);
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+}
+.d-tocfold summary::-webkit-details-marker {
+  display: none;
+}
+.d-tocfold summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border-right: 1.6px solid var(--ink-2);
+  border-bottom: 1.6px solid var(--ink-2);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s var(--ease);
+}
+.d-tocfold[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.d-tocfold ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 12px;
+}
+.d-tocfold a {
+  display: block;
+  padding: 5px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.d-tocfold li[data-depth="3"] a {
+  padding-left: 14px;
+}
+
+.d-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 72px;
+}
+.d-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 18px 16px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  transition: box-shadow 0.2s;
+}
+.d-pager-link[data-dir="next"] {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+.d-pager-link:hover {
+  box-shadow: inset 0 0 0 1px var(--tint);
+}
+.d-pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.d-pager-dir svg {
+  width: 14px;
+  height: 14px;
+}
+.d-pager-title {
+  font: 600 16px/1.3 var(--font-display);
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+/* ---------- Narrower windows ---------- */
+
+@media (max-width: 1240px) {
+  .d-page {
+    grid-template-columns: minmax(0, var(--measure));
+  }
+  .d-tocwrap {
+    display: none;
+  }
+  .d-tocfold {
+    display: block;
+  }
+}
+
+@media (max-width: 860px) {
+  .d-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .d-aside,
+  .d-links {
+    display: none;
+  }
+  .d-header-in {
+    gap: 4px;
+    padding: 0 8px 0 16px;
+  }
+  .d-brand {
+    flex: 1 1 auto;
+  }
+  .d-icon-btn {
+    display: grid;
+  }
+  .d-main {
+    padding: 0 16px 72px;
+  }
+  .d-pagehead {
+    padding-top: 30px;
+  }
+  .d-title {
+    font-size: 32px;
+  }
+  .d-lede {
+    font-size: 17.5px;
+  }
+
+  .d-pager {
+    grid-template-columns: 1fr;
+  }
+  .d-pager-link[data-dir="next"] {
+    grid-column: 1;
+  }
+}
+
+.d-mnav {
+  display: contents;
+}
+.d-mnav-panel {
+  position: fixed;
+  inset: var(--header) 0 0 0;
+  z-index: 45;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 16px 48px;
+  background: var(--page);
+}
+.d-mnav-panel[hidden] {
+  display: none;
+}
+.d-mnav-panel .d-side-link {
+  padding: 9px 10px;
+  font-size: 16px;
+}
+.d-mnav-panel .d-side-label {
+  font-size: 14px;
+}
+.d-mnav-site {
+  display: flex;
+  gap: 22px;
+  margin-top: 28px;
+  padding: 18px 10px 0;
+  box-shadow: inset 0 0.5px 0 var(--hair-strong);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+@media (min-width: 861px) {
+  .d-mnav-panel {
+    display: none !important;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
