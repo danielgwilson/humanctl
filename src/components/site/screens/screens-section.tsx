@@ -18,7 +18,7 @@ export function ScreensSection() {
         <figure
           className={s.figure}
           role="img"
-          aria-label="A laptop and a phone open to the same humanctl feed. A question from Claude Code, Ship the radar fix to TestFlight tonight?, arrives on both at once and opens beside the feed on the laptop. Ship tonight is tapped on the phone, and the answer settles on both screens, followed by the agent's reply."
+          aria-label="A laptop and a phone open to the same humanctl feed. A question from Claude Code, Ship the radar fix to TestFlight tonight?, arrives at the top of both feeds at once. Ship tonight is tapped on the phone, and the answer settles on both screens."
         >
           <ScreensStage />
         </figure>

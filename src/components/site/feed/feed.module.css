@@ -65,11 +65,6 @@
   flex-direction: column;
   min-width: 0;
 }
-/* site.css draws every svg as a block; the app's glyphs sit in the line. */
-.card :global(.a-who) svg,
-.card :global(.a-foot) svg {
-  display: inline-block;
-}
 .foot {
   margin-top: auto;
 }

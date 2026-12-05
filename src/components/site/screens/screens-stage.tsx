@@ -10,13 +10,14 @@ import { FeedList, needYou, type Sync } from "./sync-feed";
 import s from "./screens.module.css";
 
 /*
- * A laptop with the phone in front of its lower right corner. One state drives both screens: a question arrives on
- * both, the recommended answer is tapped on the phone, it settles on both, the agent replies, and the next question
- * comes in. With reduced motion, or without scripts, both show the first question settled with the reply.
+ * A laptop with the phone in front of its lower right corner. One state drives both screens: a question arrives at
+ * the top of both feeds, the recommended answer is tapped on the phone, it settles on both, the agent's reply is
+ * counted on both, and the next question comes in. With reduced motion, or without scripts, both show the first
+ * question settled with its reply.
  */
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const FINISHED: Sync = { cur: 0, arrived: [0], phase: "replied", instant: true };
-const START: Sync = { cur: -1, arrived: [], phase: "out", instant: false };
+const START: Sync = { cur: -1, arrived: [], phase: "replied", instant: false };
 
 type Fit = { wide: boolean; mac: number; pw: number; left: number; top: number; pb: number };
 
@@ -73,7 +74,7 @@ export function ScreensStage() {
   }, [ref]);
 
   useLoop(
-    5,
+    4,
     (step) => {
       if (step === 0) {
         setSync((x) => ({ cur: x.cur + 1, arrived: [x.cur + 1, ...x.arrived].slice(0, 3), phase: "in", instant: false }));
@@ -87,12 +88,8 @@ export function ScreensStage() {
         setSync((x) => ({ ...x, phase: "settled" }));
         return 1500;
       }
-      if (step === 3) {
-        setSync((x) => ({ ...x, phase: "replied" }));
-        return 4400;
-      }
-      setSync((x) => ({ ...x, phase: "out" }));
-      return 1500;
+      setSync((x) => ({ ...x, phase: "replied" }));
+      return 4600;
     },
     inView && !still,
     700,
@@ -109,7 +106,7 @@ export function ScreensStage() {
 
   return (
     <div ref={ref} className={s.stage} data-wide={f.wide ? "1" : "0"} style={vars}>
-      <Laptop sync={sync} wide={f.wide} screenRef={screenRef} />
+      <Laptop sync={sync} screenRef={screenRef} />
       <div className={`a-phone ${s.phone}`}>
         <div className="a-screen a-app">
           <span className="a-island" />

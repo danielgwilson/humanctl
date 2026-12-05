@@ -2,7 +2,7 @@
  * The laptop and phone chapter. The laptop is drawn in CSS; inside it the app's wide layout is laid out at a fixed
  * logical size (1280 x 800, or 900 x 562.5 when the page is phone-width) and scaled with zoom. Sizes in px inside
  * .app are the app's own (packages/ui tokens: rail 200 at 16 px, Search at 128 px, rail offset 232, column 640,
- * panel radius 16, rail radius 22).
+ * rail radius 22).
  */
 
 .head {
@@ -40,14 +40,6 @@
     --ptop: 180px;
     --pb: 300px;
   }
-  .stage .pane {
-    display: none;
-  }
-}
-/* The app's glyphs sit in the line; site.css draws every svg as a block. */
-.stage :global(.a-who) svg,
-.stage :global(.a-foot) svg {
-  display: inline-block;
 }
 
 /* ---------- The laptop ---------- */
@@ -235,114 +227,6 @@
   left: calc(232px + (var(--lw) * 1px - 872px) / 2);
   width: 640px;
   padding-top: 12px;
-  transition: left 0.65s var(--ease);
-}
-.app[data-pane="1"] .col {
-  left: 232px;
-}
-
-/* The open post beside the feed, in the board's Details panel form. */
-.pane {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  bottom: 12px;
-  width: 384px;
-  border-radius: 16px;
-  background: var(--a-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--a-sep),
-    0 12px 40px -18px rgba(0, 0, 0, 0.18);
-  overflow: hidden;
-  transform: translateX(calc(100% + 24px));
-  transition: transform 0.65s var(--ease);
-  z-index: 2;
-}
-.app[data-pane="1"] .pane {
-  transform: none;
-}
-.paneHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 14px 4px 16px;
-  font: 600 13px/18px var(--font-text);
-  letter-spacing: -0.08px;
-  color: var(--a-label2);
-}
-.close {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--a-fill);
-  color: var(--a-label2);
-}
-.close svg {
-  width: 16px;
-  height: 16px;
-}
-.paneBody {
-  padding: 6px 16px 0;
-}
-.panePost {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  column-gap: 12px;
-}
-.panePost :global(.a-who) {
-  padding-right: 0;
-}
-.panePost :global(.a-more) {
-  display: none;
-}
-.thread {
-  margin-top: 16px;
-  padding-top: 2px;
-  box-shadow: inset 0 0.5px 0 var(--a-sep);
-  transition:
-    opacity 0.45s var(--ease),
-    transform 0.6s var(--ease);
-}
-.thread[data-on="0"] {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.thread :global(.a-agentr) {
-  padding: 0;
-}
-.paneReply {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 16px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.paneReply span {
-  flex: 1;
-  height: 44px;
-  border-radius: 22px;
-  background: var(--a-fill);
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  color: var(--a-label3);
-}
-.paneReply i {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--a-fill);
-  color: var(--a-tint);
-}
-.paneReply svg {
-  width: 24px;
-  height: 24px;
 }
 
 /* ---------- The phone, in front of the laptop's lower right corner ---------- */
@@ -374,10 +258,6 @@
   height: 50px;
   transition: height 0.45s var(--ease);
 }
-.ans[data-detail="1"] {
-  margin-top: 16px;
-  height: 64px;
-}
 .ans[data-done="1"] {
   height: 20px;
 }
@@ -407,14 +287,6 @@
 .btn b {
   font: 600 17px/22px var(--font-text);
   letter-spacing: -0.43px;
-}
-.btn small {
-  font: 400 13px/18px var(--font-text);
-  letter-spacing: -0.08px;
-  opacity: 0.78;
-}
-.ans[data-detail="1"] .btn {
-  height: 64px;
 }
 .btn:global(.a-pri) {
   background: var(--a-tint-fill);

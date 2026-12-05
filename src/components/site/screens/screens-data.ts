@@ -2,24 +2,20 @@
  * Invented demo data for the laptop and phone chapter. Three questions take turns arriving on both screens; the
  * posts under them are the same on both. Same world as app-ui/demo.ts.
  */
-import { POSTS, RADAR_REPLY, type DemoPost } from "@/components/app-ui/demo";
+import { POSTS, type DemoPost } from "@/components/app-ui/demo";
 
 export type Question = {
   post: DemoPost;
-  options: { id: string; label: string; detail: string; recommended?: boolean }[];
-  reply: string;
-  replyAt: string;
+  options: { id: string; label: string; recommended?: boolean }[];
 };
 
 export const QUESTIONS: Question[] = [
   {
     post: { ...POSTS.radar, blocks: undefined },
     options: [
-      { id: "ship", label: "Ship tonight", detail: "Build 214 at 9 PM", recommended: true },
-      { id: "monday", label: "Wait for Monday", detail: "Monday at 9 AM" },
+      { id: "ship", label: "Ship tonight", recommended: true },
+      { id: "monday", label: "Wait for Monday" },
     ],
-    reply: RADAR_REPLY.ship,
-    replyAt: "8:41 PM",
   },
   {
     post: {
@@ -34,11 +30,9 @@ export const QUESTIONS: Question[] = [
       when: "Just now",
     },
     options: [
-      { id: "on", label: "Turn it on", detail: "Tomorrow at 8 AM", recommended: true },
-      { id: "desk", label: "Front desk only", detail: "One more week" },
+      { id: "on", label: "Turn it on", recommended: true },
+      { id: "desk", label: "Front desk only" },
     ],
-    reply: "Turning it on at 8 AM. The old list stays behind a Seats as list button for a week.",
-    replyAt: "8:44 PM",
   },
   {
     post: {
@@ -53,11 +47,9 @@ export const QUESTIONS: Question[] = [
       when: "Just now",
     },
     options: [
-      { id: "two", label: "Move to 2 AM", detail: "Starting tonight", recommended: true },
-      { id: "keep", label: "Keep 11 PM", detail: "No change" },
+      { id: "two", label: "Move to 2 AM", recommended: true },
+      { id: "keep", label: "Keep 11 PM" },
     ],
-    reply: "Moved. Tonight's deploy runs at 2 AM, and the timings go in tomorrow's post.",
-    replyAt: "8:47 PM",
   },
 ];
 

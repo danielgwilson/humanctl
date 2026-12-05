@@ -56,7 +56,7 @@ export function Frag({ post, label, dotGone, replies, title, children, live, fra
         <Tile agent={post.agent} hue={post.hue} dot={post.needsYou} dotGone={dotGone} />
         <div className={s.main}>
           <Who post={post} />
-          <h3 className="a-ttl">{title ?? post.title}</h3>
+          <p className="a-ttl">{title ?? post.title}</p>
           {post.body ? <p className="a-bd">{post.body}</p> : null}
           {children}
           <div className={s.foot} aria-hidden="true">

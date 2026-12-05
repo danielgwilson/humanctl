@@ -10,12 +10,12 @@ import s from "./screens.module.css";
  * both in the same frame. `cur` is the question now in play (a running count; QUESTIONS[cur % 3] is its post),
  * `arrived` the questions in the feed, newest first.
  */
-export type Phase = "in" | "tap" | "settled" | "replied" | "out";
+export type Phase = "in" | "tap" | "settled" | "replied";
 export type Sync = { cur: number; arrived: number[]; phase: Phase; instant: boolean };
 
 export const questionAt = (n: number): Question => QUESTIONS[((n % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
 
-/** Where one question stands: still asking, the tap, settled, or settled with the agent's reply. */
+/** Where one question stands: still asking, the tap, settled, or settled with the agent's reply counted. */
 export function standing(sync: Sync, n: number): "ask" | "tap" | "settled" | "replied" {
   if (n < sync.cur) return "replied";
   if (sync.phase === "in") return "ask";
@@ -44,28 +44,25 @@ function Arrive({ instant, children }: { instant: boolean; children: ReactNode }
 }
 
 /** The answer row: the two options, the tap on the recommended one, then "You chose" with its check drawn. */
-export function Answer({
+function Answer({
   q,
   state,
   touch,
-  detail,
   draw,
 }: {
   q: Question;
   state: "ask" | "tap" | "settled" | "replied";
   touch?: boolean;
-  detail?: boolean;
   draw: boolean;
 }) {
   const rec = q.options.find((o) => o.recommended) ?? q.options[0];
   const done = state === "settled" || state === "replied";
   return (
-    <div className={s.ans} data-done={done ? "1" : "0"} data-detail={detail ? "1" : "0"}>
+    <div className={s.ans} data-done={done ? "1" : "0"}>
       <div className={`a-askb ${s.btns}`}>
         {q.options.map((o) => (
           <span key={o.id} className={`${s.btn}${o.recommended ? " a-pri" : ""}${touch && state === "tap" && o === rec ? ` ${s.press}` : ""}`}>
             <b>{o.label}</b>
-            {detail ? <small>{o.detail}</small> : null}
             {touch && o === rec ? <i className={s.touch} data-on={state === "tap" ? "1" : "0"} /> : null}
           </span>
         ))}
