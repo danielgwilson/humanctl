@@ -1,0 +1,266 @@
+/*
+ * The hero phone. The frame and the app come from app-ui.css (.a-phone, .a-screen, .a-app and the a- parts);
+ * this file sizes the phone to the window and lays out the screen's layers: status bar, feed, tab bar, open post.
+ * --w is the drawn screen width; the whole phone is about 2.17 x --w + 20 px tall.
+ */
+
+/* Two classes, so these sizes win over .a-phone's default whatever order the sheets load in. */
+.phone.phone {
+  --w: 300;
+  outline: none;
+}
+/* 1024 px and wider: as tall as the first screen allows under the nav, the switch and the padding. */
+@media (min-width: 1024px) {
+  .phone.phone {
+    --w: 250;
+  }
+}
+@media (min-width: 1024px) and (min-height: 780px) {
+  .phone.phone {
+    --w: 268;
+  }
+}
+@media (min-width: 1024px) and (min-height: 800px) {
+  .phone.phone {
+    --w: 276;
+  }
+}
+@media (min-width: 1024px) and (min-height: 820px) {
+  .phone.phone {
+    --w: 286;
+  }
+}
+@media (min-width: 1024px) and (min-height: 840px) {
+  .phone.phone {
+    --w: 295;
+  }
+}
+@media (min-width: 1024px) and (min-height: 860px) {
+  .phone.phone {
+    --w: 304;
+  }
+}
+@media (min-width: 1024px) and (min-height: 880px) {
+  .phone.phone {
+    --w: 313;
+  }
+}
+@media (min-width: 1024px) and (min-height: 900px) {
+  .phone.phone {
+    --w: 322;
+  }
+}
+@media (min-width: 1024px) and (min-height: 920px) {
+  .phone.phone {
+    --w: 331;
+  }
+}
+@media (min-width: 1024px) and (min-height: 940px) {
+  .phone.phone {
+    --w: 341;
+  }
+}
+@media (min-width: 1024px) and (min-height: 960px) {
+  .phone.phone {
+    --w: 350;
+  }
+}
+@media (min-width: 1024px) and (min-height: 980px) {
+  .phone.phone {
+    --w: 359;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1000px) {
+  .phone.phone {
+    --w: 368;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1020px) {
+  .phone.phone {
+    --w: 377;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1040px) {
+  .phone.phone {
+    --w: 386;
+  }
+}
+@media (min-width: 1024px) and (min-height: 1060px) {
+  .phone.phone {
+    --w: 395;
+  }
+}
+/* Under 1024 px the phone follows the width: about 330 px wide on an iPhone, larger on a tablet. */
+@media (max-width: 1023px) and (min-width: 600px) {
+  .phone.phone {
+    --w: 360;
+  }
+}
+@media (max-width: 380px) {
+  .phone.phone {
+    --w: 280;
+  }
+}
+/* A tighter shadow under 1024 px: Chrome draws .a-phone's 120 px blur in visible tiles at 3x. */
+@media (max-width: 1023px) {
+  .phone.phone {
+    --frame-shadow: 0 36px 64px -30px rgba(0, 0, 0, 0.28);
+  }
+}
+@media (max-width: 1023px) and (prefers-color-scheme: dark) {
+  .phone.phone {
+    --frame-shadow: 0 36px 64px -30px rgba(0, 0, 0, 0.8);
+  }
+}
+
+.screen {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* site.css draws every svg as a block; the machine glyph sits in a line of text. */
+.screen :global(.a-mach) svg {
+  display: inline-block;
+}
+
+.sbar {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.feed {
+  position: absolute;
+  inset: 0;
+  padding-top: 54px;
+  overflow: hidden;
+  background: var(--a-bg);
+  transform-origin: 50% 30%;
+}
+
+.tabs {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s var(--a-ease),
+    opacity 0.38s var(--a-ease);
+}
+.tabs[data-off="true"] {
+  transform: translateY(120px);
+  opacity: 0;
+}
+
+/* ---------- The open post ---------- */
+.view {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  padding-top: 54px;
+  overflow: hidden;
+  background: var(--a-bg);
+}
+.nb {
+  position: relative;
+  z-index: 2;
+  background: var(--a-bg);
+}
+.back {
+  justify-self: start;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+.back:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--a-tint) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* The settled line's words come in just after the check starts to draw. */
+.settledIn span {
+  animation: fade-in 0.25s cubic-bezier(0, 0, 0.58, 1) 0.1s both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The agent's reply lands: the app's arrive (18 px drop, 500 ms) and a brief tint. */
+.land {
+  animation:
+    land 0.5s var(--a-ease) both,
+    lit 1.2s cubic-bezier(0, 0, 0.58, 1) 0.5s backwards;
+  border-radius: 12px;
+}
+@keyframes land {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+@keyframes lit {
+  from {
+    background-color: color-mix(in srgb, var(--a-tint) 10%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* A gentle ring on the recommended option once the question has waited untouched. */
+.invite {
+  animation: invite 2.4s var(--a-ease) infinite;
+}
+@keyframes invite {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--a-tint-fill) 45%, transparent);
+  }
+  55%,
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--a-tint-fill) 0%, transparent);
+  }
+}
+
+/* The "need you" count rolls to its new value. */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll > span {
+  display: inline-block;
+}
+.rollIn {
+  animation: roll-in 0.22s var(--a-ease) 0.12s both;
+}
+.rollOut {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: roll-out 0.14s ease-in both;
+}
+@keyframes roll-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+@keyframes roll-out {
+  to {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
