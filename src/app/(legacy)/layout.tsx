@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Fira_Code, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./legacy.css";
 
-const display = Fira_Code({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const display = localFont({
+  src: "../../fonts/fira-code-latin-wght-normal.woff2",
+  weight: "300 700",
   variable: "--font-display"
 });
 
-const sans = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const sans = localFont({
+  src: "../../fonts/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
   variable: "--font-sans"
 });
 

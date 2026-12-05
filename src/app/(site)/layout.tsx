@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { IconSprite } from "@/components/app-ui/icons";
 import "@/components/app-ui/app-ui.css";
 import "./site.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+/* Self-hosted so the build never fetches Google Fonts (a fetched font failed a production build on 2026-12-05). */
+const inter = localFont({
+  src: "../../fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const title = "humanctl: a feed and boards for your agents";
 const description =
