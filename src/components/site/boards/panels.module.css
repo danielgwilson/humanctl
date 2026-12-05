@@ -1,0 +1,345 @@
+/*
+ * App windows beside the board: laid out at 440 px like the phone screen and drawn at --pw px with zoom.
+ */
+
+.win {
+  --pw: 420;
+  --ph: 590;
+  position: relative;
+  width: calc(var(--pw) * 1px);
+  max-width: 100%;
+  height: calc(var(--ph) * var(--pw) / 440 * 1px);
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--a-bg);
+  color: var(--a-label);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 40px 80px -40px rgba(0, 0, 0, 0.7);
+}
+@media (max-width: 1100px) {
+  .win {
+    --pw: 400;
+  }
+}
+@media (max-width: 480px) {
+  .win {
+    --pw: 350;
+  }
+}
+@media (max-width: 374px) {
+  .win {
+    --pw: 320;
+  }
+}
+.inner {
+  position: relative;
+  width: 440px;
+  height: calc(var(--ph) * 1px);
+  zoom: calc(var(--pw) / 440);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.43px;
+}
+
+/* Predictions window: the board nav sits at the top instead of under a status bar. */
+.nav {
+  top: 6px;
+}
+.prog {
+  top: 54px;
+}
+.body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64px;
+  padding: 14px 16px 0;
+}
+.btn {
+  display: grid;
+  place-items: center;
+  margin-top: 14px;
+}
+
+/* Taste tab */
+.head {
+  position: relative;
+  padding: 16px 16px 4px;
+}
+.meta {
+  font: 600 15px/20px var(--font-text);
+  letter-spacing: -0.23px;
+  color: var(--a-label2);
+}
+.title {
+  margin: 1px 0 0;
+  font: 700 34px/41px var(--font-display);
+  letter-spacing: 0.37px;
+}
+.hbs {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  display: flex;
+  gap: 10px;
+}
+.hb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--a-fill);
+  color: var(--a-tint);
+}
+.hb svg {
+  width: 22px;
+  height: 22px;
+}
+.rd {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.card {
+  margin: 10px 16px 0;
+  padding: 14px 16px 14px;
+  border-radius: 16px;
+  background: var(--a-grouped);
+}
+.streak {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.ring {
+  width: 54px;
+  height: 54px;
+  font-family: var(--font-display);
+}
+.streak b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 22px/27px var(--font-display);
+  letter-spacing: 0.35px;
+}
+.flame {
+  width: 20px;
+  height: 20px;
+  color: var(--p-orange);
+}
+.streak small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font: 400 17px/22px var(--font-text);
+  color: var(--a-label2);
+}
+.streak small svg {
+  width: 16px;
+  height: 16px;
+  color: var(--p-orange);
+}
+.best {
+  text-align: right;
+  font: 400 15px/20px var(--font-text);
+  color: var(--a-label2);
+}
+.best b {
+  display: block;
+  font: 600 20px/25px var(--font-display);
+  color: var(--a-label);
+}
+
+.heat {
+  display: grid;
+  grid-template-columns: 34px repeat(22, 1fr);
+  grid-template-rows: 18px repeat(7, auto);
+  gap: 3px;
+  margin-top: 14px;
+  padding-top: 12px;
+  box-shadow: inset 0 0.5px 0 var(--a-sep);
+}
+.month,
+.day {
+  font: 400 13px/16px var(--font-text);
+  letter-spacing: -0.08px;
+  color: var(--a-label2);
+  white-space: nowrap;
+}
+.month {
+  grid-row: 1;
+}
+.day {
+  grid-column: 1;
+  align-self: center;
+  /* No line box, so the labels never make a row taller than its squares. */
+  line-height: 0;
+}
+.heat i {
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: rgba(118, 118, 128, 0.24);
+}
+.heat i.future {
+  visibility: hidden;
+}
+.l1 {
+  background: rgba(94, 92, 230, 0.4) !important;
+}
+.l2 {
+  background: rgba(94, 92, 230, 0.62) !important;
+}
+.l3 {
+  background: #5e5ce6 !important;
+}
+.l4 {
+  background: #7d7aff !important;
+}
+.heat i.today {
+  box-shadow: 0 0 0 1.5px #fff;
+}
+[data-reveal="1"] .heat i:is(.l1, .l2, .l3, .l4) {
+  animation: cell 0.4s cubic-bezier(0.25, 1.22, 0.45, 1) calc(0.2s + (var(--w) - 18) * 0.12s) both;
+}
+[data-reveal="1"] .ringArc {
+  animation: streak 0.9s var(--a-ease) 0.9s both;
+}
+@keyframes cell {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes streak {
+  from {
+    stroke-dasharray: 0 200;
+  }
+}
+
+.heatFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 10px;
+  font: 400 15px/20px var(--font-text);
+  color: var(--a-label2);
+}
+.heatFoot b {
+  display: block;
+  font-weight: 600;
+  color: var(--a-label);
+}
+.less {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.less i {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: rgba(118, 118, 128, 0.24);
+}
+.less i:first-of-type {
+  margin-left: 4px;
+}
+.less i:last-of-type {
+  margin-right: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin: 10px 16px 0;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--a-grouped);
+}
+.tile {
+  width: 44px;
+  height: 44px;
+}
+.rowX b {
+  display: block;
+  font: 400 19px/24px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.rowX > span {
+  display: block;
+  font: 400 15px/20px var(--font-text);
+  letter-spacing: -0.23px;
+  color: var(--a-label2);
+}
+.rowX .fig {
+  display: inline;
+  font: 600 15px/20px var(--font-text);
+  color: var(--a-label);
+}
+.chev {
+  width: 16px;
+  height: 16px;
+  color: var(--a-label3);
+}
+.bar {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--a-fill);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--a-tint-fill);
+}
+.sec {
+  margin: 22px 32px 8px;
+  font: 600 15px/20px var(--font-text);
+  color: var(--a-label2);
+}
+.list {
+  margin: 0 16px;
+  border-radius: 16px;
+  background: var(--a-grouped);
+  overflow: hidden;
+}
+.list .row {
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+.list .row + .row {
+  box-shadow: inset 0 0.5px 0 var(--a-sep);
+}
+.fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background: linear-gradient(rgba(28, 28, 30, 0), #1c1c1e 88%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] .heat i,
+  [data-reveal] .ringArc {
+    animation: none !important;
+  }
+}

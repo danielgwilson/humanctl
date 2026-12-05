@@ -1,0 +1,555 @@
+/* Card pictures: a pottery studio's homepage sections, drawn in its own warm palette (invented demo data). */
+
+.media {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50px;
+  bottom: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.win {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f4ede5;
+  color: #3b3129;
+  font-family: var(--font-text);
+  letter-spacing: -0.2px;
+}
+.bare {
+  background: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 16px;
+  background: #ebe2d7;
+  font: 400 12px/1 var(--font-text);
+  color: #7a6c5f;
+}
+.bar b {
+  margin-right: auto;
+  font: 700 14px/1 var(--font-text);
+  color: #3b3129;
+  letter-spacing: -0.2px;
+}
+.pad {
+  padding: 18px 18px 0;
+}
+.eye {
+  font: 600 11px/1.2 var(--font-text);
+  color: #9a7b5c;
+  letter-spacing: 0.02em;
+}
+.h {
+  margin-top: 4px;
+  font: 600 26px/1.1 var(--font-display);
+  letter-spacing: -0.5px;
+  color: #2f2620;
+}
+.p {
+  margin-top: 6px;
+  font: 400 13px/1.35 var(--font-text);
+  color: #7a6c5f;
+}
+.cta {
+  display: inline-grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-top: 14px;
+  border-radius: 18px;
+  background: #574a3e;
+  color: #f4ede5;
+  font: 600 13px/1 var(--font-text);
+}
+
+/* Gift cards */
+.gift {
+  position: relative;
+  margin-top: 14px;
+  height: 168px;
+  border-radius: 14px;
+  background: #574a3e;
+  color: #f4ede5;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+.gift b {
+  font: 700 14px/1 var(--font-text);
+}
+.gift span {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  font: 600 38px/1 var(--font-display);
+  letter-spacing: -1px;
+}
+.gift small {
+  position: absolute;
+  left: 20px;
+  bottom: 58px;
+  font: 400 12px/1 var(--font-text);
+  opacity: 0.7;
+}
+.gift i {
+  position: absolute;
+  right: -26px;
+  top: -26px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 18px solid #9db8a0;
+  opacity: 0.9;
+}
+.gift i + i {
+  right: 30px;
+  top: 70px;
+  width: 70px;
+  height: 70px;
+  border-width: 10px;
+  border-color: #d9a774;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chips span {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font: 500 12px/1 var(--font-text);
+  background: #ebe2d7;
+  color: #5b4d41;
+}
+.chips span.on {
+  background: #574a3e;
+  color: #f4ede5;
+}
+
+/* Map */
+.map {
+  position: relative;
+  height: 290px;
+  background: #e9e0d3;
+  overflow: hidden;
+}
+.river {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  top: 150px;
+  height: 46px;
+  background: #bfd3c1;
+  transform: rotate(-14deg);
+}
+.st {
+  position: absolute;
+  background: #fbf7f2;
+}
+.h1 {
+  left: 0;
+  right: 0;
+  top: 64px;
+  height: 12px;
+}
+.h2 {
+  left: 0;
+  right: 0;
+  top: 232px;
+  height: 10px;
+}
+.v1 {
+  top: 0;
+  bottom: 0;
+  left: 92px;
+  width: 12px;
+}
+.v2 {
+  top: 0;
+  bottom: 0;
+  left: 250px;
+  width: 10px;
+}
+.blk {
+  position: absolute;
+  background: #ded3c4;
+  border-radius: 4px;
+}
+.pin {
+  position: absolute;
+  left: 150px;
+  top: 86px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #574a3e;
+  box-shadow: 0 4px 10px rgba(59, 49, 41, 0.3);
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f4ede5;
+}
+.pk {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #3d5a80;
+  color: #fff;
+  font: 700 13px/24px var(--font-text);
+  text-align: center;
+}
+.note {
+  margin: 14px 18px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf7f2;
+  font: 400 13px/1.35 var(--font-text);
+  color: #5b4d41;
+}
+.note b {
+  display: block;
+  font-weight: 600;
+  color: #2f2620;
+  margin-bottom: 2px;
+}
+
+/* Class times */
+.times {
+  margin-top: 14px;
+  border-radius: 12px;
+  background: #fbf7f2;
+}
+.times div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  font: 500 14px/1 var(--font-text);
+}
+.times div + div {
+  box-shadow: inset 0 1px 0 #e8ded2;
+}
+.times em {
+  font-style: normal;
+  font-weight: 400;
+  color: #7a6c5f;
+}
+.times em.full {
+  color: #b0553a;
+}
+
+/* Student pieces */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.wall div {
+  height: 104px;
+  border-radius: 10px;
+  background: #ebe2d7;
+  display: grid;
+  place-items: center;
+}
+.bowl {
+  position: relative;
+  width: 66px;
+  height: 40px;
+  border-radius: 4px 4px 33px 33px / 4px 4px 36px 36px;
+  background: var(--gz);
+}
+.bowl::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -7px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gz) 70%, #2f2620);
+}
+.bowl.tall {
+  width: 44px;
+  height: 62px;
+  border-radius: 10px 10px 18px 18px;
+}
+.bowl.tall::before {
+  left: 4px;
+  right: 4px;
+}
+
+/* Calendar */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+  text-align: center;
+  font: 500 12px/30px var(--font-text);
+  color: #5b4d41;
+}
+.cal b {
+  font: 600 10px/20px var(--font-text);
+  color: #9a7b5c;
+}
+.cal span.on {
+  border-radius: 50%;
+  background: #9db8a0;
+  color: #fff;
+  font-weight: 700;
+}
+.cal span.dim {
+  color: #c8bbad;
+}
+
+/* Teacher bios */
+.bio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fbf7f2;
+}
+.bio i {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--gz);
+}
+.bio b {
+  display: block;
+  font: 600 14px/1.2 var(--font-text);
+}
+.bio small {
+  display: block;
+  margin-top: 3px;
+  font: 400 12px/1.35 var(--font-text);
+  color: #7a6c5f;
+}
+
+/* Palette */
+.pal {
+  display: flex;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.pal span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 10px;
+  font: 600 13px/17px var(--font-text);
+  letter-spacing: 0;
+}
+.pal em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* A name as a wordmark */
+.mark {
+  height: 100%;
+  border-radius: 14px;
+  background: #e9d9c4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #3b2a22;
+}
+.markRing {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 10px solid #9c4a2f;
+  box-shadow: inset 0 0 0 6px #e9d9c4, inset 0 0 0 14px #3b2a22;
+}
+.mark b {
+  margin-top: 6px;
+  font: 800 46px/1 var(--font-display);
+  letter-spacing: -1.6px;
+}
+.mark small {
+  font: 500 13px/1 var(--font-text);
+  color: #7a5c48;
+  letter-spacing: 0.02em;
+}
+
+/* Class times first: a full hero */
+.hero {
+  height: 100%;
+  background: #f4ede5;
+}
+.heroTop {
+  padding: 22px 18px 4px;
+  background: linear-gradient(#cdb79e, #b9a084);
+  color: #2a1c14;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.heroTop b {
+  font: 700 25px/1.08 var(--font-display);
+  letter-spacing: -0.6px;
+}
+.heroTop p {
+  margin: 6px 0 10px;
+  font: 400 13px/1.35 var(--font-text);
+  color: #4a382c;
+}
+
+/* A dark page */
+.evening {
+  height: 100%;
+  background: #2a211b;
+  color: #f1e6da;
+}
+.evening .bar {
+  background: #352a22;
+  color: #b9a896;
+}
+.evening .bar b,
+.evening .h {
+  color: #f6ede3;
+}
+.evening .eye {
+  color: #d9a774;
+}
+.evening .p {
+  color: #b9a896;
+}
+.evening .times {
+  background: #352a22;
+}
+.evening .times div {
+  color: #f1e6da;
+}
+.evening .times div + div {
+  box-shadow: inset 0 1px 0 #43362c;
+}
+.evening .times em {
+  color: #b9a896;
+}
+.evening .times em.full {
+  color: #e8876a;
+}
+.evening .cta {
+  background: #d9a774;
+  color: #2a211b;
+}
+
+/* A name on the shop sign */
+.sign {
+  height: 100%;
+  border-radius: 14px;
+  background: #3b2a22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.signBoard {
+  width: 76%;
+  padding: 26px 18px 24px;
+  border-radius: 10px;
+  background: #e9d9c4;
+  color: #3b2a22;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.signBoard small {
+  display: block;
+  font: 600 11px/1 var(--font-text);
+  letter-spacing: 0.08em;
+  color: #9c4a2f;
+}
+.signBoard b {
+  display: block;
+  margin-top: 12px;
+  font: 800 38px/1 var(--font-display);
+  letter-spacing: -1.2px;
+}
+.signBoard span {
+  display: block;
+  margin-top: 6px;
+  font: 500 20px/1 var(--font-display);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #7a5c48;
+}
+.signRow {
+  display: flex;
+  gap: 8px;
+}
+.signRow span {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(233, 217, 196, 0.16);
+  color: #e9d9c4;
+  font: 500 12px/1 var(--font-text);
+}
+
+/* Round buttons in glaze colors */
+.btns,
+.btnsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.btnsRow {
+  margin-top: 10px;
+}
+.btns span,
+.btnsRow span {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
+  display: grid;
+  place-items: center;
+  background: var(--gz);
+  color: #fbf7f2;
+  font: 600 15px/1 var(--font-text);
+  letter-spacing: -0.2px;
+}
+.btns span:nth-child(3) {
+  color: #2a1c14;
+}
+.btnsRow span:first-child {
+  color: #2a1c14;
+}
