@@ -173,7 +173,7 @@ export function Post({ post, blocks, dotGone, replies, className }: PostProps) {
       <Tile agent={post.agent} hue={post.hue} dot={post.needsYou} dotGone={dotGone} />
       <div>
         <Who post={post} />
-        <h4 className="a-ttl">{post.title}</h4>
+        <p className="a-ttl">{post.title}</p>
         {post.body ? <p className="a-bd">{post.body}</p> : null}
         {blocks ?? post.blocks?.map((b, i) => <BlockView key={i} block={b} />)}
         <div className="a-foot" aria-hidden="true">

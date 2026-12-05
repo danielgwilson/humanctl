@@ -9,14 +9,16 @@ type PhoneProps = {
   className?: string;
   screenClassName?: string;
   label?: string;
+  /** The screen holds working controls: expose it as a labelled region instead of one image. */
+  interactive?: boolean;
   children: ReactNode;
 };
 
 /** A thin phone frame around an app screen. */
-export function Phone({ width = 372, tone = "auto", className, screenClassName, label, children }: PhoneProps) {
+export function Phone({ width = 372, tone = "auto", className, screenClassName, label, interactive, children }: PhoneProps) {
   const style = { "--w": width } as CSSProperties;
   return (
-    <div className={["a-phone", className].filter(Boolean).join(" ")} style={style} role="img" aria-label={label}>
+    <div className={["a-phone", className].filter(Boolean).join(" ")} style={style} role={interactive ? "region" : "img"} aria-label={label}>
       <div className={["a-screen a-app", tone === "dark" ? "a-dark" : "", screenClassName].filter(Boolean).join(" ")}>
         <span className="a-island" aria-hidden="true" />
         {children}
