@@ -70,3 +70,20 @@ export function CopyPage({ markdown }: { markdown: string }) {
     </button>
   );
 }
+
+/** A prompt to paste into a coding agent, in its own box with one copy button. */
+export function AgentPrompt({ text, label = "Prompt for your coding agent" }: { text: string; label?: string }) {
+  const [copied, copy] = useCopied();
+  return (
+    <figure className="d-prompt">
+      <figcaption className="d-prompt-head">
+        <span>{label}</span>
+        <button type="button" className="d-pagebtn" data-copied={copied} onClick={() => copy(text)}>
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          <span>{copied ? "Copied" : "Copy prompt"}</span>
+        </button>
+      </figcaption>
+      <p className="d-prompt-text">{text}</p>
+    </figure>
+  );
+}
