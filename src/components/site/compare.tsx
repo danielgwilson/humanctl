@@ -52,7 +52,7 @@ export function CompareSection() {
                 <tr key={r.k}>
                   <th scope="row">{r.k}</th>
                   {r.v.map((v, i) => (
-                    <td key={i} className={i === 2 ? styles.us : undefined}>
+                    <td key={i} className={i === 2 ? styles.us : undefined} data-col={COLS[i]}>
                       {v}
                     </td>
                   ))}

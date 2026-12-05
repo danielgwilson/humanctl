@@ -3,7 +3,7 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: 20px;
   align-items: start;
   margin-top: clamp(40px, 5vw, 64px);

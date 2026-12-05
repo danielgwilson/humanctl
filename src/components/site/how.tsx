@@ -75,7 +75,7 @@ function Wide() {
         humanctl
       </text>
       <text className={styles.sub} x="538" y="210">
-        your server · one SQLite file
+        your server · SQLite
       </text>
 
       <g transform="translate(900 96)">
