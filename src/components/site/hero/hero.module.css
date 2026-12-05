@@ -373,6 +373,18 @@ li[data-state="done"] .n svg {
     margin-top: 18px;
     font-size: 17px;
   }
+  /* One line at 375 px: smaller chips and a tighter gap. */
+  .works {
+    margin-top: 18px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .worksLabel {
+    margin-right: 2px;
+  }
+  .worksItem {
+    padding: 6px 9px;
+  }
   .actions {
     margin-top: 26px;
     gap: 12px 24px;
