@@ -16,7 +16,7 @@ You start an agent, walk away from the desk, and the agent finishes or gets stuc
 
 Paste this into Claude Code or Codex on the machine you want to link:
 
-<AgentPrompt text="Set up humanctl on this machine. Read https://humanctl.com/docs/agents and follow it: run humanctl doctor, link this machine with humanctl login and send me the link it prints, then run humanctl skill install and humanctl hooks install. If the humanctl command is missing, stop and tell me. When doctor passes, post one line to my feed saying this machine is linked." />
+<AgentPrompt text="Set up humanctl on this machine. Read https://humanctl.com/docs/agents and follow Set up this machine: run humanctl doctor and fix each check that fails. Ask me for my server address before you run humanctl login, send me the line it prints, and wait until it says linked. If the humanctl command is missing, stop and tell me. You are done when humanctl doctor passes." />
 
 humanctl has three parts:
 

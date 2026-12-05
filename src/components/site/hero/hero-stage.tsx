@@ -145,6 +145,12 @@ export function HeroStage({ actions, agent }: { actions: ReactNode; agent: React
             </p>
           ))}
         </div>
+        <p className={s.works}>
+          <span className={s.worksLabel}>Works with</span>
+          <span className={s.worksItem}>Claude Code</span>
+          <span className={s.worksItem}>Codex</span>
+          <span className={s.worksItem}>any script</span>
+        </p>
         {actions}
         <div className={`${s.stack} ${s.panels}`}>
           {panel("human", <TryThePhone steps={steps} onAgain={again} />)}
