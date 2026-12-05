@@ -1,23 +1,23 @@
 import styles from "./compare.module.css";
 
-const COLS = ["Terminal tabs", "An agent's own phone app", "humanctl"] as const;
+const COLS = ["Terminal tabs", "Each agent's own app", "humanctl"] as const;
 
 const ROWS: { k: string; v: [string, string, string] }[] = [
   {
     k: "What you see",
-    v: ["One session per tab, at the desk", "That vendor's sessions", "Every agent and script in one feed"],
+    v: ["One agent per tab, at your desk", "Only that company's agents", "All your agents in one feed"],
   },
   {
     k: "How you answer",
-    v: ["Type in the terminal", "In that app", "A tap, a few words or a voice note"],
+    v: ["Type at your desk", "In that app", "A tap, a few words or your voice"],
   },
   {
-    k: "Taste questions",
-    v: ["Described in prose", "Described in prose", "A board you swipe, with the agent's predictions"],
+    k: "Questions about taste",
+    v: ["A long message", "A long message", "A board you swipe"],
   },
   {
-    k: "Where answers live",
-    v: ["In scrollback", "In that vendor's history", "On your server, for any agent you link"],
+    k: "Where answers are kept",
+    v: ["Lost as the screen scrolls", "With that company", "On your own computer"],
   },
 ];
 
@@ -29,8 +29,8 @@ export function CompareSection() {
           <span className="kicker">Compared</span>
           <h2 className="h2">How you hear from agents today.</h2>
           <p className="lede">
-            Claude Code and Codex each have their own apps for their own sessions. humanctl puts every agent you run in one
-            feed, on a server you run.
+            Claude Code and Codex each have their own app. humanctl puts all your agents in one feed, on a computer you
+            own.
           </p>
         </div>
         <div className={styles.scroller}>

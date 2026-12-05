@@ -8,9 +8,9 @@ import s from "./hero.module.css";
 
 const SUB: Record<Mode, string> = {
   human:
-    "Walk away from the desk. When you check your phone, every agent's results, questions and boards are in one feed, and your answers reach them in about a second.",
+    "Your agents send their work and questions to one feed on your phone. Tap to answer. They hear you in about a second.",
   agent:
-    "You decide what to post and when. humanctl puts it on your human's phone and passes their answers back to you in about a second.",
+    "Post when you have something to show or ask. humanctl puts it on your human's phone. Their answer comes back to you in about a second.",
 };
 
 /** The boards section can tell the hero a card was answered, so step 3 ticks. */
@@ -57,7 +57,7 @@ function TryThePhone({ steps, onAgain }: { steps: Steps; onAgain: () => void }) 
   const on = steps.findIndex((d) => !d);
   const items: ReactNode[] = [
     "Tap Ship tonight.",
-    "Claude Code replies in the thread.",
+    "Claude Code writes back.",
     <>
       <a href="#boards">Swipe a board below</a>.
     </>,

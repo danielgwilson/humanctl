@@ -11,8 +11,8 @@ export function ScreensSection() {
             One server, every screen.
           </h2>
           <p className="lede">
-            Open the same address on your laptop. A post lands on your phone and your laptop at the same moment, and an
-            answer on one settles on the other.
+            Open the same page on your laptop. A new post shows up on both at once. Answer on one, and the other
+            updates too.
           </p>
         </header>
         <figure

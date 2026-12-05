@@ -11,7 +11,7 @@ export const CHECK_POST: DemoPost = {
   project: "orchard",
   machine: "studio",
   title: "Fix the servings rounding",
-  body: "Scaled amounts now round to the nearest quarter, so three servings of soup ask for 3/4 cup.",
+  body: "Amounts now round to the nearest quarter. Three servings of soup now ask for 3/4 cup.",
   when: "Just now",
 };
 export const CHECK_ROWS = [
@@ -43,31 +43,6 @@ export const DIFF = {
   ] as { kind: "add" | "del" | "ctx"; text: string }[],
 };
 
-export const CHART_POST: DemoPost = {
-  id: "tile-chart",
-  agent: "claude",
-  hue: "orange",
-  project: "switchyard",
-  machine: "studio",
-  title: "Deploys per day, last two weeks",
-  when: "7:58 PM",
-};
-/** Three weeks of deploys from a Monday; the chart shows 14 days and takes one more each turn. */
-export const DEPLOYS = [6, 9, 11, 8, 12, 3, 2, 7, 14, 10, 9, 11, 2, 4, 8, 12, 10, 13, 9, 3, 2];
-export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-export const PROGRESS_POST: DemoPost = {
-  id: "tile-progress",
-  agent: "codex",
-  hue: "pink",
-  project: "ledgerline",
-  machine: "build",
-  title: "Importer: bank formats",
-  body: "CSV, OFX and two PDF layouts read cleanly. The next one has dates in two formats.",
-  when: "8:32 PM",
-};
-export const PROGRESS_CHECK = { what: "rows read", result: "1,204 of 1,204" };
-
 export const PICTURES_POST: DemoPost = {
   id: "tile-pictures",
   agent: "claude",
@@ -78,19 +53,3 @@ export const PICTURES_POST: DemoPost = {
   when: "Sunday",
 };
 
-export const QUESTION_POST: DemoPost = {
-  id: "tile-question",
-  agent: "codex",
-  hue: "pink",
-  project: "ledgerline",
-  machine: "build",
-  needsYou: true,
-  title: "Read 04/12 as day first?",
-  body: "The fifth bank format mixes 04/12 and 12/04 in one file. Its other columns are day first.",
-  when: "8:52 PM",
-};
-export const QUESTION_CHECK = { what: "rows with both readings", result: "31 of 640" };
-export const QUESTION_OPTIONS = [
-  { id: "day", label: "Day first", recommended: true },
-  { id: "ask", label: "Ask per file" },
-];

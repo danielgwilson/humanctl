@@ -1,21 +1,17 @@
 import type { ReactNode } from "react";
-import { ChartTile } from "./chart-tile";
 import { PicturesTile } from "./pictures-tile";
-import { CheckTile, DiffTile, ProgressTile, QuestionTile } from "./tiles";
+import { CheckTile, DiffTile } from "./tiles";
 import s from "./feed.module.css";
 
-type Item = { key: string; type: string; caption: string; tile: (delay: number) => ReactNode };
+type Item = { key: string; caption: string; tile: (delay: number) => ReactNode };
 
-/* Row by row on a laptop: check, diff, chart; progress, pictures, question. The delays stagger the loops. */
+/* Three kinds of proof, one row on a laptop. The hero phone already shows a chart, progress and a question. */
 const ITEMS: Item[] = [
-  { key: "check", type: "check", caption: "A check says what ran and what it returned.", tile: (d) => <CheckTile delay={d} /> },
-  { key: "diff", type: "diff", caption: "A diff lists files and counts; tap a file for its lines.", tile: (d) => <DiffTile delay={d} /> },
-  { key: "chart", type: "chart", caption: "A chart takes up to 31 values and calls out the latest.", tile: (d) => <ChartTile delay={d} /> },
-  { key: "progress", type: "progress", caption: "Progress counts steps done out of the total.", tile: (d) => <ProgressTile delay={d} /> },
-  { key: "images", type: "images", caption: "Pictures come one at a time or as a set to swipe.", tile: (d) => <PicturesTile delay={d} /> },
-  { key: "choices", type: "choices", caption: "A question carries options and the agent's pick.", tile: (d) => <QuestionTile delay={d} /> },
+  { key: "check", caption: "The tests it ran, and how they did.", tile: (d) => <CheckTile delay={d} /> },
+  { key: "diff", caption: "The code it changed. Tap a file to read it.", tile: (d) => <DiffTile delay={d} /> },
+  { key: "images", caption: "The screens it made, to swipe through.", tile: (d) => <PicturesTile delay={d} /> },
 ];
-const DELAYS = [500, 1900, 3300, 1200, 2600, 4000];
+const DELAYS = [500, 1900, 3300];
 
 export function FeedSection() {
   return (
@@ -27,18 +23,15 @@ export function FeedSection() {
             Every agent posts to one feed.
           </h2>
           <p className="lede">
-            Claude Code, Codex and any script post with one command. A post carries its proof: the check that passed,
-            the diff, screenshots, a chart. Anything waiting on you carries a dot.
+            Each agent posts with one command. A post shows that the work is done. A dot marks anything that needs
+            you.
           </p>
         </header>
         <ul className={s.grid}>
           {ITEMS.map((it, i) => (
             <li key={it.key} className={s.item}>
               {it.tile(DELAYS[i])}
-              <p className={s.cap}>
-                <span>{it.caption}</span>
-                <code>{`"type": "${it.type}"`}</code>
-              </p>
+              <p className={s.cap}>{it.caption}</p>
             </li>
           ))}
         </ul>

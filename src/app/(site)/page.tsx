@@ -8,7 +8,6 @@ import { Hero } from "@/components/site/hero/hero";
 import { HowSection } from "@/components/site/how";
 import { Nav } from "@/components/site/nav";
 import { ScreensSection } from "@/components/site/screens/screens-section";
-import { SelfHostSection } from "@/components/site/selfhost";
 
 export default function Home() {
   return (
@@ -21,7 +20,6 @@ export default function Home() {
         <ScreensSection />
         <HowSection />
         <CompareSection />
-        <SelfHostSection />
         <FaqSection />
         <EndSection />
       </main>

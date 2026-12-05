@@ -1,8 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { SettledLine } from "@/components/app-ui/post";
-import { CHECK_POST, CHECK_ROWS, CHECK_RUN, DIFF, DIFF_POST, PROGRESS_CHECK, PROGRESS_POST, QUESTION_CHECK, QUESTION_OPTIONS, QUESTION_POST } from "./feed-data";
+import { CHECK_POST, CHECK_ROWS, CHECK_RUN, DIFF, DIFF_POST } from "./feed-data";
 import { Frag, useTile } from "./tile-frame";
 import { useLoop } from "./use-loop";
 import s from "./feed.module.css";
@@ -39,53 +37,6 @@ export function CheckTile({ delay }: { delay: number }) {
             <span>{CHECK_RUN.running}</span>
             <span>{CHECK_RUN.done}</span>
           </span>
-        </div>
-      </div>
-    </Frag>
-  );
-}
-
-/* Progress: the running segment fills and the count moves from 4 of 9 to 5 of 9. */
-export function ProgressTile({ delay }: { delay: number }) {
-  const t = useTile<number>(5, 4);
-  useLoop(
-    2,
-    (step) => {
-      t.setState(step === 0 ? 5 : 4);
-      return step === 0 ? 4800 : 3000;
-    },
-    t.live,
-    delay,
-  );
-  const done = t.state;
-  const total = 9;
-  return (
-    <Frag
-      post={PROGRESS_POST}
-      frameRef={t.ref}
-      live={t.live}
-      title={`Importer: ${done} of ${total} bank formats`}
-      label={`A post from Codex with progress: ${done} of ${total} bank formats, ${Math.round((done / total) * 100)}%.`}
-    >
-      <div className={s.prog}>
-        <div className={s.progTop}>
-          <b>{Math.round((done / total) * 100)}%</b>
-          <span>
-            {done} of {total} · formats
-          </span>
-        </div>
-        <div className={s.segs} style={{ "--n": total } as CSSProperties}>
-          {Array.from({ length: total }, (_, i) => (
-            <i key={i} data-s={i < done ? "on" : i === done ? "run" : "off"}>
-              <b />
-            </i>
-          ))}
-        </div>
-      </div>
-      <div className={s.rows}>
-        <div className={s.row}>
-          <span>{PROGRESS_CHECK.what}</span>
-          <span className={s.val}>{PROGRESS_CHECK.result}</span>
         </div>
       </div>
     </Frag>
@@ -159,78 +110,6 @@ export function DiffTile({ delay }: { delay: number }) {
               <b className={s.plus}>+{sh.plus}</b>
             </span>
           </div>
-        </div>
-      </div>
-    </Frag>
-  );
-}
-
-type Ask = { phase: "ask" | "press" | "take" | "settled"; chosen: string };
-const REC = QUESTION_OPTIONS.find((o) => o.recommended)?.id ?? QUESTION_OPTIONS[0].id;
-
-/* A question: the agent's pick is tapped, takes the row, and settles into "You chose". A visitor can tap too. */
-export function QuestionTile({ delay }: { delay: number }) {
-  const t = useTile<Ask>({ phase: "settled", chosen: REC }, { phase: "ask", chosen: REC });
-  const set = t.setState;
-  const goto = useLoop(
-    4,
-    (step) => {
-      if (step === 0) {
-        set((a) => (a.phase === "ask" ? { phase: "press", chosen: REC } : a));
-        return 320;
-      }
-      if (step === 1) {
-        set((a) => (a.phase === "press" ? { ...a, phase: "take" } : a));
-        return 460;
-      }
-      if (step === 2) {
-        set((a) => ({ ...a, phase: "settled" }));
-        return 4800;
-      }
-      set({ phase: "ask", chosen: REC });
-      return 3600;
-    },
-    t.live,
-    delay,
-  );
-  const choose = (id: string) => {
-    if (t.state.phase !== "ask") return;
-    if (t.still) {
-      set({ phase: "settled", chosen: id });
-      return;
-    }
-    set({ phase: "press", chosen: id });
-    goto(1, 320);
-  };
-  const { phase, chosen } = t.state;
-  const label = QUESTION_OPTIONS.find((o) => o.id === chosen)?.label ?? "";
-  const open = phase === "ask";
-  return (
-    <Frag post={QUESTION_POST} frameRef={t.ref} live={t.live} dotGone={phase === "take" || phase === "settled"}>
-      <div className={s.rows}>
-        <div className={s.row}>
-          <span>{QUESTION_CHECK.what}</span>
-          <span className={s.val}>{QUESTION_CHECK.result}</span>
-        </div>
-      </div>
-      <div className={s.ans} data-phase={phase}>
-        <div className={s.btns} role="group" aria-label={QUESTION_POST.title} aria-hidden={open ? undefined : true}>
-          {QUESTION_OPTIONS.map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              tabIndex={open ? 0 : -1}
-              className={o.recommended ? s.pri : undefined}
-              data-me={o.id === chosen ? "1" : "0"}
-              onClick={() => choose(o.id)}
-            >
-              <span>{o.label}</span>
-              <i className={s.touch} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        <div className={s.settled} aria-live="polite">
-          {phase === "settled" ? <SettledLine text={`You chose ${label}`} draw={!t.still} /> : null}
         </div>
       </div>
     </Frag>

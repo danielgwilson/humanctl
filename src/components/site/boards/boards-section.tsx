@@ -1,6 +1,6 @@
 /*
  * The boards chapter: an always-dark band with a board the visitor can play, then predictions and the
- * Taste tab, each with a piece of the app, and the talk track in one line.
+ * Taste tab, each with a piece of the app.
  */
 
 import { BoardPhone } from "./board-phone";
@@ -17,45 +17,33 @@ export function BoardsSection() {
             Swipe a board to teach an agent your taste.
           </h2>
           <p className="lede">
-            An agent builds a board of cards: looks, names, directions, plans.{" "}
-            <b>Up is Love, right is Like, down is Mixed, left is Dislike.</b> Tap a card to add a note.
+            An agent makes a deck of cards to learn what you like: looks, names, plans.{" "}
+            <b>Swipe up for Love, right for Like, down for Mixed and left for Dislike.</b> Tap a card to leave a note.
           </p>
         </header>
 
         <div className={s.play}>
           <BoardPhone />
-          <p className={s.how}>Drag the card or tap an answer. The arrow keys work too, and Rewind takes one back.</p>
+          <p className={s.how}>Drag the card or tap a button.</p>
         </div>
 
         <div className={s.items}>
           <div className={s.item}>
             <h3>Predictions</h3>
             <p>
-              The agent seals a prediction on every card before you swipe. When the round ends you see how many
-              matched, and a score across boards shows whether it matches you more often.
+              Before you swipe, the agent guesses your answer to each card. At the end, you see how many guesses
+              were right. Over many boards, you can see if it gets better.
             </p>
             <PredictionsPanel />
           </div>
           <div className={s.item}>
             <h3>The Taste tab</h3>
             <p>
-              Your boards, a streak, your taste profile and Up next, which plays your boards one section at a
-              time.
+              All your boards in one place. It keeps your streak and picks what to swipe next.
             </p>
             <TastePanel />
           </div>
         </div>
-
-        <p className={s.talk}>
-          <span className={s.rec} aria-hidden="true">
-            <i />
-            0:42
-          </span>
-          <span>
-            <b>Talk track.</b> Turn it on and talk while you swipe. The server transcribes it and writes each
-            card&rsquo;s words into its note.
-          </span>
-        </p>
       </div>
     </section>
   );
