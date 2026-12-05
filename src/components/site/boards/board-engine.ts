@@ -120,7 +120,8 @@ export type EngineHost = {
   engaged: () => boolean;
   takeover: () => void;
   hold: () => void;
-  answer: (a: Answer) => void;
+  /** visitor is false for the self-play's own swipes. */
+  answer: (a: Answer, visitor: boolean) => void;
 };
 
 type Grab = {
@@ -396,7 +397,7 @@ export class BoardEngine {
     );
   }
 
-  async commit(dir: Dir, vx = 0, vy = 0) {
+  async commit(dir: Dir, vx = 0, vy = 0, visitor = true) {
     const t = this.top();
     if (!t || this.busy) return;
     this.busy = true;
@@ -420,7 +421,7 @@ export class BoardEngine {
       t.style.opacity = String(1 - 0.4 * k);
     });
     // The host re-renders the stack and calls settle(), which clears busy.
-    this.host.answer(dir);
+    this.host.answer(dir, visitor);
   }
 
   /** A button or an arrow key: the card leans to the line, then goes. */
@@ -451,7 +452,7 @@ export class BoardEngine {
       this.apply();
       t.style.opacity = String(1 - k);
     });
-    this.host.answer("skip");
+    this.host.answer("skip", true);
   }
 
   /** Called after the host puts a rewound card back on top: it comes back from where it went. */
@@ -512,7 +513,12 @@ export class BoardEngine {
     this.touch(gx + txx, gy + tyy, false);
     t.removeAttribute("data-held");
     if (tk.stop || this.g) return false;
-    await this.commit(dir, dir === "right" ? 1.2 : dir === "left" ? -1.2 : 0, dir === "up" ? -1.2 : dir === "down" ? 1.2 : 0);
+    await this.commit(
+      dir,
+      dir === "right" ? 1.2 : dir === "left" ? -1.2 : 0,
+      dir === "up" ? -1.2 : dir === "down" ? 1.2 : 0,
+      false,
+    );
     return true;
   }
 

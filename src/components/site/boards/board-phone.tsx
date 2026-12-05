@@ -27,6 +27,9 @@ import { CardPicture } from "./board-faces";
 import { PredictionsBlock } from "./predictions";
 import b from "./board.module.css";
 
+/** Same name as BOARD_ANSWER_EVENT in the hero, which ticks its third step on it. */
+const BOARD_ANSWER_EVENT = "humanctl:board-answer";
+
 type State = {
   round: number;
   n: number;
@@ -188,7 +191,15 @@ export function BoardPhone() {
       engaged: () => engagedRef.current,
       takeover,
       hold: () => setHints(false),
-      answer: (a) => {
+      answer: (a, visitor) => {
+        // Tells the hero's "try it" steps that a visitor answered a card. The self-play never sends it.
+        if (visitor && a !== "skip") {
+          const card = CARDS[stateRef.current.n - 1];
+          if (card)
+            window.dispatchEvent(
+              new CustomEvent(BOARD_ANSWER_EVENT, { detail: { card: card.n, answer: ANSWER[a].word.toLowerCase() } }),
+            );
+        }
         const sc = screenRef.current;
         refocus.current = !!sc && sc.contains(document.activeElement);
         if (stateRef.current.n >= TOTAL) setMinutes(Math.max(1, Math.round((performance.now() - startedAt.current) / 60000)));
