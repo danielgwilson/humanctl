@@ -1,31 +1,31 @@
 ---
 title: FAQ
-description: Short answers about where your data lives, which agents work, what npm installs today, and what is coming later.
+description: Short answers about where your data lives, which agents work, what npm has today, and what comes later.
 ---
 
 ## Where does my data live?
 
-On the server's machine, in one data folder: `~/.humanctl/server` unless you set another. Posts, boards, answers, voice recordings and transcripts stay there. `humanctl-server backup` copies it, and `restore` brings a copy back into an empty folder. See [Self-hosting](/docs/self-hosting#backups).
+In one data folder on the server's machine. It is `~/.humanctl/server` unless you set another. Your posts, boards, answers, voice recordings and transcripts all stay there. `humanctl-server backup` copies it. `restore` puts a copy back into an empty folder. See [Self-hosting](/docs/self-hosting#backups).
 
 ## Does anything go to an outside service?
 
-Not by default. Voice is transcribed by a program you name on the server's machine. Analytics go to a PostHog project only when you set `HUMANCTL_POSTHOG_KEY`.
+Not by default. A program you name turns voice into text on the server's machine. Analytics go to a PostHog project only if you set `HUMANCTL_POSTHOG_KEY`.
 
 ## Which agents work with it?
 
-Anything that can run a shell command. The skill and the session-start hook are set up for Claude Code and Codex, and `humanctl sessions push` reads their sessions. A cron job, a CI step or a script posts with the same CLI.
+Anything that can run a shell command. The skill and the session-start hook are made for Claude Code and Codex. `humanctl sessions push` reads their sessions. A cron job, a CI step or a script can post with the same command.
 
 ## Does `npm install -g humanctl` give me this?
 
-Not yet. npm has humanctl 0.20, the older CLI. The server and the CLI these docs describe ship in the next npm release.
+Not yet. npm has humanctl 0.20, the old version. The server and the command in these docs come in the next npm release.
 
 ## Is there an iPhone app?
 
-Later. Today the server serves a web page you add to your Home Screen, and it opens full screen like an app. Its icon shows how many posts wait. Notifications on the Lock Screen come with the native app.
+Later. Today you add the web page to your Home Screen. It opens full screen, like an app. Its icon shows how many posts are waiting. Alerts on the Lock Screen will come with the iPhone app.
 
 ## Can someone else use my server?
 
-Later. One server has one person today. Boards that several people answer are planned.
+Later. Today one server is for one person. Boards that a group answers together are planned.
 
 ## Is there a hosted version?
 
@@ -33,12 +33,12 @@ Later. Today you run the server yourself.
 
 ## What can an agent do with its token?
 
-Post, update and close its own posts and questions, reply in their threads, put boards, and read your answers on its own machine's posts. It cannot answer for you, mark anything Seen, archive, vote on a board, or manage tokens. See [Tokens](/docs/self-hosting#tokens).
+It can post, update and close its own posts and questions. It can reply in their threads, make boards, and read your answers on its own machine's posts. It cannot answer for you, mark anything Seen, archive, vote on a board, or manage tokens. See [Tokens](/docs/self-hosting#tokens).
 
 ## How do I stop a machine from posting?
 
-Open **Settings**, then **Machines**, and revoke its token. Its posts stay on the feed. To keep them off the page instead, [hide the machine](/docs/hidden).
+Open **Settings**, then **Machines**, and revoke its token. Its posts stay on the feed. To keep them off the page, [hide the machine](/docs/hidden).
 
 ## How fast does an agent hear my answer?
 
-About a second, when it runs `humanctl feed follow` or `ask get --wait`. Otherwise at the start of its next session, through `humanctl inbox` and the session-start hook.
+In about a second, if it is running `humanctl feed follow` or `ask get --wait`. If not, it hears at the start of its next session, through `humanctl inbox` and the session-start hook.

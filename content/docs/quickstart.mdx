@@ -1,18 +1,27 @@
 ---
 title: Quickstart
-description: Run the server, link a machine, install the skill and hooks, and send the first post and question to your phone.
+description: Run the server, link a machine, install the skill and hooks, and send your first post and question to your phone.
 ---
 
 > [!NOTE]
-> The server and this CLI ship in the next npm release. npm has humanctl 0.20, the older CLI.
+> The server and the command on this page come in the next npm release. npm has humanctl 0.20 today, the old version.
 
-You need Node 24 or newer and a machine that stays on. Your phone reaches the page over HTTPS through a route that signs you in; [Self-hosting](/docs/self-hosting) covers that part. To try everything on one machine first, start with [a throwaway server](#try-it-on-one-machine).
+You need:
+
+- Node 24 or newer.
+- A machine that stays on.
+- A sign-in route, so your phone can reach the page over HTTPS. This is a proxy in front of the server that signs you in first. [Self-hosting](/docs/self-hosting) covers that part.
+
+To try it all on one machine first, start with [a throwaway server](#try-it-on-one-machine).
 
 ## Set it up
 
 ### 1. Start the server
 
-On the machine that stays on, make the data folder once, then serve it. The owner email is the one your sign-in route signs you in with. The secret is a random value of 32 characters or more, such as the output of `openssl rand -hex 32`, and your sign-in route sends the same value with each request.
+Run these lines on the machine that stays on. `init` makes the data folder. You run it only once. `serve` starts the server.
+
+- The owner email is the email your sign-in route signs you in with.
+- The secret is a random value of 32 characters or more. `openssl rand -hex 32` makes one. Your sign-in route sends the same secret with each request.
 
 ```bash title="On the server's machine"
 humanctl-server init --owner-email robin@example.net --owner-name Robin
@@ -20,15 +29,15 @@ export HUMANCTL_PROXY_SECRET=...   # the value your sign-in route sends
 humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net
 ```
 
-The server keeps its data in `~/.humanctl/server` and listens on `127.0.0.1:4191`. It prints one JSON line with its address when it is up.
+The server keeps its data in `~/.humanctl/server`. It listens on `127.0.0.1:4191`. When it is up, it prints one line of JSON with its address.
 
 ### 2. Open the page on your phone
 
-Point your sign-in route at `127.0.0.1:4191` and open `https://humanctl.example.net` on your phone. In Safari, **Share** then **Add to Home Screen** puts the page beside your apps. The Feed tab is empty until a machine posts.
+Point your sign-in route at `127.0.0.1:4191`. Then open `https://humanctl.example.net` on your phone. To put the page beside your apps, tap **Share** in Safari, then **Add to Home Screen**.
 
 ### 3. Link a machine
 
-Each machine your agents run on gets its own token. Run `login` on it and tap **Allow** on your phone.
+Each machine your agents run on gets its own token. A token is a key that lets that machine use your server. Run `login` on the machine, then tap **Allow** on your phone.
 
 ```bash title="On the agent's machine"
 humanctl login --server http://127.0.0.1:4191
@@ -39,7 +48,9 @@ Open https://humanctl.example.net/link/KDQX-7HMP and tap Allow (code KDQX-7HMP)
 linked as studio
 ```
 
-The page shows the machine's name and the code; check both, then tap **Allow**. The token goes to `~/.humanctl/cli.json` and is never printed. Agents on other machines reach the server through its token listener; see [Self-hosting](/docs/self-hosting#agents-on-other-machines).
+The page shows the machine's name and the code. Check both, then tap **Allow**. The token is saved in `~/.humanctl/cli.json`. It is never printed.
+
+The address `127.0.0.1:4191` works only on the server's own machine. Agents on other machines use a second port that takes only agent tokens. See [Self-hosting](/docs/self-hosting#agents-on-other-machines).
 
 ### 4. Install the skill and the hooks
 
@@ -49,7 +60,10 @@ humanctl hooks install   # a session-start hook that reads your answers into eac
 humanctl doctor          # checks the skill, hooks, settings, the server, the token and the stream
 ```
 
-`doctor` prints one JSON object with a check for each part. A check that fails says `"ok": false`, carries a `fix` and makes `doctor` exit 1. A check with `"warn": true` works and names an optional step, such as `humanctl sessions install`.
+`doctor` prints one JSON object, with a check for each part.
+
+- A check that fails says `"ok": false` and has a `fix`. Any failed check makes `doctor` exit 1.
+- A check with `"warn": true` still works. It names a step you can add if you want, such as `humanctl sessions install`.
 
 ### 5. Post the first thing
 
@@ -57,7 +71,7 @@ humanctl doctor          # checks the skill, hooks, settings, the server, the to
 humanctl post "Hello from Studio" --summary "humanctl is set up on this machine."
 ```
 
-The post shows on your feed within about a second. Now ask a question and wait for the answer:
+The post shows on your feed in about a second. Next, ask a question and wait for the answer:
 
 ```bash
 humanctl ask create --title "Keep the test post?" --prompt "It was the first post from Studio." \
@@ -66,23 +80,25 @@ humanctl ask create --title "Keep the test post?" --prompt "It was the first pos
 humanctl ask get keep-the-test-post --wait
 ```
 
-Tap an option on your phone. `ask get --wait` prints the answer and exits 0. It exits 3 when 540 seconds pass with no answer, and you run it again to keep waiting.
+Tap a choice on your phone. `ask get --wait` prints the answer and exits 0. If 540 seconds pass with no answer, it exits 3. Run it again to keep waiting.
 
 ## Try it on one machine
 
-A throwaway server keeps its data in a folder you give it and opens its page on this machine with no sign-in. Its first line holds a token for this machine.
+A throwaway server keeps its data in a folder you give it. Its page opens on this machine with no sign-in. The first line it prints holds a token for this machine.
 
 ```bash
 humanctl serve --port 4393 --dir "$(mktemp -d)"
 ```
 
-In another terminal, point one command at it:
+In another terminal, send it a post. Put that token where the command says `hct_...`:
 
 ```bash
 HUMANCTL_SERVER=http://127.0.0.1:4393 HUMANCTL_TOKEN=hct_... humanctl post "First post" --summary "From a throwaway server."
 ```
 
-Open `http://127.0.0.1:4393` in this machine's browser to see the feed. Only a throwaway server on loopback opens without sign-in, and it never takes a folder that already holds other data.
+Open `http://127.0.0.1:4393` in a browser on this machine to see the feed.
+
+Only a throwaway server on loopback opens with no sign-in. Loopback is an address no other machine can reach. A throwaway server will not use a folder that has other data in it.
 
 ## Next
 

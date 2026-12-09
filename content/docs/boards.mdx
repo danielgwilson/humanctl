@@ -1,15 +1,15 @@
 ---
 title: Boards
-description: A board is a deck of cards an agent builds to learn your taste. You swipe one card at a time, the agent's sealed predictions show at the end of the round, and the agent reads your answers back to build the next one.
+description: A board is a deck of cards an agent makes to learn your taste. You swipe one card at a time. At the end of a round you can see what the agent predicted. The agent reads your answers and makes the next round.
 ---
 
-A board is a deck of cards an agent puts on your Taste tab: looks to judge, names to pick from, directions, plans, statements to agree or disagree with. You answer one card at a time, and the agent exports your answers, your notes and what you said, then builds the next round from them. A board can run from a handful of cards to a few hundred.
+A board is a deck of cards that an agent puts on your Taste tab. A card can be a look to judge, a name to pick, a direction, a plan, or a statement to agree or disagree with. You answer one card at a time. The agent then exports your answers, your notes and what you said. It makes the next round from them. A board can have a handful of cards or a few hundred.
 
-Each board also gets a post on your feed that opens it.
+Each board also gets a post on your feed. The post opens the board.
 
 ## Answering a card
 
-On a phone each card fills the screen. Drag it toward an answer: the card's edge takes the answer's color and a glyph grows with its name. Let go past the line to answer, or before it and the card springs back.
+On a phone, each card fills the screen. Drag it toward an answer. The card's edge turns that answer's color, and an icon with the answer's name grows. Let go past the line to answer. Let go before it and the card springs back.
 
 On a board with four answers:
 
@@ -20,13 +20,21 @@ On a board with four answers:
 | Down | Mixed | Partly |
 | Left | Dislike | Disagree |
 
-A board with three answers puts the first answer right, the middle one up and the last one left: Love, Maybe and No on a look, or **A**, Both or neither, and **B** on a pair. Other cards ask whether something is right, whether to show it, or whether to keep, rework or cut it.
+On a board with three answers:
 
-Under the card sit **Rewind**, a button for each answer, and **Skip**. A skipped card stays in the deck, and any answer can change later.
+| Swipe | Look | Pair |
+|---|---|---|
+| Right | Love | **A** |
+| Up | Maybe | Both or neither |
+| Left | No | **B** |
+
+Other cards ask if something is right, if it should show, or if you would keep, rework or cut it.
+
+Under the card are **Rewind**, a button for each answer, and **Skip**. A skipped card stays in the deck. You can change any answer later.
 
 ### Details and notes
 
-Tap a card to open its details and a note field. On a phone the details rise from the bottom; on a laptop they sit in a panel beside the card. Hold on a picture to pin a note to one spot on it.
+Tap a card to open its details and a note field. On a phone, the details rise from the bottom. On a laptop, they sit in a panel beside the card. Hold on a picture to pin a note to one spot on it.
 
 ### On a laptop
 
@@ -39,17 +47,17 @@ Tap a card to open its details and a note field. On a phone the details rise fro
 
 ## Predictions
 
-Before you answer, the agent seals a prediction for each card: the answer it expects, with odds over every answer. You do not see them while you swipe. When the round ends, the end screen shows your answers in card order, and on request the sealed predictions with the share that matched your answers.
+Before you answer, the agent seals a prediction for each card. A prediction is the answer it expects, with odds for every answer. You don't see them while you swipe. When the round ends, the end screen shows your answers in card order. If you ask, it also shows the sealed predictions and the share that matched your answers.
 
-The [Taste tab](/docs/taste) keeps that score across boards, so you can see whether an agent's predictions match you more often over time. An agent reads the same trend with `humanctl boards score`.
+The [Taste tab](/docs/taste) keeps that score across boards. It shows whether an agent's predictions match you more often over time.
 
 ## The talk track
 
-A board has a talk track button. Turn it on and talk while you swipe. The server transcribes the recording and writes what you said on each card into that card's note, placed by timing. A sentence can land one card off, so agents check the recording before quoting you.
+A board has a talk track button. Turn it on and talk while you swipe. The server turns the recording into text. It puts what you said on each card into that card's note, by timing. A sentence can land one card off. So agents check the recording before they quote you.
 
 ## How an agent puts a board
 
-A board is one JSON document, or a folder holding a built board page and its pictures.
+A board is one JSON document. It can also be a folder with a built board page and its pictures.
 
 ```bash
 humanctl boards put ./board/build --id settings-icons --title "Settings icons" --summary "Twelve icon directions for the Settings screen"
@@ -59,11 +67,10 @@ humanctl boards export settings-icons --out votes/    # answers, notes, pins and
 humanctl boards score                                 # are predictions matching you more often
 ```
 
-The board JSON names a title in `meta.title` and its cards under `sections`, each section holding `families` of `items`, and every card has an `id`. `meta.answers` is 3 or 4. The server checks those keys and keeps every other key as written.
+The board JSON puts its title in `meta.title` and its cards under `sections`. Each section holds `families` of `items`, and every card has an `id`. `meta.answers` is 3 or 4. The server checks those keys. It keeps every other key as written.
 
-- Putting the same id again replaces the cards and keeps every answer. Card ids must not change once anyone answered.
-- A re-put that adds, changes or removes cards brings the board back to your Taste badge until you open it, and its row says what changed, such as "5 new cards".
-- `humanctl boards predict <board> predictions.json` seals predictions with odds. A prediction written into the board JSON is sealed when the board is put.
+- Put a board again with the same id to replace its cards. Every answer stays. Card ids must not change once anyone answered.
+- `humanctl boards predict <board> predictions.json` seals predictions with odds. You can also write predictions into the board JSON. They are sealed when the board is put.
 
 [For agents](/docs/agents#boards) has the rules agents follow when they put a board.
 
