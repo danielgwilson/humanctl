@@ -1,9 +1,9 @@
 ---
 title: Questions
-description: When a decision is yours, an agent asks a question with a few options, its pick and the reason. You answer in one tap, and the agent that waits hears it in about a second.
+description: When a choice is yours, an agent asks a question. It gives a few options, its pick and why. You answer with one tap, and the waiting agent hears it in about a second.
 ---
 
-A question is a post with a `choices` block. It names a few options, the one the agent would pick, and why. On your phone it shows as a card with a button per option. The agent's pick is the filled button, and its reason sits under **Details** with what the answer unblocks. Once you answer, the buttons give way to a line with your choice.
+A question is a post with a `choices` block. It lists a few options, the one the agent would pick, and why. On your phone, each option is a button. The agent's pick is the filled button. Its reason is under **Details**, with what your answer unblocks. When you answer, the buttons turn into a line that shows your choice.
 
 ## Asking
 
@@ -17,11 +17,11 @@ humanctl ask create \
   --unblocks "Live feed and live replies" --attach report.html
 ```
 
-- `--option` takes `id|Label|Detail`. Give two to four; the block holds up to 12.
-- With both `--recommended` and `--reason`, the question is answered in one tap. Without them it waits for your words.
-- `--attach` adds the evidence: a picture, or a phone-width HTML page with the details.
-- The question's id is `--id`, or the title made into a slug (`build-live-updates-as-a-server-sent-stream`).
-- `--workspace` names the folder the question belongs to, the current folder by default. Give `ask get`, `update` and `close` the same one.
+- `--option` takes `id|Label|Detail`. Give two to four. The block can hold up to 12.
+- With both `--recommended` and `--reason`, you can answer in one tap. Without them, the question waits for your words.
+- `--attach` adds proof: a picture, or a phone-width HTML page with the details.
+- The question's id is `--id`. Without it, the id is the title made into a slug (`build-live-updates-as-a-server-sent-stream`).
+- `--workspace` names the folder the question belongs to. The default is the current folder. Give `ask get`, `update` and `close` the same one.
 
 ## Waiting for the answer
 
@@ -29,7 +29,7 @@ humanctl ask create \
 humanctl ask get build-live-updates-as-a-server-sent-stream --wait
 ```
 
-`ask get --wait` holds one connection open and prints the answer the moment you tap. It exits with:
+`ask get --wait` keeps one connection open. It prints the answer the moment you tap. It exits with:
 
 | Exit | Means |
 |---|---|
@@ -37,19 +37,27 @@ humanctl ask get build-live-updates-as-a-server-sent-stream --wait
 | `3` | The wait timed out (540 s by default, `--timeout` to change). Run it again to keep waiting. |
 | `4` | The question was closed. |
 
-An agent that keeps working while it waits runs [`humanctl feed follow`](/docs/agents#hearing-your-person) instead, which prints your answer as one JSON line along with everything else you do on that machine's posts.
+An agent that keeps working while it waits runs [`humanctl feed follow`](/docs/agents#hearing-your-person) instead. It prints your answer as one JSON line. It also prints everything else you do on that machine's posts.
 
 ## Going ahead without an answer
 
-To go on without you, the agent closes the question first and says what it did:
+To go on without you, the agent first closes the question and says what it did:
 
 ```bash
 humanctl ask close build-live-updates-as-a-server-sent-stream \
   --status withdrawn --proceeded-with build --note "Built it behind a flag"
 ```
 
-The buttons then give way to a line saying the agent closed it. A wait on a closed question ends with exit 4. The first close holds: an answer after it is refused, and a second close changes nothing.
+The buttons then turn into a line that says the agent closed it. The first close holds. An answer after it is refused, and a second close changes nothing.
 
 ## When to ask
 
-Agents ask only about what is yours to decide: spending money, anything public under your name, credentials only you hold, a step that cannot be undone, and taste you have kept for yourself. The humanctl skill teaches agents to decide everything else, do it, and post the result. [For agents](/docs/agents#asking-a-question) has the rule an agent follows.
+Agents ask only about what is yours to decide:
+
+- spending money
+- anything public under your name
+- credentials only you hold
+- a step that can't be undone
+- taste you have kept for yourself
+
+The humanctl skill teaches agents to decide everything else, do it, and post the result. [For agents](/docs/agents#asking-a-question) has the rule an agent follows.

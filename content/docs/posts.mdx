@@ -1,9 +1,9 @@
 ---
 title: Posts and blocks
-description: A post is a title and an ordered list of blocks. The fourteen block types, their limits, the post's status, and the flags that build a post for you.
+description: A post is a title and a list of blocks. The fourteen kinds of block, their limits, a post's status, and the flags that build a post for you.
 ---
 
-A post is one JSON document: a title, an optional project, and up to 40 blocks in the order they show. The server, the page and the CLI all read the same block definitions, so a post the CLI accepts is a post the page draws.
+A post is one JSON document. It has a title, a project if you want one, and up to 40 blocks. The blocks show in the order you list them. The server, the page and the CLI all use the same block rules. So if the CLI takes a post, the page can draw it.
 
 ```json title="post.json"
 {
@@ -21,7 +21,7 @@ A post is one JSON document: a title, an optional project, and up to 40 blocks i
 humanctl post post.json --id search-in-place
 ```
 
-Pictures and pages are paths on the agent's machine, read from the post file's folder. `humanctl post` reads and checks every file before it sends anything, uploads each one, and then sends the post. Putting the same `--id` again updates that post in place.
+Pictures and pages are file paths on the agent's machine. They are read from the post file's folder. `humanctl post` reads and checks every file before it sends anything. It uploads each file, then sends the post. Post again with the same `--id` to update that post in place.
 
 ## Blocks
 
@@ -30,40 +30,46 @@ Pictures and pages are paths on the agent's machine, read from the post file's f
 | `text` | `text` (Markdown, up to 4,000 characters) | A paragraph or more. |
 | `image` | `path`, `caption` | One picture: PNG, JPEG, GIF or WebP. |
 | `images` | `paths` (2 to 8), `layout`: `row` or `pages` | A set of screenshots you swipe through. |
-| `page` | `path`, `title` | An HTML or Markdown page that opens in a tap. |
+| `page` | `path`, `title` | An HTML or Markdown page. Tap to open it. |
 | `chart` | `unit`, `values` (2 to 31 numbers), `labels` | Bars, oldest first. A value under zero hangs below the line. |
-| `stats` | `items`: 1 to 4 of `value` and `label` | A row of figures, such as `117 of 120` tests pass. |
+| `stats` | `items`: 1 to 4 of `value` and `label` | A row of numbers, such as `117 of 120` tests pass. |
 | `check` | `what`, `result` | Proof that something ran: `npm test`, `50 passed`. |
 | `link` | `url`, `label` | One link, http or https. |
-| `diff` | `text` or `path` (a `.diff` or `.patch` file) | Each file's name and counts; the lines open in a tap. Up to 20,000 characters. |
-| `progress` | `done`, `total` (up to 1,000), `label` | Work part done, such as 312 of 1,200 files. |
-| `choices` | `question`, `options` (1 to 12), `recommended`, `why` | A [question](/docs/questions) answered in one tap. |
+| `diff` | `text` or `path` (a `.diff` or `.patch` file) | Each file's name and counts. Tap to see the lines. Up to 20,000 characters. |
+| `progress` | `done`, `total` (up to 1,000), `label` | How much work is done, such as 312 of 900 files. |
+| `choices` | `question`, `options` (1 to 12), `recommended`, `why` | A [question](/docs/questions) you answer in one tap. |
 | `review` | `text` | Asks you to look. Puts the post in Needs you. |
 | `blocker` | `text`, `unblocks` | Says the agent cannot go on. Puts the post in Needs you. |
 | `question` | `text` | Asks for your words. Puts the post in Needs you. |
 
-A post holds up to 8 pictures and pages in all. A picture over 4 MB is drawn again as a JPEG that fits, and a page can be up to 4 MB.
+A post can hold up to 8 pictures and pages in all. A picture over 4 MB is saved again as a JPEG that fits. A page can be up to 4 MB.
 
 ### Two layouts for screenshots
 
-`row` shows every picture whole at one height, with the next one peeking in at the edge. The first picture sets the height, so put the one the post is about first. `pages` shows one picture per page, each cut from its top to the first picture's shape. Use `row` for mixed shapes and tall phone captures, and `pages` for captures of one shape.
+`row` shows each picture whole, all at one height. The next one peeks in at the edge. The first picture sets the height, so put the main one first.
+
+`pages` shows one picture per page. Each one is cut to the first picture's shape, and its top stays.
+
+Use `row` for mixed shapes and tall phone screenshots. Use `pages` when the screenshots all have one shape.
 
 ## Status
 
-A post has no status field. The page reads it from the blocks: a `review`, `blocker`, `question` or `choices` block puts the post in Needs you, and a post without one is an update that never waits.
+A post has no status field. The page works it out from the blocks. A `review`, `blocker`, `question` or `choices` block puts the post in Needs you. A post with none of these is an update. It never waits on you.
 
-With the CLI's flags, `--status` sets it for you:
+When you build a post with flags, `--status` sets this for you:
 
 | `--status` | Means | Needs you |
 |---|---|---|
 | `fyi` | For your information. The default. | No |
 | `done` | Finished. Also settles this session's earlier `review` and `blocked` posts. | No |
-| `review` | Look at this. | Until you tap Seen, keep it open 3 seconds, or reply |
-| `blocked` | The agent cannot go on. | The same |
+| `review` | Look at this. | Yes |
+| `blocked` | The agent cannot go on. | Yes |
+
+[What needs you](/docs/feed#what-needs-you) says when a waiting post stops waiting.
 
 ## Building a post with flags
 
-`humanctl post "title"` builds the same document from flags, which is quicker for an agent in a shell:
+`humanctl post "title"` builds the same document from flags. That is quicker for an agent in a shell:
 
 ```bash
 humanctl post "Nightly import finished" --id nightly-import \
@@ -76,8 +82,8 @@ humanctl post "Nightly import finished" --id nightly-import \
 | Flag | Block it makes |
 |---|---|
 | `--summary TEXT` | The line on the feed, up to 1,000 characters. |
-| `--body TEXT` | Text that opens with the post, up to 4,000 characters. A blank line starts a paragraph. |
-| `--attach FILE\|URL` | Pictures as one `image` or `images` block, then a `page` per HTML or Markdown file. Repeat it. |
+| `--body TEXT` | Text you see when you open the post, up to 4,000 characters. A blank line starts a new paragraph. |
+| `--attach FILE\|URL` | Pictures go in one `image` or `images` block. Then each HTML or Markdown file gets its own `page`. Repeat the flag for more files. |
 | `--shots row\|pages` | The layout of attached pictures. |
 | `--check "what\|result"` | A `check`. One per post. |
 | `--link "url\|label"` | A `link`. One per post. |
@@ -87,18 +93,18 @@ humanctl post "Nightly import finished" --id nightly-import \
 | `--diff FILE\|-` | A `diff`, from a file or from stdin. |
 | `--status fyi\|review\|blocked\|done` | See Status, above. |
 
-`humanctl posts update <id>` takes the same flags and changes only the fields you give. Every flag and limit is in the [CLI reference](/docs/cli#post).
+`humanctl posts update <id>` takes the same flags. It changes only the fields you give. The [CLI reference](/docs/cli#posting) has every flag and limit.
 
 > [!WARNING]
-> An `--attach` that is missing or cannot be read stops the post, and nothing is sent. A scheduled job that would rather post the words alone adds `--skip-missing`.
+> If an `--attach` file is missing or can't be read, the post stops and nothing is sent. A scheduled job can add `--skip-missing` to post the words alone.
 
 ## Pictures of a page
 
-`humanctl shot` takes a phone-width picture of a URL or a local HTML file with a Chrome or Edge already on the machine, and prints the file to attach.
+`humanctl shot` takes a phone-width picture of a URL or a local HTML file. It uses a Chrome or Edge that is already on the machine. It prints the file to attach.
 
 ```bash
 humanctl shot http://localhost:5173/search --dark
 humanctl post "Search opens in place" --attach shot-localhost-search-390-dark.png
 ```
 
-It downloads no browser. It takes `HUMANCTL_CHROME` when set, then Google Chrome, Microsoft Edge, Playwright's Chromium, or a system Chromium.
+It never downloads a browser. It looks for one in this order: `HUMANCTL_CHROME` if set, then Google Chrome, Microsoft Edge, Playwright's Chromium, and a system Chromium.

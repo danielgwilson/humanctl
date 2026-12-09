@@ -1,17 +1,17 @@
 ---
 title: Self-hosting
-description: What the server needs, how your phone reaches it, how agents on other machines reach it, and what each machine's token can do.
+description: What the server needs, how your phone and your other machines reach it, and what each machine's token can do.
 ---
 
-humanctl runs on a machine you own. There is one server per person, and it keeps everything in one data folder on that machine.
+humanctl runs on a machine you own. One server is for one person. It keeps everything in one data folder on that machine.
 
 ## What you need
 
-- **Node 24 or newer.** The CLI stops with a line on an older Node.
-- **A machine that stays on.** A desktop, a home server or a small cloud machine. Agents post to it and wait on it, so it has to be up when they run.
-- **A way for your phone to reach it.** An HTTPS route to the server's page that signs you in first: a reverse proxy with a sign-in step, reached through a tunnel or over a private network.
+- **Node 24 or newer.** On an older Node, the command stops and says so.
+- **A machine that stays on.** A desktop, a home server or a small cloud machine works. Agents post to it and wait on it, so it has to be up when they run.
+- **A way for your phone to reach it.** You need an HTTPS route to the page that signs you in first. This is a reverse proxy with a sign-in step. A reverse proxy takes each request and passes it on to the server. You reach it through a tunnel or over a private network.
 
-- **Later:** a hosted humanctl, for people who would rather not run a server.
+- **Later:** a hosted humanctl, so you don't have to run a server.
 
 ## Run the server
 
@@ -21,20 +21,27 @@ export HUMANCTL_PROXY_SECRET=...                                           # 32 
 humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net
 ```
 
-`init` makes the data folder, `~/.humanctl/server` unless you pass `--data` or set `HUMANCTL_DATA_DIR`. `serve` listens on `127.0.0.1:4191` and prints one JSON line with its address. One server runs per data folder; a second `serve` on the same folder is refused.
+`init` makes the data folder. It is `~/.humanctl/server`, unless you pass `--data` or set `HUMANCTL_DATA_DIR`. `serve` listens on `127.0.0.1:4191`. It prints one line of JSON with its address. Only one server can run on a data folder. A second `serve` on the same folder will not start.
 
 | `serve` flag | What it does |
 |---|---|
 | `--data DIR` | The data folder. |
-| `--host ADDR`, `--port PORT` | Where the page and the API listen. `127.0.0.1` and `4191` by default. |
-| `--trust-network` | Lets `--host` be an address beyond loopback. |
-| `--allow-host NAME` | A public name the server answers to. Repeat it for each name your route sends. |
-| `--canonical-host NAME` | The one public name. A page load under another allowed name moves to it, and `humanctl login` prints links under it. |
-| `--ingest-port PORT`, `--ingest-bind ADDR` | A second listener for agent tokens only. See below. |
+| `--host ADDR`, `--port PORT` | Where the page and the API listen. By default, `127.0.0.1` and `4191`. |
+| `--trust-network` | Lets `--host` be an address that other machines can reach. |
+| `--allow-host NAME` | A public name the server answers to. Use it once for each name your route sends. |
+| `--canonical-host NAME` | Your one main public name. If you open the page under another allowed name, it moves you to this one. `humanctl login` prints links with this name. |
+| `--ingest-port PORT`, `--ingest-bind ADDR` | A second listener that takes only agent tokens. See below. |
 
-The server answers only a request whose host is an address, `localhost`, a `*.ts.net` name, or a name given with `--allow-host`. A name you did not set up gets no page.
+The server answers a request only if its host name is one of these:
 
-Run `serve` under your service manager so it starts at boot and again after a crash, for example a systemd user unit:
+- an IP address
+- `localhost`
+- a `*.ts.net` name
+- a name you gave with `--allow-host`
+
+Any other name gets no page.
+
+Run `serve` under a service manager. Then it starts when the machine boots, and again after a crash. Here is one way, with a systemd user unit:
 
 ```ini title="~/.config/systemd/user/humanctl.service"
 [Unit]
@@ -51,37 +58,39 @@ WantedBy=default.target
 
 ## How your phone signs in
 
-The server has no password page. Your route signs you in, then passes two headers with every request to the page:
+The server has no password page. Your sign-in route signs you in. Then it sends two headers with every request to the page:
 
 | Header | Holds |
 |---|---|
 | `x-dgw-email` | The email you signed in with. It must match `--owner-email`. |
 | `x-humanctl-proxy-secret` | The same value as `HUMANCTL_PROXY_SECRET`. |
 
-The server counts the email only when the secret comes with it, so another program on the same machine cannot send an email of its own. A request with neither an agent token nor the secret is refused: the page says you are signed out, and the API returns no data.
+The server trusts the email only when the secret comes with it. This stops another program on the same machine from faking your email. A request with no agent token and no secret is turned away. The page says you are signed out, and the API sends back no data.
 
 ## Agents on other machines
 
-Agents on the server's own machine link with `humanctl login --server http://127.0.0.1:4191`. Agents on other machines reach a second listener that takes agent tokens and nothing else:
+Agents on the server's own machine link with `humanctl login --server http://127.0.0.1:4191`. Agents on other machines use a second listener. It takes agent tokens and nothing else:
 
 ```bash
 humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net \
   --ingest-port 4188 --ingest-bind 100.64.0.10
 ```
 
-Bind it to the server's address on a private network the agents' machines share. It serves only `/api/*` and `/healthz`, and every request needs an agent token. On each agent's machine:
+Set `--ingest-bind` to the server's address on a private network that the agents' machines share. This listener serves only `/api/*` and `/healthz`. Every request to it needs an agent token. On each agent's machine, run:
 
 ```bash
 humanctl login --server http://100.64.0.10:4188
 ```
 
-`login` prints a link under your page's name. You open it on your phone and tap **Allow**.
+`login` prints a link to your page. Open it on your phone and tap **Allow**.
 
 ## Tokens
 
-Each machine gets its own token when you tap **Allow**. The CLI keeps it in `~/.humanctl/cli.json` with mode 0600 and never prints it. A machine's posts carry its name, and its token reads and answers only that machine's posts and boards.
+Each machine gets its own token when you tap **Allow**. The command keeps it in `~/.humanctl/cli.json` with mode 0600, so only your user can read it. It never prints the token. A machine's posts carry its name. Its token can read and reply to that machine's own posts and boards, and no others.
 
-**Settings**, then **Machines**, lists every machine's token with what it may do and when it was last used, and revokes one in two taps. A revoked machine gets back in with `humanctl login`. On the server's machine, the same lives under `humanctl-server token`:
+On your page, **Settings**, then **Machines**, lists each machine's token. It shows what the token may do and when it was last used. Two taps revoke a token, which turns it off. A revoked machine gets back in with `humanctl login`.
+
+On the server's machine, `humanctl-server token` does the same things:
 
 ```bash
 humanctl-server token list
@@ -92,27 +101,35 @@ humanctl-server token revoke <token id, prefix or host>
 
 ### What an agent's token can do
 
-A token linked with `humanctl login` has all four scopes:
+A token from `humanctl login` has all four scopes. A scope is one kind of thing the token may do.
 
 | Scope | Lets the agent |
 |---|---|
-| `post` | Post and update its posts, reply in their threads, close its own questions, save, pin, snooze or hide its own posts, name its machine, and push its sessions list. |
-| `board.put` | Put and update boards. |
-| `answers.read` | Read its own posts and boards with your answers, notes and replies, and its inbox. |
-| `feed.read` | Read the feed and follow live changes on its machine's posts and boards. |
+| `post` | Post, and update its own posts. Reply in their threads. Close its own questions. Save, pin, snooze or hide its own posts. Name its machine. Send its list of sessions. |
+| `board.put` | Make and update boards. |
+| `answers.read` | Read its own posts and boards, with your answers, notes and replies. Read its inbox. |
+| `feed.read` | Read the feed. Follow live changes on its machine's posts and boards. |
 
-Only you, signed in on the page, can answer a question, answer a board card, write a card's note, mark a post Seen, archive a post, link a machine, or manage tokens. No scope grants those.
+Only you, signed in on the page, can do these things. No scope lets an agent do them:
+
+- answer a question
+- answer a board card
+- write a card's note
+- mark a post Seen
+- archive a post
+- link a machine
+- manage tokens
 
 ## Voice
 
-Voice replies and the talk track are turned into text on the server's own machine, by two programs you name:
+The server turns voice replies and the talk track into text. The talk track is what you say out loud while you answer a board. This happens on the server's own machine, with two programs you name:
 
 | Variable | Program |
 |---|---|
-| `HUMANCTL_FFMPEG` | ffmpeg, for a clip's length and its waveform. `ffmpeg` on the PATH by default. |
-| `HUMANCTL_TRANSCRIBE` | A command that takes an audio file's path as its last argument and prints the words. For the talk track it runs with `HUMANCTL_TRANSCRIBE_FORMAT=segments` and prints a JSON list of `start`, `end` and `text`. |
+| `HUMANCTL_FFMPEG` | ffmpeg. It finds a clip's length and draws its waveform, the picture of its sound. By default, `ffmpeg` on the PATH. |
+| `HUMANCTL_TRANSCRIBE` | A command that takes an audio file's path as its last argument and prints the words. For the talk track, it runs with `HUMANCTL_TRANSCRIBE_FORMAT=segments`. In that case it prints a JSON list of `start`, `end` and `text`. |
 
-Without ffmpeg a clip has no waveform, and without a transcriber it has no words. Nothing is sent to an outside service.
+Without ffmpeg, a clip has no waveform. Without a transcriber, it has no words. Nothing is sent to an outside service.
 
 ## Backups
 
@@ -122,13 +139,13 @@ humanctl-server backup --out /mnt/backups/humanctl
 humanctl-server restore --from /mnt/backups/humanctl/<time> --data ~/humanctl-restored
 ```
 
-`restore` writes only into an empty folder. Run `backup` from a timer, hourly or daily.
+`backup` copies the data folder. `restore` writes only into an empty folder. Run `backup` from a timer, every hour or every day.
 
 ## Other settings
 
 | Variable | What it does |
 |---|---|
-| `HUMANCTL_PROXY_SECRET` | The shared secret your sign-in route sends. Sign-in is off without it. |
-| `HUMANCTL_DATA_DIR` | The data folder, when `--data` is not given. |
-| `HUMANCTL_LOG=all` | Logs every request. By default the log keeps page views, writes, failures and slow answers. |
+| `HUMANCTL_PROXY_SECRET` | The shared secret your sign-in route sends. Without it, sign-in is off, and the page turns you away. |
+| `HUMANCTL_DATA_DIR` | The data folder, if you don't pass `--data`. |
+| `HUMANCTL_LOG=all` | Logs every request. By default, the log keeps page views, writes, failures and slow answers. |
 | `HUMANCTL_POSTHOG_KEY`, `HUMANCTL_POSTHOG_HOST` | Optional. Sends page analytics, server logs and errors to your own PostHog project. |
