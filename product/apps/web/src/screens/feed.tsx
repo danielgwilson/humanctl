@@ -286,7 +286,9 @@ export function FeedScreen({ covered, posts, needsYou, state, tabBar, onUpdate, 
     }
     // Focus the reply field within the tap handler so iOS opens the keyboard.
     flushSync(() => go({ screen: 'feed', post: { host: p.host, workspace: p.workspace, id: p.id } }));
-    document.querySelector<HTMLTextAreaElement>('[data-slot="push-screen"] textarea')?.focus({ preventScroll: true });
+    const field = document.querySelector<HTMLTextAreaElement>('[data-slot="push-screen"] textarea');
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: 'nearest' });
   };
 
   let meta: string[];

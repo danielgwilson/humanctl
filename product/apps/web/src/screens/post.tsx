@@ -4,7 +4,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { AnswerButtons } from '@humanctl/ui/blocks/answer-buttons';
-import { answerControl, AnswerStrip } from '@humanctl/ui/blocks/answer-strip';
+import { answerControl, AnswerStrip, stripChoiceReady } from '@humanctl/ui/blocks/answer-strip';
 import { KeepPostTab } from '@humanctl/ui/blocks/post-text';
 import { PostCard } from '@humanctl/ui/blocks/post-card';
 import { Reactions } from '@humanctl/ui/blocks/reactions';
@@ -283,11 +283,14 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, a
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
       const n = Number(e.key);
       const opt = choices && asks && n >= 1 ? choices.options[n - 1] : undefined;
-      if (opt) { e.preventDefault(); pick(opt.id); return; }
+      if (opt) {
+        e.preventDefault();
+        if (stripChoiceReady(screen.current, n)) pick(opt.id);
+        return;
+      }
       // Apply B, P, Z, C and R to the open post.
-      const screen = document.querySelector('[data-slot="push-screen"][aria-hidden="false"]');
       const lead = fp?.blocks[0]?.type === 'text' ? fp.blocks[0].text : '';
-      if (oneKey(e.key, p, onUpdate, screen, fp?.title ?? '', lead)) { e.preventDefault(); return; }
+      if (oneKey(e.key, p, onUpdate, screen.current, fp?.title ?? '', lead)) { e.preventDefault(); return; }
       if (e.key === 's' || e.key === 'S') { e.preventDefault(); toggleRead(); }
     };
     window.addEventListener('keydown', onKey);
@@ -334,7 +337,7 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, a
       }
       footer={
         p && fp && !locked ? (
-          <AnswerStrip choices={Boolean(choices && asks)}>
+          <AnswerStrip key={p.key} choices={Boolean(choices && asks)}>
             {choices && asks ? (
               <AnswerButtons
                 block={choices}

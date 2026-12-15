@@ -118,3 +118,82 @@ it.each([
     await ctx.close();
   }
 });
+
+it('opens the first choice on each tall question and brings Add condition into view', async () => {
+  const ctx = await signedIn(browser, s, 'phone-800');
+  try {
+    const options = Array.from({ length: 12 }, (_, i) => ({ id: 'room-' + i, label: 'Room ' + (i + 1) }));
+    for (const id of ['morning', 'noon', 'evening']) {
+      const doc = { title: id, blocks: [{ type: 'choices', question: 'Where to meet?', options }] };
+      expect(s.cli(['post', '-', '--id', id, '--workspace', 'rooms'], JSON.stringify(doc)).status).toBe(0);
+    }
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    await page.setViewportSize({ width: 320, height: 360 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const writes: string[] = [];
+    page.on('request', r => { if (/\/(answer|replies)$/.test(r.url())) writes.push(r.url()); });
+    await page.goto(s.url);
+    const row = (id: string) => page.locator('[data-variant="row"][data-id="post:agent-box/rooms/' + id + '"]');
+    const strip = page.locator('[data-slot="push-screen"][aria-hidden="false"] [data-slot="answer-strip"]');
+    const field = strip.getByRole('textbox');
+    await row('morning').locator('h2').tap();
+    await field.scrollIntoViewIfNeeded();
+    expect(await strip.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await page.goBack();
+    await row('noon').locator('h2').tap();
+    expect(await strip.evaluate(el => el.scrollTop)).toBe(0);
+    await page.goBack();
+    const add = row('evening').getByRole('button', { name: 'Add condition' });
+    await add.scrollIntoViewIfNeeded();
+    const top = () => add.evaluate(el => el.getBoundingClientRect().top);
+    const start = await top();
+    await add.tap();
+    await field.waitFor();
+    const visible = () => field.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return document.activeElement === el && r.top >= 0 && r.bottom <= innerHeight;
+    });
+    expect(await visible()).toBe(true);
+    await page.goBack();
+    await expect.poll(top).toBe(start);
+    await add.tap();
+    await page.keyboard.type('12 seats');
+    expect(await field.inputValue()).toBe('12 seats');
+    expect(writes).toEqual([]);
+    const receipt = page.waitForResponse(r => r.url().endsWith('/answer'));
+    await strip.getByRole('button', { name: 'Room 12', exact: true }).tap();
+    expect((await (await receipt).json()).answer).toMatchObject({ choiceId: 'room-11', note: '12 seats', outcome: 'held' });
+    expect(writes).toHaveLength(1);
+  } finally {
+    await ctx.close();
+  }
+});
+
+it('reveals an offscreen option in an open question before a number key can send it', async () => {
+  const ctx = await signedIn(browser, s, 'laptop-797');
+  try {
+    const options = Array.from({ length: 12 }, (_, i) => ({ id: 'path-' + i, label: 'Path ' + (i + 1) }));
+    const doc = { title: 'Hike', blocks: [{ type: 'choices', question: 'Which path?', options }] };
+    expect(s.cli(['post', '-', '--id', 'hike', '--workspace', 'rooms'], JSON.stringify(doc)).status).toBe(0);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    await page.setViewportSize({ width: 1100, height: 360 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const writes: string[] = [];
+    page.on('request', r => { if (r.url().endsWith('/answer')) writes.push(r.url()); });
+    await page.goto(s.url + '/i/agent-box/rooms/hike');
+    const ninth = page.locator('[data-slot="answer-strip"]').getByRole('button', { name: 'Path 9', exact: true });
+    await ninth.waitFor();
+    expect(await ninth.evaluate(el => el.getBoundingClientRect().top >= innerHeight)).toBe(true);
+    await page.keyboard.press('9');
+    expect(await ninth.evaluate(el => el === document.activeElement && el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+    expect(writes).toEqual([]);
+    const receipt = page.waitForResponse(r => r.url().endsWith('/answer'));
+    await page.keyboard.press('9');
+    expect((await (await receipt).json()).answer).toMatchObject({ choiceId: 'path-8', outcome: 'held' });
+    expect(writes).toHaveLength(1);
+  } finally {
+    await ctx.close();
+  }
+});

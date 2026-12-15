@@ -8,6 +8,21 @@ export function answerControl(target: Element): { control: Element; recording: b
   return control ? { control, recording: Boolean(control.closest('[data-slot="reply-field"][data-recording]')) } : null;
 }
 
+/** A shortcut for a clipped option reveals it. A second, deliberate press can answer. */
+export function stripChoiceReady(screen: HTMLElement | null, number: number): boolean {
+  const strip = screen?.querySelector('[data-slot="answer-strip"]');
+  const button = strip?.querySelector<HTMLButtonElement>(`[data-slot="answer-buttons"] button[aria-keyshortcuts="${number}"]`);
+  if (!strip || !button || button.disabled) return false;
+  const area = strip.getBoundingClientRect();
+  const r = button.getBoundingClientRect();
+  if (r.top < area.top || r.bottom > area.bottom) {
+    button.scrollIntoView({ block: 'center' });
+    button.focus({ preventScroll: true });
+    return false;
+  }
+  return true;
+}
+
 export interface AnswerStripProps {
   /** AnswerButtons (inStrip) and a ReplyField, in that order. */
   children: ReactNode;

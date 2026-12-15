@@ -1605,8 +1605,8 @@
         "layer": "blocks",
         "files": {
           "blocks/post-text.tsx": {
-            "sha256": "8978a3a205816d8949a9b4992cb5f83133df0e4d9d58af926c27bb8600abc1e0",
-            "bytes": 4828
+            "sha256": "7c370da8d1b407cd16040b474d52aa4909aa3d4f7decb481f4b680f9fee573d3",
+            "bytes": 4898
           },
           "blocks/post-markdown.ts": {
             "sha256": "d9782f9482f6a7d85c7376975f1db5abc4724d8e0f4c91299af4887df63a9cff",
@@ -2123,8 +2123,8 @@
         "layer": "blocks",
         "files": {
           "blocks/answer-strip.tsx": {
-            "sha256": "d1bb57ac219c779829d39a797210272f45e053058da9cd5e3b6162b334acac43",
-            "bytes": 1327
+            "sha256": "f9b4a2037d0db509cc2f702f1df085335549f9b03734319d4e863e1537420cf3",
+            "bytes": 2033
           },
           "blocks/answer-strip.css": {
             "sha256": "96d2c5958b6851855baa2943ecdab9c7f0c4095b23da2b11a61d47be8f8ea3b9",

@@ -10,7 +10,7 @@ import type { TextBlock } from '../lib/post-types';
 
 // Only complete post paths may use a relative link in a thread. Keep them
 // on this browser's origin so a laptop URL also works on a paired phone.
-const LINK = /\[([^\]\n]{1,120})\]\((\/i(?:\/[a-z0-9][a-z0-9._-]{0,127}){3})\)|https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/gi;
+const LINK = /\[([^[\]\r\n]{1,120})\]\((\/i\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,79}\/[A-Za-z0-9][A-Za-z0-9._-]{0,127})\)|[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g;
 const INLINE = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g;
 
 function linkLabel(href: string): string {
