@@ -1,0 +1,84 @@
+/* The palette (lib/hub-palette-page.ts:27-57): a glass panel at the top of the feed column, the page behind it
+   not dimmed. */
+.palette {
+  z-index: var(--z-palette);
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-scale-12));
+  left: var(--space-scale-12);
+  right: var(--space-scale-12);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-material-glass-dense);
+  -webkit-backdrop-filter: var(--blur-glass-dense);
+  backdrop-filter: var(--blur-glass-dense);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(calc(-1 * var(--space-palette-rise))) scale(.97);
+  transform-origin: 50% 0;
+  transition: transform var(--motion-duration-panel) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-ease-out), visibility 0s var(--motion-easing-linear) var(--motion-duration-panel);
+}
+.palette.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: none;
+  transition: transform var(--motion-duration-panel) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+.palette.by-key { transition: none; }
+.palette-field { position: relative; display: flex; align-items: center; height: var(--size-palette-field); }
+.palette-field > svg { position: absolute; left: var(--space-palette-glyph); width: var(--size-glyph-row); height: var(--size-glyph-row); color: var(--color-label-secondary); pointer-events: none; }
+.palette-field input {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-palette-field);
+  padding: 0 calc(var(--size-palette-field) + var(--space-scale-8)) 0 calc(var(--size-palette-field) - var(--space-scale-8));
+  border: 0;
+  outline: 0;
+  background: none;
+}
+.palette-field input:focus-visible { outline: 0; }
+.palette-esc { position: absolute; right: var(--space-scale-16); }
+.palette-list {
+  position: relative;
+  max-height: min(58vh, 452px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-scale-6) var(--space-scale-8) var(--space-scale-8);
+}
+.palette-head { padding: var(--space-scale-8) var(--space-scale-10) var(--space-scale-4); }
+.palette-row {
+  display: grid;
+  grid-template-columns: var(--size-palette-icon) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-scale-12);
+  width: 100%;
+  min-height: var(--size-palette-row);
+  padding: var(--space-snug) var(--space-scale-10);
+  border-radius: var(--radius-popover);
+  text-align: left;
+  color: var(--color-label-primary);
+}
+.palette-row[aria-selected="true"] { background: color-mix(in srgb, var(--color-tint-text) 16%, transparent); }
+.palette-tile svg { width: var(--size-palette-icon); height: var(--size-palette-icon); }
+.palette-glyph {
+  width: var(--size-palette-icon);
+  height: var(--size-palette-icon);
+  border-radius: var(--radius-glyph-tile);
+  display: grid;
+  place-items: center;
+  background: var(--color-fill-default);
+  color: var(--color-tint-text);
+}
+.palette-glyph svg { width: var(--size-glyph-compact); height: var(--size-glyph-compact); }
+.palette-dot { width: calc(var(--size-glyph-compact) / 2); height: calc(var(--size-glyph-compact) / 2); border-radius: var(--radius-capsule); background: currentColor; }
+.palette-hint { display: flex; gap: var(--space-scale-4); white-space: nowrap; }
+.palette-none { padding: var(--space-palette-glyph) var(--space-scale-10) var(--space-scale-16); text-align: center; }
+@variant wide {
+  .palette {
+    left: calc(var(--size-rail-offset) + max(0px, (100vw - var(--size-rail-offset) - var(--size-column)) / 2));
+    right: auto;
+    width: var(--size-column);
+    max-width: calc(100vw - var(--size-rail-offset) - var(--space-scale-12));
+  }
+}

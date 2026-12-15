@@ -1,0 +1,48 @@
+/* The post menu (lib/hub-tools-page.ts:97-127): the appearance menu's glass, a little denser so it reads over a chart
+   or a screenshot. */
+.post-menu {
+  position: fixed;
+  z-index: var(--z-menu);
+  left: calc(var(--menu-x, 0) * 1px);
+  top: calc(var(--menu-y, 0) * 1px);
+  width: var(--size-menu);
+  border-radius: var(--radius-menu);
+  overflow: hidden;
+  background: var(--color-material-glass-dense);
+  -webkit-backdrop-filter: var(--blur-menu);
+  backdrop-filter: var(--blur-menu);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  transform: scale(.6);
+  transform-origin: calc(var(--menu-ox, 0) * 1px) 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.post-menu[data-side="above"] { transform-origin: calc(var(--menu-ox, 0) * 1px) 100%; }
+.post-menu.is-open { transform: none; opacity: 1; pointer-events: auto; visibility: visible; }
+.post-menu.is-key { transition: none; }
+.post-menu-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-scale-10);
+  width: 100%;
+  min-height: var(--size-tap-target);
+  padding: 0 var(--space-scale-16);
+  text-align: left;
+  color: var(--color-label-primary);
+}
+.post-menu-row + .post-menu-row::before, .post-menu-pick::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); pointer-events: none; }
+.post-menu-row:active { background: var(--color-fill-default); }
+/* A key's focus: the row's fill, as today (lib/hub-tools-page.ts:106), and the post row's tint bar so it shows. */
+.post-menu-row:focus-visible { outline: 0; background: var(--color-fill-default); box-shadow: inset var(--size-stroke-strong) 0 0 var(--color-tint-text); }
+.post-menu-group.is-gapped { border-top: var(--space-scale-8) solid var(--color-menu-gap); }
+.post-menu-back { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-scale-6); font-weight: var(--font-weight-semibold); }
+.post-menu-back + .post-menu-group > .post-menu-row:first-child::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+.post-menu-hint { color: var(--color-label-secondary); white-space: nowrap; }
+.post-menu-pick { position: relative; padding: var(--space-scale-8) var(--space-scale-10) 0; }
+.post-menu-pick input { display: block; width: 100%; min-width: 0; height: var(--size-tap-target); padding: 0 var(--space-scale-10); border: 0; border-radius: var(--radius-control); background: var(--color-fill-default); color: var(--color-label-primary); }
+.post-menu-set { display: block; width: 100%; min-height: var(--size-tap-target); padding: 0 var(--space-scale-10); color: var(--color-tint-text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-menu-set:disabled { color: var(--color-label-tertiary); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .post-menu-row:hover { background: var(--color-fill-default); } }

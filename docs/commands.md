@@ -1,5 +1,7 @@
 # The command registry
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 > The desktop app this registry was built for is no longer part of this repo.
 > Commands marked `direct` still run from the CLI over `lib/`; app-only
 > commands stay declared and return an honest "needs the desktop app" error.

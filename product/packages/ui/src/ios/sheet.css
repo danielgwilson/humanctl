@@ -1,0 +1,44 @@
+/* Use a side panel on wide screens and a bottom sheet on phones. */
+.sheet-backdrop {
+  background: var(--color-overlay-scrim);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--motion-duration-pop) var(--motion-easing-ease-out);
+}
+.sheet-backdrop[data-starting-style], .sheet-backdrop[data-ending-style] { opacity: 0; }
+.sheet-popup {
+  /* Grouped rows, boxes and fields in the drawer: raised in dark, where the sheet has the grouped gray itself. */
+  --color-bg-grouped: var(--color-bg-grouped-on-sheet);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-scale-10));
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  corner-shape: var(--radius-corner-shape);
+  box-shadow: var(--shadow-sheet);
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform var(--motion-duration-push-board) var(--motion-easing-board);
+}
+.sheet-popup[data-swiping] { transition: none; }
+.sheet-popup[data-starting-style], .sheet-popup[data-ending-style] { transform: translateY(104%); }
+.sheet-popup[data-ending-style] { transition: transform var(--motion-duration-pop) var(--motion-easing-accelerate); }
+.sheet-grip { display: grid; place-items: start center; padding-top: var(--space-scale-6); cursor: grab; }
+.sheet-grip::before {
+  content: "";
+  width: var(--size-sheet-grip-width);
+  height: var(--size-sheet-grip-height);
+  border-radius: var(--radius-track);
+  background: var(--color-label-tertiary);
+}
+.sheet-scroll { scrollbar-width: none; touch-action: pan-y; }
+.sheet-panel {
+  position: fixed;
+  right: var(--space-scale-12);
+  top: var(--space-sheet-panel-top);
+  bottom: var(--space-scale-12);
+  width: clamp(340px, 30vw, 440px);
+  border-radius: var(--radius-card);
+  corner-shape: var(--radius-corner-shape);
+  background: var(--color-bg-primary);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-separator-default);
+}

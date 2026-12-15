@@ -1,0 +1,85 @@
+/* The streak and the voting days above the Taste list (lib/hub-taste-top-page.ts:26-79 at the reference). */
+.taste-top {
+  margin: var(--space-scale-8) var(--space-gutter) 0;
+  padding: var(--space-scale-14) var(--space-scale-14) var(--space-scale-12);
+  border-radius: var(--radius-control);
+  corner-shape: var(--radius-corner-shape);
+  background: var(--color-bg-grouped);
+  color: var(--color-label-primary);
+}
+.taste-top-streak { display: grid; grid-template-columns: var(--size-streak-ring) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-scale-14); }
+.taste-top-ring { position: relative; width: var(--size-streak-ring); height: var(--size-streak-ring); }
+.taste-top-ring svg { display: block; width: 100%; height: 100%; }
+.taste-top-ring circle { fill: none; stroke: var(--color-stat-streak); stroke-linecap: round; }
+.taste-top-ring circle.is-off { opacity: .2; }
+/* A lost streak: an empty gray ring, a gray zero and a gray flame. */
+.taste-top-ring.is-dead circle { stroke: var(--color-fill-track); opacity: .5; }
+.taste-top-ring b { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; font: var(--type-streak-figure); letter-spacing: var(--type-streak-figure-tracking); font-variant-numeric: tabular-nums; color: var(--color-label-primary); }
+.taste-top-ring.is-dead b { color: var(--color-label-tertiary); }
+.taste-top-ring b span { display: block; grid-area: 1 / 1; }
+.taste-top-was { opacity: 0; }
+.taste-top-title { display: flex; align-items: center; gap: var(--space-scale-6); margin: 0; font: var(--type-title3); letter-spacing: var(--type-title3-tracking); }
+.taste-top-fl { display: inline-flex; flex: none; color: var(--color-stat-streak); }
+.taste-top-fl.is-dead { color: var(--color-label-tertiary); }
+.taste-top-flame { width: var(--size-streak-flame); height: var(--size-streak-flame); }
+.taste-top-flame-core { fill: var(--color-bg-grouped); opacity: .6; }
+.taste-top-sub { display: flex; align-items: flex-start; gap: var(--space-snug); margin: 1px 0 0; font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-secondary); text-wrap: pretty; }
+.taste-top-sub.is-warn { color: var(--color-stat-streak); font-weight: 600; }
+.taste-top-check { flex: none; width: var(--size-glyph-small); height: var(--size-glyph-small); margin-top: var(--space-scale-2); color: var(--color-stat-streak); }
+.taste-top-best { margin: 0; text-align: right; white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-top-best b { display: block; font: var(--type-streak-best); letter-spacing: var(--type-streak-best-tracking); font-variant-numeric: tabular-nums; color: var(--color-label-primary); }
+/* Draw the divider as an inset shadow in the top half of a 1 px box. This preserves layout and snaps
+   to device pixels. A half-scale transform can place it between pixel rows, giving inconsistent results. */
+.taste-top-div { height: 1px; margin: var(--space-scale-14) 0 var(--space-scale-10); box-shadow: inset 0 var(--size-hairline) 0 var(--color-separator-default); }
+
+/* The voting days. Columns are weeks, Sunday on top; the newest week is on the right. */
+.taste-days { display: grid; grid-template-columns: var(--space-day-labels) minmax(0, 1fr); column-gap: var(--space-scale-4); touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.taste-days-months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n, 20), minmax(0, 1fr)); column-gap: var(--space-tight); height: var(--size-day-month-row); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-days-months span { width: 0; overflow: visible; white-space: nowrap; }
+.taste-days-week { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); row-gap: var(--space-tight); font: var(--type-footnote); line-height: 1; letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-days-week span { display: flex; align-items: center; }
+.taste-days-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(var(--n, 20), minmax(0, 1fr)); gap: var(--space-tight); cursor: default; }
+.taste-days-grid i, .taste-days-key i { display: block; background: var(--color-fill-default); }
+.taste-days-grid i { aspect-ratio: 1; border-radius: var(--radius-day); }
+.taste-days-grid i.is-future { visibility: hidden; }
+.taste-days-grid i[data-level="1"], .taste-days-key i[data-level="1"] { background: var(--color-day-1); }
+.taste-days-grid i[data-level="2"], .taste-days-key i[data-level="2"] { background: var(--color-day-2); }
+.taste-days-grid i[data-level="3"], .taste-days-key i[data-level="3"] { background: var(--color-day-3); }
+.taste-days-grid i[data-level="4"], .taste-days-key i[data-level="4"] { background: var(--color-day-4); }
+.taste-days-grid i.is-today { box-shadow: inset 0 0 0 var(--size-stroke-day-today) var(--color-label-tertiary); }
+.taste-days-grid i.is-picked { box-shadow: 0 0 0 var(--size-focus-ring) var(--color-bg-grouped), 0 0 0 var(--size-day-picked) var(--color-label-primary); }
+.taste-days-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-scale-12); margin-top: var(--space-scale-10); min-height: var(--size-day-caption); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.taste-days-caption { min-width: 0; margin: 0; }
+.taste-days-caption b { display: block; font-weight: 600; color: var(--color-label-primary); }
+.taste-days-caption > span { display: flex; min-width: 0; white-space: nowrap; }
+.taste-days-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.taste-days-more { flex: none; white-space: pre; }
+.taste-days-key { flex: none; display: flex; align-items: center; gap: var(--space-tight); height: var(--size-day-month-row); margin: 0; }
+.taste-days-key i { width: var(--size-day-key); height: var(--size-day-key); border-radius: var(--radius-track); }
+.taste-days-key span:first-child { margin-right: var(--space-tight); }
+.taste-days-key span:last-child { margin-left: var(--space-tight); }
+
+/* Today's arc closes once a day (streakClose :299-316): the arc draws, the ring pulses, the number rolls up from
+   yesterday's and the check draws. Delays count from the block's first draw, or a later one. */
+.taste-top.is-closing { --wait: var(--motion-delay-streak-close-later); }
+.taste-top.is-closing.is-first { --wait: var(--motion-delay-streak-close); }
+.taste-top.is-closing .taste-top-ring circle.is-today { animation: taste-arc var(--motion-duration-streak-arc) var(--motion-easing-standard) var(--wait) backwards; }
+.taste-top.is-closing .taste-top-ring { animation: taste-pulse var(--motion-duration-streak-pulse) var(--motion-easing-standard) calc(var(--wait) + var(--motion-delay-streak-pulse)); }
+.taste-top.is-closing .taste-top-was { animation: taste-roll-out var(--motion-duration-streak-roll) var(--motion-easing-standard) calc(var(--wait) + var(--motion-delay-streak-roll)) both; }
+.taste-top.is-closing .taste-top-now { animation: taste-roll-in var(--motion-duration-streak-roll) var(--motion-easing-standard) calc(var(--wait) + var(--motion-delay-streak-roll)) backwards; }
+.taste-top.is-closing .taste-top-check path { animation: taste-check var(--motion-duration-streak-check) var(--motion-easing-ease-out) calc(var(--wait) + var(--motion-delay-streak-check)) backwards; }
+@keyframes taste-arc { from { stroke-dasharray: 0 var(--c); opacity: .2; } to { stroke-dasharray: var(--len) var(--c); opacity: 1; } }
+@keyframes taste-pulse { 50% { transform: scale(var(--number-streak-pulse-scale)); } }
+@keyframes taste-roll-out { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+@keyframes taste-roll-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes taste-check { from { stroke-dasharray: 0 30; } to { stroke-dasharray: 30 30; } }
+@media (prefers-reduced-motion: reduce) {
+  .taste-top.is-closing *, .taste-top.is-closing { animation: none !important; }
+  .taste-top-was { display: none !important; }
+}
+
+/* Use a compact streak on the board’s end screen. Show the voting calendar on phones and only the ring
+   and caption on larger screens. */
+.taste-top.is-compact { margin: 0; padding: var(--space-scale-12); }
+.taste-top.is-compact .taste-top-div { margin: var(--space-scale-10) 0 var(--space-scale-8); }
+@variant tablet { .taste-top.is-compact .taste-top-div, .taste-top.is-compact .taste-days, .taste-top.is-compact .taste-days-foot { display: none; } }

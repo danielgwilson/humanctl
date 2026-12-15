@@ -5,7 +5,7 @@ import s from "./hero.module.css";
 
 export const LINES = {
   human: "Your agents are waiting on you.",
-  agent: "Your human is the bottleneck.",
+  agent: "Ask once. Keep working.",
 } as const;
 export type Mode = keyof typeof LINES;
 

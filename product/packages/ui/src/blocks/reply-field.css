@@ -1,0 +1,7 @@
+/* The reply row while a voice note records (lib/hub-voice-page.ts:24-30): the field stays focused but takes no room,
+   so a phone keeps its keyboard; the mic is red and larger while it arms or is held, gray past the slide to cancel. */
+.reply-field-recording [data-slot="text-field"] { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
+.reply-field-mic { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform var(--motion-duration-hover) var(--motion-easing-ease-out), background-color var(--motion-duration-hover) var(--motion-easing-ease-out), color var(--motion-duration-hover) var(--motion-easing-ease-out); }
+.reply-field-mic.is-held { background: var(--color-system-red); color: var(--color-label-on-color); transform: scale(var(--number-mic-held-scale)); }
+.reply-field-mic.is-held.is-cancel { background: var(--color-label-tertiary); transform: none; }
+@media (prefers-reduced-motion: reduce) { .reply-field-mic { transition: none; } }

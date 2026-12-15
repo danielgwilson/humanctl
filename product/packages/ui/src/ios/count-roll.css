@@ -1,0 +1,13 @@
+/* The digit that changed rolls (lib/hub-taste-host.ts:180-184 .hc-zr): the new one in, the old one, drawn from
+   data-old, out the other way. */
+.count-roll { display: inline-block; position: relative; overflow: hidden; vertical-align: bottom; }
+.count-roll > span { display: block; animation: count-roll-in var(--motion-duration-count-roll) var(--motion-easing-standard) both; }
+.count-roll::before { content: attr(data-old); position: absolute; inset: 0; animation: count-roll-out var(--motion-duration-count-roll) var(--motion-easing-standard) forwards; }
+.count-roll.is-up { --from: 100%; --to: -100%; }
+.count-roll.is-down { --from: -100%; --to: 100%; }
+@keyframes count-roll-in { from { transform: translateY(var(--from)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes count-roll-out { from { transform: none; opacity: 1; } to { transform: translateY(var(--to)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .count-roll > span { animation: none; }
+  .count-roll::before { display: none; }
+}

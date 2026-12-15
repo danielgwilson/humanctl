@@ -1,47 +1,7 @@
-# humanctl trusted publishing notes
+# Publish humanctl to npm
 
-This package is set up for npm trusted publishing from GitHub Actions.
+Follow the [release checklist](docs/releasing.md). The publisher uses the GitHub Actions identity for `danielgwilson/humanctl` and `publish.yml`. Keep the npm trusted publisher settings aligned with that repository and workflow. No registry credential belongs in this checkout.
 
-## Expected repository assets
+[CI](.github/workflows/ci.yml) tests the product, package and site. [The tag job](.github/workflows/publish.yml) checks that the version, main commit and reviewed package digest match before publishing the tarball with provenance. A tag starts a public release. Get approval for those exact bytes first.
 
-- `.github/workflows/ci.yml`
-- `.github/workflows/publish.yml`
-
-## npm trusted publisher setup
-
-In npm, configure a Trusted Publisher for the GitHub repository that owns this package.
-
-Expected settings:
-
-- provider: `GitHub Actions`
-- repository owner: `danielgwilson`
-- repository name: `humanctl`
-- workflow filename: `publish.yml`
-- environment: none required
-- registry: npm public registry
-
-## Release flow
-
-Bootstrap is already complete:
-
-1. package published once manually to claim the npm name
-2. package metadata points at the GitHub repo
-3. GitHub Actions workflows exist for CI and publishing
-
-After GitHub + npm trusted publisher are connected:
-
-1. bump version in `package.json`
-2. run `npm run build:lib && npm run package:check && npm run publish:check`
-3. update changelog/docs as needed
-4. push commit to `main`
-5. push tag `vX.Y.Z`
-6. let GitHub Actions publish via OIDC
-
-## Important note
-
-The published npm file surface is intentionally CLI-only. The tarball is constrained
-by the `files` field in `package.json`, and `npm run package:check` verifies,
-installs, and smokes the exact tarball before publication. The Next.js site
-source, docs, and source maps are not shipped. Next.js and React are
-devDependencies: the site needs them to build, the CLI never loads them, so
-`npm i -g humanctl` does not install them.
+The archive contains two entry points, the compiled CLI, server and browser app, a database schema, the previous file CLI, agent instructions, working examples, a README illustration and licenses. The Next.js documentation site, source maps, settings, test data and development dependencies stay out of it. Run `npm run publish:check` to inspect and install the actual tarball from disk. Installing its dependencies still needs the npm registry.

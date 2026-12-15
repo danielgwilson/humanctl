@@ -1,5 +1,7 @@
 # Ask the session
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 > Historical: this feature's UI lived in the desktop app, which is no longer
 > part of this repo. The `session.ask` command stays declared as app-only.
 

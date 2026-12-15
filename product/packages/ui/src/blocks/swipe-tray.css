@@ -1,0 +1,68 @@
+/* A left swipe reveals Archive on the right. A right swipe reveals Read or Unread on the left.
+   Preserve vertical scrolling and pull-to-refresh. */
+[data-slot="post-card"][data-variant="row"] { touch-action: pan-y pinch-zoom; }
+.is-swiping-list { overflow-x: clip; }
+.post-row.is-swiped { transform: translateX(calc(var(--sw-dx, 0) * 1px)); }
+.post-row.is-swipe-drag { transition: none; }
+/* A released post overshoots slightly as it settles. */
+.post-row.is-swipe-settle { transition: transform var(--motion-duration-push) var(--motion-easing-overshoot); }
+/* --sw runs 0 to 1 as the button comes out, --sw-x is how far the post has moved, --sw-ty is where the button sits
+   from the top of the post; the script sets all three. */
+.swipe-tray {
+  position: absolute; left: 100%; top: 0; bottom: 0;
+  width: max(var(--size-swipe-tray), calc(var(--sw-x, 0) * 1px));
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  padding: calc(var(--sw-ty, 40) * 1px - var(--space-swipe-lift)) var(--space-scale-16) 0 var(--space-scale-12);
+}
+.swipe-tray.is-lead { left: auto; right: 100%; justify-content: flex-start; padding-left: var(--space-scale-16); padding-right: var(--space-scale-12); }
+.swipe-button {
+  flex: 0 0 var(--size-swipe-button); min-width: 0; height: var(--size-swipe-button); border-radius: calc(var(--size-swipe-button) / 2);
+  display: flex; align-items: center; justify-content: center; gap: var(--space-scale-8); overflow: hidden;
+  color: var(--color-label-on-color); font: var(--type-headline); letter-spacing: var(--type-headline-tracking); white-space: nowrap;
+  opacity: var(--sw, 0); transform: scale(calc(.6 + var(--sw, 0) * .4));
+  transition: flex-grow var(--motion-duration-swipe-grow) var(--motion-easing-standard),
+    opacity var(--motion-duration-fast) var(--motion-easing-ease-out), background-color var(--motion-duration-fast) var(--motion-easing-ease-out), color var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+.swipe-glyph { flex: none; width: var(--size-glyph-large); height: var(--size-glyph-large); }
+.swipe-button span { display: none; }
+/* Archive in iOS Mail's purple; Read and Unread in the tint, as iMessage's blue. */
+.swipe-button.is-archive { background: var(--color-project-purple); }
+.swipe-button.is-read { background: var(--color-tint-fill); color: var(--color-tint-on); }
+.swipe-button:active { filter: brightness(.86); }
+/* Past the mark: the button takes the side and says what letting go will do. */
+.post-row.is-swipe-full .swipe-button { flex-grow: 1; }
+.post-row.is-swipe-full .swipe-button span { display: inline; }
+/* A folded line is 48 px tall. */
+.post-fold .swipe-tray { padding-top: var(--space-snug); }
+/* The drawn button is today's 38 px; its box is the 44 px tap target, the circle drawn in its middle (the background
+   on the content box) and pulled back by the difference, so nothing on screen moves. */
+.post-fold .swipe-button {
+  flex-basis: var(--size-tap-target); height: var(--size-tap-target);
+  padding: calc((var(--size-tap-target) - var(--size-swipe-button-folded)) / 2);
+  margin: calc((var(--size-swipe-button-folded) - var(--size-tap-target)) / 2);
+  background-clip: content-box;
+}
+.post-fold .swipe-glyph { width: var(--size-glyph-row); height: var(--size-glyph-row); }
+
+/* blocks: one colored block a side, the height of the post. */
+:root[data-swipe="blocks"] .swipe-tray { padding: 0; align-items: stretch; }
+:root[data-swipe="blocks"] .swipe-button {
+  flex: 1 1 auto; height: auto; border-radius: 0; flex-direction: column; justify-content: flex-start; gap: var(--space-snug);
+  padding-top: calc(var(--sw-ty, 40) * 1px - var(--space-scale-24)); opacity: 1; transform: none; font: var(--type-swipe-block); letter-spacing: var(--type-swipe-block-tracking);
+}
+:root[data-swipe="blocks"] .swipe-button span { display: inline; }
+:root[data-swipe="blocks"] .swipe-button > * { opacity: var(--sw, 0); }
+:root[data-swipe="blocks"] .post-fold .swipe-button { height: auto; margin: 0; padding: var(--space-scale-14) 0 0; background-clip: border-box; }
+:root[data-swipe="blocks"] .post-fold .swipe-button span { display: none; }
+
+/* sides: no button stays open; a chip follows the edge and fills with color once letting go will act. */
+:root[data-swipe="sides"] .swipe-tray { width: calc(var(--sw-x, 0) * 1px); padding-left: 0; padding-right: 0; justify-content: center; overflow: hidden; }
+:root[data-swipe="sides"] .swipe-button { flex: 0 0 auto; min-width: var(--size-swipe-button); padding: 0 var(--space-scale-16); }
+:root[data-swipe="sides"] .swipe-button.is-archive { background: color-mix(in srgb, var(--color-project-purple) 18%, transparent); color: var(--color-project-purple); }
+:root[data-swipe="sides"] .swipe-button.is-read { background: color-mix(in srgb, var(--color-tint-text) 16%, transparent); color: var(--color-tint-text); }
+:root[data-swipe="sides"] .post-row.is-swipe-full .swipe-button { color: var(--color-label-on-color); flex-grow: 0; opacity: 1; padding: 0 var(--space-scale-20) 0 var(--space-scale-16); }
+:root[data-swipe="sides"] .post-row.is-swipe-full .swipe-button.is-archive { background: var(--color-project-purple); }
+:root[data-swipe="sides"] .post-row.is-swipe-full .swipe-button.is-read { background: var(--color-tint-fill); color: var(--color-tint-on); }
+:root[data-swipe="sides"] .post-row.is-swipe-full .swipe-button span { display: inline; }
+:root[data-swipe="sides"] .post-fold .swipe-button { height: var(--size-swipe-button-folded); min-width: var(--size-swipe-button-folded); margin: 0; padding: 0 var(--space-swipe-fold-x); background-clip: border-box; }
+:root[data-swipe="sides"] .post-fold.is-swipe-full .swipe-button { padding: 0 var(--space-scale-14) 0 var(--space-scale-10); font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); }

@@ -29,7 +29,7 @@ export default defineConfig([
   },
   {
     name: 'bin',
-    entry: { humanctl: 'bin/humanctl.ts' },
+    entry: { files: 'bin/humanctl.ts' },
     outDir: 'dist/bin',
     format: ['cjs'],
     target: 'node20',

@@ -1,0 +1,37 @@
+/* The board's frame (board.template.html:441-446; the hub's column and panel, lib/hub-taste-host.ts:103-162). */
+.board-shell {
+  inset: 0;
+  z-index: var(--z-board);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--color-bg-primary);
+  color: var(--color-label-primary);
+  -webkit-tap-highlight-color: transparent;
+  --board-column-start: clamp(380px, calc((100vh - var(--size-rail-offset)) * .68), 580px);
+  --board-column: var(--board-column-start);
+}
+@variant tablet {
+  .board-shell { align-items: center; }
+  /* A landscape picture on top: the column grows to show it near full size, the title row and the progress line
+     keep the card's edges, and the buttons stay where the hand already is (lib/hub-taste-host.ts:120-131). */
+  .board-shell.is-land { --board-column: clamp(380px, calc((100vh - var(--size-rail-offset)) * 1.5), 1080px); }
+  .board-shell.is-land .progress-line, .board-shell.is-land [data-slot="nav-bar"] > div { width: max(var(--size-column), var(--board-column)); }
+  .board-stage, .board-end, .board-shell .progress-line, .board-shell [data-slot="nav-bar"] > div { transition: width var(--motion-duration-column) var(--motion-easing-standard); }
+}
+@variant wide { .board-shell { left: var(--size-rail-offset); } }
+@variant panel { .board-shell.is-panel-open { padding-right: calc(clamp(340px, 30vw, 440px) + var(--space-scale-24)); } }
+/* The rail shows from 900 px only, beside the board (lib/hub-taste-host.ts:89-92, :104-106). */
+.board-rail { display: none; }
+@variant wide { .board-rail { display: block; position: fixed; left: 0; top: 0; } }
+/* Beside the panel the card's info mark is the panel's close button, said once (lib/hub-taste-host.ts:181). */
+@variant panel { .board-shell.is-panel-open .card-info { display: none; } }
+/* A stint's line under the progress line: Up next's play mark, then the section (lib/hub-run-host.ts:56-62). */
+.board-run-line { flex: none; display: flex; align-items: baseline; gap: var(--space-scale-6); width: var(--size-column); max-width: calc(100% - 2 * var(--space-gutter)); min-width: 0; margin: var(--space-scale-8) auto 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); white-space: nowrap; }
+.board-run-line svg { flex: none; align-self: center; width: var(--size-run-mark); height: var(--size-run-mark); color: var(--color-tint-text); }
+.board-run-line span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@variant tablet { .board-shell.is-land .board-run-line { width: max(var(--size-column), var(--board-column)); } }
+/* BoardShell sets this on <html> while a board is open. */
+html.has-board, html.has-board body { overscroll-behavior-y: none; }

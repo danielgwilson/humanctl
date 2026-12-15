@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "humanctl",
+  "homepage": "https://github.com/danielgwilson/humanctl/tree/main/product/packages/ui",
+  "items": [
+    {
+      "name": "cn",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Joins class names.",
+      "dependencies": [
+        "clsx@2.1.1"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/lib/cn.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "lib",
+        "files": {
+          "lib/cn.ts": {
+            "sha256": "82eac0ff5ede53051e45b33c12fda697ad23fc412c680893101f83f3902813a7",
+            "bytes": 84
+          }
+        }
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:block",
+      "title": "Card",
+      "description": "A card.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/card.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/card.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/card.tsx": {
+            "sha256": "f575b73a0b408d07f1968769ba32ed36b9d5a19f384b7b2a4fc694747d09b00a",
+            "bytes": 162
+          },
+          "blocks/card.css": {
+            "sha256": "b1f4764469d344dcd592ebb2177ea776cf3259bead6ddf9731cea9265a071cc1",
+            "bytes": 45
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "card",
+          "version": "4.13.0"
+        }
+      }
+    }
+  ]
+}

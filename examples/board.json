@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "boardId": "workshop-openers",
+    "title": "Which icebreakers would you try?",
+    "summary": "Rate each idea for the start of a workshop. Add a note to tell the planner what to change.",
+    "voterMode": "solo"
+  },
+  "sections": [{
+    "id": "open",
+    "title": "Opening five minutes",
+    "families": [{
+      "id": "icebreakers",
+      "judge": "agree",
+      "items": [
+        { "id": "object", "n": 1, "title": "Show a nearby object that tells us something about your week." },
+        { "id": "weather", "n": 2, "title": "Describe your mood as a weather forecast." },
+        { "id": "question", "n": 3, "title": "Write down one question you want answered today." }
+      ]
+    }]
+  }]
+}

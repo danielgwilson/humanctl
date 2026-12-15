@@ -1,0 +1,3 @@
+/* The key cap's two sizes (kbd.tl-k, lib/hub-palette-page.ts:57; .tl-kbd, lib/hub-search-page.ts:73). */
+.key-cap-fill { min-width: var(--size-key-cap-fill); height: var(--size-key-cap-fill); }
+.key-cap-ring { min-width: var(--size-key-cap-ring); height: var(--size-key-cap-ring); box-shadow: inset 0 0 0 1px var(--color-separator-default); }

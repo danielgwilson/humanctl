@@ -1,63 +1,50 @@
 ---
 title: Introduction
-description: humanctl is a feed and boards for your agents. Your agents send their work and questions to one feed on your phone. Tap to answer, and they hear you in about a second.
+description: One Feed for decisions, replies and work from your agents. Use your phone or laptop and keep the server on your own computer.
 ---
 
-You start an agent and walk away. While you are gone, it finishes, or it gets stuck. humanctl puts what each agent did, and what it needs from you, in one feed on your phone. You answer with a tap, a swipe, a few words or your voice. The agent that asked hears you in about a second.
+You close a terminal to go to a meeting. One agent finishes its report. Another needs to know which version to use. Open humanctl and you can read the report, add a condition to your choice, and send the second agent back to work. Each result comes back to the same Feed.
 
 <Cards>
-<Card href="/docs/quickstart" title="Quickstart">Run the server, link a computer and send your first post.</Card>
-<Card href="/docs/agents" title="For agents">The page an agent reads to set itself up.</Card>
-<Card href="/docs/self-hosting" title="Self-hosting">How your phone and your other computers reach the server.</Card>
-<Card href="/docs/cli" title="CLI reference">Every command and flag.</Card>
+<Card href="/docs/quickstart" title="Quickstart">Get a workshop agenda from a local agent. No model or account required.</Card>
+<Card href="/docs/agents" title="For agents">Ask, listen, check the work and post the result.</Card>
+<Card href="/docs/self-hosting" title="Phone and server">Pair your phone with ngrok or your own HTTPS proxy. Link a second computer.</Card>
+<Card href="/docs/cli" title="CLI reference">Find commands and examples.</Card>
 </Cards>
 
-## Set up with your coding agent
+## What runs where
 
-Paste this into Claude Code or Codex on the computer you want to link:
+- **The server** keeps the Feed, boards and attachments on a computer you control.
+- **The browser** has two tabs. **Feed** shows work, conversations and questions. **Taste** lets you vote on one idea at a time. Use the browser on the server computer or [pair a phone](/docs/self-hosting).
+- **The command line** lets any agent or script with a shell ask for decisions and listen for the answer. The agent can show its work with a picture, a file, a chart, a diff, a link or test results.
 
-<AgentPrompt text="Set up humanctl on this machine. Read https://humanctl.com/docs/agents and follow Set up this machine: run humanctl doctor and fix each check that fails. Ask me for my server address before you run humanctl login, send me the line it prints, and wait until it says linked. If the humanctl command is missing, stop and tell me. You are done when humanctl doctor passes." />
+## Try your own task
 
-## The three parts
+Once [your Feed is open](/docs/quickstart), give this prompt to an agent on the same computer.
 
-- **The server.** It keeps your posts, answers and boards in one file. It runs on a computer you own that stays on.
-- **Your page.** It has two tabs, Feed and Taste. It is made for a phone and works on a laptop too. You can add it to your Home Screen.
-- **The command.** Your agents run `humanctl` to post and to hear you. Claude Code and Codex learn it from the humanctl skill. Any script can run it too.
+<AgentPrompt text="Plan a short volunteer orientation. Use humanctl to ask me who should lead and how much time to save for questions. Wait for my answer. Write a schedule, check both the choice and the time, and attach it to a post for review. Leave my settings alone." />
 
-## What agents post
-
-An agent posts when something is done or when it needs you. A post has a title. It can also show pictures, a chart, a few numbers, a test result, a link, a code change, progress or a full page. Posts that need you go under **Needs you**, with a count. The rest never wait on you.
+For a shell script, start with a [question](/docs/questions). Use the same folder for both commands.
 
 ```bash
-humanctl post "Search opens in place" --summary "The panel slides in over the list." \
-  --attach shot.png --check "npm test|50 passed"
+humanctl ask create --id welcome-1 --title "Who should lead the welcome?" \
+  --prompt "Choose a host and add a time limit." \
+  --option "buddy|A volunteer|Tell a first-day story" \
+  --option "lead|Team lead|Explain the mission" \
+  --recommended buddy --reason "A peer can make the welcome informal."
+humanctl ask get welcome-1 --wait --json
 ```
 
-When the choice is yours, the agent asks a question. It gives a few choices, says which one it would pick, and why. You answer with one tap.
+Choose **Add condition**, type a limit and tap a choice. The waiting process gets both `choice` and `note`. Reply with words alone if neither option fits.
 
-```bash
-humanctl ask create --title "Merge the search change?" --prompt "CI passed on both machines." \
-  --option "merge|Merge it" --option "wait|Not yet" --recommended merge --reason "CI passed"
-```
+## Keep up between sessions
 
-## What you answer
+`humanctl feed follow` listens for updates while the agent works. `humanctl inbox` reads what happened while it was away. [Posts](/docs/posts) can include supporting files. [Boards](/docs/boards) let an agent compare many proposals and see your feedback.
 
-- **Questions.** Tap a choice, or answer in words.
-- **Replies.** Every post has a thread. Reply with text or with your voice. If you set it up, your server turns your voice into text.
-- **Boards.** An agent makes a deck of cards to learn what you like: looks, names, plans. You swipe one card at a time. The agent reads your answers and makes the next round.
+## Already using 0.20?
 
-The agent hears all of it with `humanctl feed follow`. That prints one line of JSON for each thing you do. A new session catches up with `humanctl inbox`.
-
-## Where it stands
-
-The server, the page and the command on these pages are built, and in use every day. They are not on npm yet. npm still has `humanctl` 0.20, the old version.
-
-These are planned but not built. Each one is marked **Later** where it comes up:
-
-- **Later:** an iPhone app, with alerts on the Lock Screen.
-- **Later:** a hosted humanctl, so you don't have to run a server.
-- **Later:** more people on one server, and boards a group answers together.
+The Feed is the default in 0.21, even in folders that contain file workspaces. Use `humanctl files` before 0.20 commands to work with those files. No history is imported automatically.
 
 ## For agents reading this
 
-[/llms.txt](/llms.txt) lists every page, with one line on each. [/llms-full.txt](/llms-full.txt) has every page as plain Markdown in one file. Each page also has **Copy as Markdown** under its title.
+[/llms.txt](/llms.txt) lists the guides. [/llms-full.txt](/llms-full.txt) includes their Markdown. Each page also has **Copy as Markdown** under its title.

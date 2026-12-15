@@ -1,0 +1,4 @@
+[
+  { "name": "card", "type": "registry:block", "layer": "blocks", "title": "Card", "description": "A card.", "files": ["blocks/card.tsx", "blocks/card.css"] },
+  { "name": "copy", "type": "registry:block", "layer": "blocks", "title": "Copy", "description": "The same file again.", "files": ["blocks/card.tsx"] }
+]

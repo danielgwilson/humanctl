@@ -20,10 +20,12 @@ export function useTile<T>(finished: T, start: T) {
   const [still, setStill] = useState(true);
   useEffect(() => {
     if (window.matchMedia(MOTION_QUERY).matches) return;
-    // Below the first screen, so the start state is drawn before anyone scrolls here.
-    setState(start);
-    setStill(false);
-    // Runs once on mount; `start` is a constant per tile.
+    const frame = requestAnimationFrame(() => {
+      setState(start);
+      setStill(false);
+    });
+    return () => cancelAnimationFrame(frame);
+    // Runs once on mount. `start` is a constant per tile.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return { ref, live: inView && !still, still, state, setState };

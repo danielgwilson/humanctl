@@ -1,151 +1,139 @@
 ---
 title: Self-hosting
-description: What the server needs, how your phone and your other machines reach it, and what each machine's token can do.
+description: Pair a phone, run a private server, link another machine, back up your data or use a sign-in proxy.
 ---
 
-humanctl runs on a machine you own. One server is for one person. It keeps everything in one data folder on that machine.
+The laptop link from `humanctl start` works only on that computer. You can pair a phone with the same Feed, including its existing questions, files and boards. Keep the computer awake. For a laptop-only setup, skip this page.
 
-## What you need
+## Pair a phone with ngrok
 
-- **Node 24 or newer.** On an older Node, the command stops and says so.
-- **A machine that stays on.** A desktop, a home server or a small cloud machine works. Agents post to it and wait on it, so it has to be up when they run.
-- **A way for your phone to reach it.** You need an HTTPS route to the page that signs you in first. This is a reverse proxy with a sign-in step. A reverse proxy takes each request and passes it on to the server. You reach it through a tunnel or over a private network.
+You need your own [ngrok account and CLI](https://ngrok.com/docs/start) and a phone browser. You can also use [your own HTTPS proxy](#use-an-existing-https-proxy). Your agents on this computer keep using the local address.
 
-- **Later:** a hosted humanctl, so you don't have to run a server.
+**Decide what to share first.** The tunnel puts a sign-in page on the public internet. Anyone with an unused pairing link can sign in as you. [ngrok terminates HTTPS](https://ngrok.com/docs/gateway/endpoints/http) and can see traffic through the tunnel, including sign-in credentials, posts, attachments and voice. Local inspection is off in the command below. Its [cloud inspector](https://ngrok.com/docs/obs/traffic-inspection/http-requests) still records metadata including paths, which may contain project or post IDs. Leave Full Capture and log exports off. Use a dedicated domain and a trusted account. Try synthetic work first.
 
-## Run the server
+### Set up once
 
-```bash title="On the server's machine"
-humanctl-server init --owner-email robin@example.net --owner-name Robin   # once
-export HUMANCTL_PROXY_SECRET=...                                           # 32 characters or more
-humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net
+1. Install ngrok and sign in to its dashboard. Follow the [setup steps](https://ngrok.com/docs/start) to add your own authtoken on this computer. Keep the token out of chat, projects and screenshots.
+2. Find your assigned [dev domain](https://ngrok.com/docs/gateway/domains) in **Domains**. Use that exact hostname with `https://`. It normally stays the same across restarts on the [free plan](https://ngrok.com/docs/pricing-limits/free-plan-limits). Reserve it for this Feed. A different app on the same hostname can receive your browser cookies.
+3. If humanctl is already running, press Ctrl+C in its terminal. Keep the same user account and home directory. For a folder install, run the commands in that folder and replace `humanctl` with `npx --no-install humanctl`.
+
+### Start the Feed and tunnel
+
+**First terminal.** Replace `your-domain.example` with the assigned hostname. Include only the HTTPS origin. Open the private laptop link and leave the server running.
+
+```sh
+humanctl start --port 4747 --site https://your-domain.example
 ```
 
-`init` makes the data folder. It is `~/.humanctl/server`, unless you pass `--data` or set `HUMANCTL_DATA_DIR`. `serve` listens on `127.0.0.1:4191`. It prints one line of JSON with its address. Only one server can run on a data folder. A second `serve` on the same folder will not start.
+**Second terminal.** Only after the server starts successfully, point ngrok at its loopback port. If 4747 was busy, choose a free port and change both commands. Avoid Host rewrites.
 
-| `serve` flag | What it does |
-|---|---|
-| `--data DIR` | The data folder. |
-| `--host ADDR`, `--port PORT` | Where the page and the API listen. By default, `127.0.0.1` and `4191`. |
-| `--trust-network` | Lets `--host` be an address that other machines can reach. |
-| `--allow-host NAME` | A public name the server answers to. Use it once for each name your route sends. |
-| `--canonical-host NAME` | Your one main public name. If you open the page under another allowed name, it moves you to this one. `humanctl login` prints links with this name. |
-| `--ingest-port PORT`, `--ingest-bind ADDR` | A second listener that takes only agent tokens. See below. |
-
-The server answers a request only if its host name is one of these:
-
-- an IP address
-- `localhost`
-- a `*.ts.net` name
-- a name you gave with `--allow-host`
-
-Any other name gets no page.
-
-Run `serve` under a service manager. Then it starts when the machine boots, and again after a crash. Here is one way, with a systemd user unit:
-
-```ini title="~/.config/systemd/user/humanctl.service"
-[Unit]
-Description=humanctl server
-
-[Service]
-EnvironmentFile=%h/.config/humanctl/server.env
-ExecStart=/path/to/humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
+```sh
+ngrok http http://127.0.0.1:4747 --inspect=false
 ```
 
-## How your phone signs in
+Check that the HTTPS forwarding address matches `--site` exactly. If it differs, stop ngrok and check your account and assigned domain. Keep both terminals running when the addresses match.
 
-The server has no password page. Your sign-in route signs you in. Then it sends two headers with every request to the page:
+### Scan the code
 
-| Header | Holds |
-|---|---|
-| `x-dgw-email` | The email you signed in with. It must match `--owner-email`. |
-| `x-humanctl-proxy-secret` | The same value as `HUMANCTL_PROXY_SECRET`. |
+1. On the phone, open the plain HTTPS address in your usual browser first. If you see the [ngrok warning](https://ngrok.com/docs/faq/browser-warning), check the domain and choose **Visit**. Expect a page asking you to run `open --phone`. You should see no work before the first pairing.
+2. In a third terminal on the computer, run
 
-The server trusts the email only when the secret comes with it. This stops another program on the same machine from faking your email. A request with no agent token and no secret is turned away. The page says you are signed out, and the API sends back no data.
-
-## Agents on other machines
-
-Agents on the server's own machine link with `humanctl login --server http://127.0.0.1:4191`. Agents on other machines use a second listener. It takes agent tokens and nothing else:
-
-```bash
-humanctl-server serve --allow-host humanctl.example.net --canonical-host humanctl.example.net \
-  --ingest-port 4188 --ingest-bind 100.64.0.10
+```sh
+humanctl open --phone
 ```
 
-Set `--ingest-bind` to the server's address on a private network that the agents' machines share. This listener serves only `/api/*` and `/healthz`. Every request to it needs an agent token. On each agent's machine, run:
+3. Scan the private QR on the phone and use that same browser. If the camera opens a different browser or the warning appears again, open the plain address there first, then run `humanctl open --phone` again and scan the new code. Never paste a link into chat or an online QR tool.
+4. Run `humanctl demo agenda` in the third terminal. On the phone, select **Add condition**, enter **16 minutes for questions**, then tap **Pair up**. The laptop and phone should both show the result. Open **agenda** and check for pair work and questions from minute 29 to minute 45.
 
-```bash
-humanctl login --server http://100.64.0.10:4188
+### Stop, restart or remove access
+
+- Each link works once within ten minutes. Making a new phone link replaces an unused phone link. The laptop has its own link. Pairing a different browser replaces the previous pairing. A Home Screen app may use a separate cookie store.
+- Stop ngrok with Ctrl+C before stopping humanctl. This keeps a future app on that port out of the tunnel. To resume, repeat the two start commands with the same address. The paired browser stays signed in for up to 30 days. If the warning returns, visit the plain address again.
+- Run `humanctl unpair` on the computer to revoke the phone and any pending code. Use this before changing domains or repurposing a tunnel. Clear site data on the device when possible. Revocation cannot erase copies already on the device. Starting with a different `--site` retires the previous pairing. Scan a fresh code even if you switch back. A laptop-only restart leaves the pairing dormant.
+
+## Use an existing HTTPS proxy
+
+Use a dedicated hostname, a certificate the phone trusts and a route to the server computer. A private network works. Keep the entire hostname for humanctl.
+
+1. Keep the proxy route disabled until humanctl owns the port. Stop the original humanctl server with Ctrl+C. Use the same home directory to keep your Feed. Replace the example address with your own.
+
+```sh
+humanctl start --port 4747 --site https://feed.example.org
 ```
 
-`login` prints a link to your page. Open it on your phone and tap **Allow**.
+2. Open the laptop link and confirm you see your Feed. Only then route the entire HTTPS origin to `http://127.0.0.1:4747` on the server computer. Preserve the original Host including any nonstandard port. Set `X-Forwarded-Proto` to `https` yourself, replacing the incoming value. Turn off caching and response buffering. Keep long-lived connections open.
+3. In another terminal run `humanctl open --phone`. [Scan the code](#scan-the-code) using your own address. Skip ngrok entirely. Disable the route before stopping humanctl so another program cannot take its place.
+
+### Already on a private network?
+
+If your private network offers an HTTPS proxy for a service on this machine, use it to serve `http://127.0.0.1:4747` to your own devices. Choose a dedicated private hostname. Keep public access off. Use the exact origin it gives you as `--site`, including any nonstandard port. Check the forwarded headers above. On the phone, connect to the same private network before scanning. A private IP by itself doesn't provide HTTPS.
+
+For instance, if both devices are already on a private Tailscale network, you can use [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve). Only use a dedicated machine name and a free HTTPS port on a machine where you control who can connect. Check `tailscale serve status` first. HTTPS certificates record the machine and network DNS names in [public certificate logs](https://tailscale.com/docs/how-to/set-up-https-certificates). Check the names before enabling HTTPS.
+
+1. Find this computer's [full MagicDNS name](https://tailscale.com/docs/features/magicdns) under Machines in the admin console. Stop the original humanctl server. Start it as above, replacing `feed.example.org` with that full hostname in `--site`. Confirm you see the Feed on the laptop.
+2. In a separate terminal run `tailscale serve --https=443 http://127.0.0.1:4747`. Keep this terminal open. Confirm the HTTPS origin matches `--site` and access is limited to your private network. Keep Funnel off. If the origin differs, stop Serve first and correct `--site`. Run `humanctl open --phone` in a third terminal and scan the code.
+3. When finished, run `humanctl unpair` if you want to revoke the phone. Stop Serve with Ctrl+C before stopping humanctl. Confirm the route is gone with `tailscale serve status`.
+
+### Example proxy
+
+These are the relevant directives inside an existing nginx HTTPS server block on the same computer. Configure TLS and restrict access to your network separately. Keep access logs off for this location, including link codes, cookies and headers.
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:4747;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 1h;
+    client_max_body_size 16m;
+    access_log off;
+}
+```
+
+Visit the HTTPS address in a fresh private tab. Before pairing, you should see sign-in instructions and no work. A 421 response means the origin or proxy headers don't match. A certificate warning means the connection isn't ready. Fix the certificate before pairing. Do not forward the bare HTTP port or allow another site to serve scripts at this address.
+
+## Use your own sign-in proxy
+
+For a server with an identity provider, start a **separate data folder**. This route uses the proxy for browser authentication. The pairing command above only belongs to `humanctl start`.
+
+```sh
+humanctl-server init --data ./feed-data --owner-email robin@example.org --owner-name Robin
+humanctl-server serve --data ./feed-data --port 4747 \
+  --allow-host feed.example.org --canonical-host feed.example.org
+```
+
+Replace the name, email and hostname. Before `serve` set `HUMANCTL_PROXY_SECRET` on the server and in your proxy's private settings to the same random secret of at least 32 characters. Keep it out of source control and command lines. Keep the server on loopback. The proxy must authenticate the person first, strip incoming identity and secret headers, then set the following headers itself.
+
+| Header | Value |
+| --- | --- |
+| `X-Humanctl-Email` | Verified owner email, matching the one passed to `init` |
+| `X-Humanctl-Proxy-Secret` | Shared secret |
+| `X-Humanctl-Name` | Optional verified display name |
+
+Use a separate origin for each owner. The server checks the secret and the account. No proxy secret means no proxy sign-in. Protect the whole site, including streams and files. When a network or identity provider sits in front of this service, its operator can see traffic and may keep logs.
 
 ## Tokens
 
-Each machine gets its own token when you tap **Allow**. The command keeps it in `~/.humanctl/cli.json` with mode 0600, so only your user can read it. It never prints the token. A machine's posts carry its name. Its token can read and reply to that machine's own posts and boards, and no others.
+From a second machine, run `humanctl login --server https://feed.example.org --host studio` using your own HTTPS address. The command prints a link and a short code. On a signed-in browser, compare the code and machine name. Tap **Allow** only for a request you recognize. The CLI saves its token privately in `~/.humanctl/public/cli.json`. To keep multiple server configurations separate, set `HUMANCTL_CONFIG` to a different file for each hosted connection.
 
-On your page, **Settings**, then **Machines**, lists each machine's token. It shows what the token may do and when it was last used. Two taps revoke a token, which turns it off. A revoked machine gets back in with `humanctl login`.
+The pairing proxy above also handles machine requests. If your identity proxy redirects machines to a sign-in page, use a separate protected HTTPS route to the optional token listener (`--ingest-bind 127.0.0.1 --ingest-port 4748`). Forward the Authorization header unchanged. Set the main server's `--canonical-host` to the browser hostname so approval happens there. Keep the token listener private.
 
-On the server's machine, `humanctl-server token` does the same things:
-
-```bash
-humanctl-server token list
-humanctl-server token issue --host build-box --scopes post,answers.read   # prints the token once
-humanctl-server token scopes <token id or prefix> --scopes post,board.put,answers.read,feed.read
-humanctl-server token revoke <token id, prefix or host>
-```
-
-### What an agent's token can do
-
-A token from `humanctl login` has all four scopes. A scope is one kind of thing the token may do.
-
-| Scope | Lets the agent |
-|---|---|
-| `post` | Post, and update its own posts. Reply in their threads. Close its own questions. Save, pin, snooze or hide its own posts. Name its machine. Send its list of sessions. |
-| `board.put` | Make and update boards. |
-| `answers.read` | Read its own posts and boards, with your answers, notes and replies. Read its inbox. |
-| `feed.read` | Read the feed. Follow live changes on its machine's posts and boards. |
-
-Only you, signed in on the page, can do these things. No scope lets an agent do them:
-
-- answer a question
-- answer a board card
-- write a card's note
-- mark a post Seen
-- archive a post
-- link a machine
-- manage tokens
+Review or revoke a token under **Settings** → **Machines**. Or use `humanctl-server token list` and `humanctl-server token revoke PREFIX` with the same `--data` folder as the server. Each token has scopes. The machine can post, read its own feedback or create boards as allowed. It cannot answer a question or vote for you through the agent API. Programs with your local system account can also reach your files and start browser sessions. Only run trusted code there.
 
 ## Voice
 
-The server turns voice replies and the talk track into text. The talk track is what you say out loud while you answer a board. This happens on the server's own machine, with two programs you name:
+Voice replies and Board Talk send audio to your server and can leave saved recordings even when transcription is off. Agents with access can retrieve them. Send a choice or typed answer to settle a question. A voice reply goes to the thread.
 
-| Variable | Program |
-|---|---|
-| `HUMANCTL_FFMPEG` | ffmpeg. It finds a clip's length and draws its waveform, the picture of its sound. By default, `ffmpeg` on the PATH. |
-| `HUMANCTL_TRANSCRIBE` | A command that takes an audio file's path as its last argument and prints the words. For the talk track, it runs with `HUMANCTL_TRANSCRIBE_FORMAT=segments`. In that case it prints a JSON list of `start`, `end` and `text`. |
-
-Without ffmpeg, a clip has no waveform. Without a transcriber, it has no words. Nothing is sent to an outside service.
+For transcription, the server runs the program you set in `HUMANCTL_TRANSCRIBE` with a path to a temporary audio file. A voice reply expects text on stdout. The board talk track uses `HUMANCTL_TRANSCRIBE_FORMAT=segments` and expects JSON segments with `start`, `end` and `text`. Set `HUMANCTL_FFMPEG` to a local ffmpeg path for waveforms. Review how your tools handle audio before enabling them.
 
 ## Backups
 
-```bash
-humanctl-server backup                                     # to ~/.humanctl/server-backups/<time>/
-humanctl-server backup --out /mnt/backups/humanctl
-humanctl-server restore --from /mnt/backups/humanctl/<time> --data ~/humanctl-restored
+```sh
+humanctl-server backup --data ./feed-data --out ./snapshot
+humanctl-server restore --from ./snapshot --data ./restored
 ```
 
-`backup` copies the data folder. `restore` writes only into an empty folder. Run `backup` from a timer, every hour or every day.
-
-## Other settings
-
-| Variable | What it does |
-|---|---|
-| `HUMANCTL_PROXY_SECRET` | The shared secret your sign-in route sends. Without it, sign-in is off, and the page turns you away. |
-| `HUMANCTL_DATA_DIR` | The data folder, if you don't pass `--data`. |
-| `HUMANCTL_LOG=all` | Logs every request. By default, the log keeps page views, writes, failures and slow answers. |
-| `HUMANCTL_POSTHOG_KEY`, `HUMANCTL_POSTHOG_HOST` | Optional. Sends page analytics, server logs and errors to your own PostHog project. |
+Use a new output directory. Restore into an empty folder. Keep backups private like the original. For `humanctl start` omit `--data` on backup. To move that entire local installation, stop the server, unpair the phone first and preserve the whole `~/.humanctl/public` folder privately, including `local.json`. A database-only backup lacks the local identity and CLI settings. Never send your data folder, snapshot or private settings with a release.

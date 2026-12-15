@@ -1,0 +1,74 @@
+/* A post's grid, its hairline, hover and focus (lib/hub-page.ts:121-123, :270-271, :281-282), the who line's
+   colors (lib/hub-identity-page.ts:27-49) and the tile's tap area (:57-58). */
+.post-card { display: grid; grid-template-columns: var(--size-avatar) minmax(0, 1fr); column-gap: var(--space-avatar-gap); }
+.post-row + .post-row::before,
+.ctx-trigger:has(> .post-row) + .ctx-trigger > .post-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-text-indent);
+  right: 0;
+  height: 1px;
+  transform: scaleY(.5);
+  transform-origin: 0 0;
+  background: var(--color-separator-default);
+}
+.post-row:focus-visible { box-shadow: inset var(--size-stroke-strong) 0 0 var(--color-tint-text); background: var(--color-fill-default); }
+@media (hover: hover) and (pointer: fine) {
+  .post-row { transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out); }
+  .post-row:hover { background: var(--color-fill-hover); }
+  .post-tile:hover > svg { transform: scale(1.07); }
+  .post-project:hover, .post-machine:hover { text-decoration: underline; text-decoration-thickness: var(--size-underline); text-underline-offset: var(--space-nudge); }
+}
+@variant wide {
+  .post-row { border-radius: var(--radius-control); }
+  .post-row + .post-row::before, .ctx-trigger:has(> .post-row) + .ctx-trigger > .post-row::before { right: var(--space-scale-16); }
+}
+.post-tile > svg { transition: transform var(--motion-duration-control) var(--motion-easing-standard); }
+.post-tile:active > svg { transform: scale(.9); }
+.post-tile::after { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-6)) calc(-1 * var(--space-tile-tap-x)) calc(-1 * var(--space-scale-8)) calc(-1 * var(--space-scale-8)); }
+/* Mix a little foreground color into the project or machine color for legible names. */
+.post-project, .post-machine { color: color-mix(in srgb, var(--hue) calc(var(--number-project-text-mix) * 100%), var(--color-project-text-mix-target)); cursor: pointer; }
+.post-who-name + .post-machine::before { content: "\00B7"; display: inline-block; margin: 0 var(--space-snug); color: var(--color-label-secondary); font-weight: var(--font-weight-regular); }
+.post-machine > svg { margin-right: var(--space-nudge); vertical-align: calc(-1 * var(--space-nudge)); }
+/* The project and machine names take taps above the line and 44 px across, without moving the line
+   (lib/hub-identity-page.ts:43-57). Where there is a mouse the extra room shrinks to 2 px (:58-63). */
+.post-project, .post-machine { position: relative; -webkit-tap-highlight-color: transparent; transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out); }
+.post-machine { padding: var(--space-scale-14) var(--space-nudge) 0; margin: calc(-1 * var(--space-scale-14)) calc(-1 * var(--space-nudge)) 0; }
+.post-project { padding: var(--space-scale-14) var(--space-nudge) 0; margin: 0 calc(-1 * var(--space-nudge)); }
+.post-who-name, .post-machine { overflow-x: clip; overflow-y: visible; }
+/* 44 px tall to a finger: today's 34 (the post's top padding and the line), plus 4 px above the post and 6 px into
+   the space above the title's first line, which holds no ink. */
+.post-project::after, .post-machine::after { content: ""; position: absolute; top: calc(-1 * var(--space-scale-4)); bottom: calc(-1 * var(--space-scale-6)); left: 50%; width: var(--size-tap-target); transform: translateX(-50%); }
+/* On the open post the bar sits right above, so the reach is all downward, over the title, which does not take taps. */
+.post-card[data-variant="open"] .post-project::after, .post-card[data-variant="open"] .post-machine::after { top: 0; bottom: calc(-1 * var(--space-scale-10)); }
+.post-project:active, .post-machine:active { opacity: .5; }
+@media (hover: hover) and (pointer: fine) {
+  .post-machine { padding: var(--space-scale-2) var(--space-nudge) 0; margin: calc(-1 * var(--space-scale-2)) calc(-1 * var(--space-nudge)) 0; }
+  .post-project { padding: var(--space-scale-2) var(--space-nudge) 0; border-radius: var(--radius-mark); }
+  .post-project::after, .post-machine::after { display: none; }
+}
+/* A touch browser hands a near miss to the nearest thing that answers taps, and the title sits right under the
+   who line's names: without this a tap on a title's first line narrowed the feed to the machine in place of
+   opening the post. An :active rule makes the title answer its own taps (lib/hub-identity-page.ts:50-54). */
+.post-card h2:active, .post-card h1:active { opacity: 1; }
+/* A hidden post's project name, while hidden things show, takes the hidden color (lib/hub-hidden-page.ts:86 .hid-p). */
+.post-project.post-project-hidden { color: var(--color-hidden-mark); }
+/* The lock before a hidden post's project name (lib/hub-hidden-page.ts:86-87 .hid-p .g). */
+.post-hidden-lock { display: inline-block; width: var(--size-glyph-hidden-mark); height: var(--size-glyph-hidden-mark); vertical-align: var(--space-hidden-lock-drop); }
+/* A snoozed post: one dimmed line where it sits (lib/hub-tools-page.ts:82-90). */
+.post-fold { min-height: var(--size-fold); }
+.post-fold-glyph { flex: none; width: var(--size-avatar); margin-right: var(--space-avatar-gap); display: grid; place-items: center; color: var(--color-project-teal); opacity: .75; }
+.post-fold-title { flex: 0 1 auto; opacity: .72; }
+.post-fold-until { opacity: .72; }
+.post-fold-until::before { content: "\00B7"; margin: 0 var(--space-snug); }
+.post-fold-action { min-height: var(--size-tap-target); padding-left: var(--space-scale-14); }
+
+/* Give the checkbox at the row’s end a full tap target. Fill the row when selected. */
+.post-select { position: absolute; top: 0; right: 0; width: var(--size-tap-target); height: var(--size-tap-target); display: flex; align-items: center; justify-content: center; }
+.post-select-box { width: var(--space-scale-20); height: var(--space-scale-20); border-radius: 50%; border: var(--size-stroke-strong) solid var(--color-label-secondary); display: flex; align-items: center; justify-content: center; color: var(--color-tint-on); }
+.post-select-box svg { width: 70%; height: 70%; opacity: 0; }
+.post-select-box[data-on="true"] { background: var(--color-tint-fill); border-color: var(--color-tint-fill); }
+.post-select-box[data-on="true"] svg { opacity: 1; }
+.post-select:focus-visible .post-select-box { outline: var(--size-stroke-strong) solid var(--color-tint-text); outline-offset: calc(var(--size-stroke-strong) * -1); }
+.post-selected { background: var(--color-fill-selected); }

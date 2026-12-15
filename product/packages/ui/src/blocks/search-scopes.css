@@ -1,0 +1,3 @@
+/* The "Show all" in the line under the scopes reaches 44 px tall to a finger (.tl-scope button,
+   lib/hub-search-page.ts:92): up to the scopes' track, and the rest below, so it never covers a scope. */
+.search-scopes-all::after { content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--space-scale-8)); bottom: calc(var(--space-scale-8) + 1lh - var(--size-tap-target)); }

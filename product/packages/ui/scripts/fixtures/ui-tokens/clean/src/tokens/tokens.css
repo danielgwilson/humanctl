@@ -1,0 +1,25 @@
+/* A small token file in the shape of the contract's tokens.css. */
+:root {
+  color-scheme: light;
+  --color-bg-primary: #FFFFFF;
+  --color-label-primary: #000000;
+  --space-scale-2: 2px;
+  --space-scale-12: 12px;
+  --size-avatar: 38px;
+  --radius-control: 14px;
+  --motion-duration-press: 200ms;
+  --motion-easing-standard: cubic-bezier(.32,.72,0,1);
+  --z-pushed: 50;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg-primary: #1C1C1E;
+    --color-label-primary: #FFFFFF;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-primary: #1C1C1E;
+  --color-label-primary: #FFFFFF;
+}

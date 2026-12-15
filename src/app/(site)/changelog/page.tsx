@@ -16,6 +16,17 @@ type Entry = { date: string; iso: string; title: string; items: string[]; pic?: 
 /* Newest first. Each item names one change a person or an agent can see. */
 const ENTRIES: Entry[] = [
   {
+    date: "December 15, 2026",
+    iso: "2026-12-15",
+    title: "0.21 brings the Feed to your computer",
+    items: [
+      "Run humanctl start for a private Feed. Pair a phone through your own HTTPS address.",
+      "Use Add condition before you tap a choice. The waiting agent receives both together.",
+      "Try a workshop planner, a URL formatter and a board of ideas with humanctl demo.",
+      "Keep 0.20 file workspaces with humanctl files. No existing work is uploaded automatically.",
+    ],
+  },
+  {
     date: "December 4, 2026",
     iso: "2026-12-04",
     title: "Archive, Read and a grid of boards",
@@ -60,8 +71,8 @@ const ENTRIES: Entry[] = [
     title: "Voice, the talk track and the Taste tab",
     pic: "The Taste tab on a phone: the voting days since July, the taste profile and Up next.",
     items: [
-      "Reply to a post with your voice. Your own server turns it into text.",
-      "Talk while you swipe a board. What you say about each card goes into its note.",
+      "Reply to a post with your voice. Your server can transcribe it if you set up transcription.",
+      "Talk while you swipe a board. Your server saves audio and can add transcribed words to card notes.",
       "The Taste tab: your boards, the days you voted, your streak and your taste profile.",
       "Posts can show pictures to swipe, code changes and full pages.",
       "Search, save, pin and snooze posts. Each project and computer has its own color.",

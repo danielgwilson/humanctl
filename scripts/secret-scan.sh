@@ -19,7 +19,7 @@ found=""
 for p in "${patterns[@]}"; do
   # --untracked catches WIP files too; git grep still honors .gitignore.
   # Exclude this script so its own patterns do not match.
-  matches=$(git grep -nIE --untracked "$p" -- ':!scripts/secret-scan.sh' || true)
+  matches=$(git grep -lIE --untracked "$p" -- ':!scripts/secret-scan.sh' || true)
   if [ -n "$matches" ]; then
     found="${found}"$'\n'"pattern: ${p}"$'\n'"${matches}"
   fi

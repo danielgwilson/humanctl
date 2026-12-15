@@ -12,6 +12,7 @@ const eslintConfig = [
   {
     ignores: [
       "lib/**",
+      "product/**",
       "bin/**",
       "scripts/package-hygiene-check.js",
       "dist/**",

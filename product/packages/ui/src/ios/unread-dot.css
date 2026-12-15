@@ -1,0 +1,3 @@
+/* Outline the dot in the page background for contrast. When a post needs attention, expand and fade a copy. */
+.unread-dot { box-shadow: 0 0 0 var(--size-unread-dot-ring) var(--color-bg-primary); }
+.unread-dot::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-capsule); background: inherit; opacity: 0; }

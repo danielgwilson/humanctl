@@ -1,0 +1,2 @@
+/* A machine's name in its color, mixed toward the label as the who line's machine is (post-card.css .post-machine). */
+.session-list-machine { color: color-mix(in srgb, var(--hue) calc(var(--number-project-text-mix) * 100%), var(--color-project-text-mix-target)); }

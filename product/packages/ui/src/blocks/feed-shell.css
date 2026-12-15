@@ -1,0 +1,40 @@
+/* The feed's frame (lib/hub-page.ts:105-112, :227-229, :280-298). */
+.feed-shell { position: relative; }
+.feed-inline-title {
+  position: fixed;
+  z-index: var(--z-nav-bar);
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--color-bg-primary);
+  opacity: var(--t, 0);
+  pointer-events: none;
+}
+.feed-inline-title-text { display: block; transform: translateY(calc((1 - var(--t, 0)) * var(--space-inline-title-rise))); }
+.feed-main { display: block; min-height: 100dvh; padding: calc(env(safe-area-inset-top, 0px) + var(--space-scale-10)) 0 calc(var(--size-feed-bottom) + env(safe-area-inset-bottom, 0px)); }
+/* A pull moves the list with the finger, then holds it under the mark while the feed reloads (lib/hub-refresh-page.ts:42-44).
+   Only while a pull is on: a transform at rest would hold every fixed thing in the list to the list. */
+.feed-main.is-pulled { transform: translateY(calc(var(--pull, 0) * 1px)); }
+.feed-main.is-pull-ease { transition: transform var(--motion-duration-grow) var(--motion-easing-standard); }
+.feed-main.is-pull-busy { transform: translateY(var(--space-pull-busy)); }
+.feed-fade {
+  position: fixed;
+  z-index: var(--z-tab-fade);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--size-feed-fade) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-bg-primary) 80%, transparent) var(--space-feed-fade-start), color-mix(in srgb, var(--color-bg-primary) 94%, transparent));
+}
+.feed-shell.is-contained { height: 100%; overflow-y: auto; }
+.feed-shell.is-contained .feed-inline-title, .feed-shell.is-contained .feed-fade { position: absolute; }
+.feed-shell.is-contained .feed-main { min-height: 100%; }
+@variant wide {
+  .feed-main { padding-left: var(--size-rail-offset); }
+  .feed-column { max-width: var(--size-column); margin-left: max(0px, calc((100vw - var(--size-rail-offset) - var(--size-column)) / 2)); }
+  .feed-fade { display: none; }
+}
+/* The large title grows from its bottom left on a pull past the top (lib/hub-page.ts:968-971). */
+.feed-main [data-slot="large-title"] h1 { transform: scale(var(--title-grow, 1)); }

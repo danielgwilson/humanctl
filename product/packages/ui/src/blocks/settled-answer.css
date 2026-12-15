@@ -1,0 +1,3 @@
+/* The check draws itself in when the answer lands (lib/hub-settle-page.ts:36-40). */
+.settled-check path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: hc-settle var(--motion-duration-pop) var(--motion-easing-standard) both; }
+@keyframes hc-settle { from { stroke-dashoffset: 1; } }

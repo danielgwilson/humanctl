@@ -1,0 +1,64 @@
+/* A board's row in the Taste list (lib/hub-taste-page.ts:15-26). The hairline starts at the title, past the tile. */
+.board-list-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--size-avatar) minmax(0, 1fr) var(--size-glyph-mini);
+  align-items: center;
+  column-gap: var(--space-avatar-gap);
+  min-height: var(--size-board-row);
+  padding: var(--space-scale-10) var(--space-row-inset);
+  color: var(--color-label-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+.board-list-row + .board-list-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--space-row-inset) + var(--size-avatar) + var(--space-avatar-gap));
+  right: 0;
+  height: 1px;
+  transform: scaleY(.5);
+  transform-origin: 0 0;
+  background: var(--color-separator-default);
+}
+.board-list-row:active { background: var(--color-fill-default); }
+/* Indent each board and its divider under the group row. */
+.board-list-row.is-sub { padding-left: calc(var(--space-row-inset) + var(--size-avatar) + var(--space-avatar-gap)); }
+.board-list-row.is-sub::before { left: calc(var(--space-row-inset) + 2 * (var(--size-avatar) + var(--space-avatar-gap))); }
+/* The group row's chevron turns down while its boards show. */
+.board-list-disclosure { transition: transform var(--motion-duration-fast) var(--motion-easing-ease-out); }
+.board-list-disclosure.is-open { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .board-list-disclosure { transition: none; } }
+.board-list-row:focus-visible { outline: none; box-shadow: inset var(--size-stroke-strong) 0 0 var(--color-tint-text); background: var(--color-fill-default); }
+@media (hover: hover) and (pointer: fine) {
+  .board-list-row { transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out); }
+  .board-list-row:hover { background: var(--color-fill-hover); }
+}
+.board-list-title, .board-list-facts {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* The heading over the list under the voting days (lib/hub-taste-top-page.ts:72 .tt-lbl). */
+.board-list-label { margin: var(--space-section-label-top) calc(var(--space-gutter) + var(--space-row-inset)) 0; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+/* The tinted bar shows progress through the open round. */
+.board-list-bar {
+  position: relative;
+  display: block;
+  height: var(--size-board-progress);
+  border-radius: var(--radius-track);
+  background: var(--color-fill-default);
+  overflow: hidden;
+}
+.board-list-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-track);
+  background: var(--color-tint-text);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--motion-duration-push-board) var(--motion-easing-board);
+}

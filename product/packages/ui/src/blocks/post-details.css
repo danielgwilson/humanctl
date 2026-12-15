@@ -1,0 +1,7 @@
+/* Details on the open post (lib/hub-page.ts:150-155 .row, :252-256 details.more). */
+.post-details-summary { list-style: none; display: inline-flex; align-items: center; min-height: var(--size-tap-target); cursor: pointer; }
+.post-details-summary::-webkit-details-marker { display: none; }
+.post-details-row { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-scale-12); min-height: var(--size-row-compact); padding: var(--space-row-padding-y) var(--space-scale-12); }
+.post-details-row + .post-details-row::before { content: ""; position: absolute; top: 0; left: var(--space-scale-12); right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+.post-details-k { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.post-details-v { flex: 0 1 auto; max-width: 60%; text-align: right; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

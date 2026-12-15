@@ -1,0 +1,23 @@
+/* The segmented control's track and its sliding thumb (lib/hub-search-page.ts:82-89). */
+.segmented { grid-template-columns: repeat(var(--segments), minmax(0, 1fr)); }
+.segmented-thumb {
+  position: absolute;
+  left: var(--space-tight);
+  top: var(--space-tight);
+  bottom: var(--space-tight);
+  width: calc((100% - 2 * var(--space-tight)) / var(--segments));
+  border-radius: var(--radius-segment);
+  background: var(--color-fill-segment-thumb);
+  box-shadow: var(--shadow-segment-thumb);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform var(--motion-duration-pop) var(--motion-easing-standard);
+}
+/* Settings' size (lib/hub-settings-page.ts:171). */
+.segmented[data-size="regular"] .segmented-thumb {
+  left: var(--space-segment-inset-regular);
+  top: var(--space-segment-inset-regular);
+  bottom: var(--space-segment-inset-regular);
+  width: calc((100% - 2 * var(--space-segment-inset-regular)) / var(--segments));
+  border-radius: var(--radius-segment-regular);
+  box-shadow: var(--shadow-segment-thumb-regular);
+}

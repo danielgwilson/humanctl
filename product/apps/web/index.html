@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="humanctl" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>humanctl</title>
+    <!-- Apply saved appearance before first paint. test/appearance.test.ts checks these colors against src/lib/appearance.ts. -->
+    <script>
+      try { (function () {
+        var R = document.documentElement, L = window.localStorage;
+        function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+        function rgb(h) { var m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim()); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : null; }
+        function on(h) { var c = rgb(h); return c && 1.05 / (0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) + 0.05) < 3 ? '#1C1C1E' : '#FFFFFF'; }
+        function lch(c) {
+          var r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+          var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+          var A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+          return [Math.sqrt(A * A + B * B), Math.atan2(B, A)];
+        }
+        function pink(h) { var c = rgb(h); if (!c) return false; var p = lch(c), k = lch([255, 45, 85])[1], d = Math.abs(Math.atan2(Math.sin(p[1] - k), Math.cos(p[1] - k))) * 180 / Math.PI; return p[0] > 0.08 && d < 30; }
+        var t = L.getItem('hub:theme');
+        if (t === 'light' || t === 'dark') R.setAttribute('data-theme', t);
+        var a = L.getItem('hub:accent');
+        if (['red', 'orange', 'yellow', 'teal', 'cyan', 'blue', 'purple', 'pink', 'brown', 'graphite', 'custom'].indexOf(a) >= 0) {
+          var h = String(L.getItem('hub:accent-custom') || '');
+          if (a !== 'custom' || /^#[0-9A-Fa-f]{6}$/.test(h)) {
+            if (a === 'custom') {
+              h = h.toUpperCase();
+              R.style.setProperty('--accent-custom', h); R.style.setProperty('--accent-custom-on', on(h));
+              if (pink(h)) R.style.setProperty('--accent-custom-hidden', 'var(--color-accent-indigo-text)');
+            }
+            R.setAttribute('data-accent', a);
+          }
+        }
+        if (L.getItem('hub:tile-badge') === 'on') R.setAttribute('data-tile-badge', 'on');
+        if (L.getItem('hub:pull-mark') === 'accent') R.setAttribute('data-pull-mark', 'accent');
+        var w = L.getItem('hub:swipe');
+        R.setAttribute('data-swipe', w === 'sides' || w === 'blocks' ? w : 'tray');
+        if (t === 'light' || t === 'dark') {
+          var ms = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < ms.length; i++) { ms[i].setAttribute('data-sys', ms[i].getAttribute('content') || ''); ms[i].setAttribute('content', t === 'dark' ? '#1C1C1E' : '#FFFFFF'); }
+        }
+      })(); } catch (e) { /* storage off: the defaults hold */ }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

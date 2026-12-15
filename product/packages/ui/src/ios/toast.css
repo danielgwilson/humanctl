@@ -1,0 +1,30 @@
+/* A toast (lib/hub-page.ts:262-266, :297; lib/hub-tools-page.ts:58-63). */
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 50%;
+  bottom: calc(var(--space-toast-bottom) + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, var(--space-scale-16));
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-scale-14);
+  width: max-content;
+  max-width: min(92vw, var(--size-toast-max));
+  min-height: var(--size-button);
+  padding: 0 var(--space-scale-6) 0 var(--space-toast-start);
+  border-radius: var(--radius-capsule);
+  overflow: hidden;
+  background: var(--color-bg-sheet);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-separator-tile-edge);
+  transition: transform var(--motion-duration-toast) var(--motion-easing-standard), opacity var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+.toast.is-on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.toast.is-raised { bottom: calc(var(--space-toast-bottom-raised) + env(safe-area-inset-bottom, 0px)); }
+.toast.is-contained { position: absolute; }
+.toast-text { min-width: 0; overflow-wrap: anywhere; padding: var(--space-scale-6) 0; }
+.toast-action { flex: none; white-space: nowrap; min-height: var(--size-tap-target); padding: 0 var(--space-scale-12); color: var(--color-tint-text); }
+/* From 900 px it sits near the bottom; over an open post it still clears the strip, as today's html.locked rule
+   outranks the 900 px one (lib/hub-page.ts:265, :297). */
+@variant wide { .toast { bottom: var(--space-scale-24); } }

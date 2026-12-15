@@ -1,0 +1,55 @@
+/* The tab bar's place, its columns and its sliding platter (lib/hub-page.ts:232-237, :286-289,
+   lib/hub-motion-page.ts:39-42). */
+.tab-bar {
+  bottom: calc(var(--size-tab-bar-bottom) + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+}
+.tab-badge { left: calc(50% + var(--space-scale-10)); }
+/* Search open on a phone: one round button holding the selected tab, on the keyboard while it is up
+   (lib/hub-search-page.ts:107-118). */
+@variant max-wide {
+  .tab-bar { transition: left var(--motion-duration-reveal) var(--motion-easing-standard), translate var(--motion-duration-reveal) var(--motion-easing-standard), width var(--motion-duration-reveal) var(--motion-easing-standard), bottom var(--motion-duration-pop) var(--motion-easing-standard); }
+  :root.search-kb-now .tab-bar { transition: left var(--motion-duration-reveal) var(--motion-easing-standard), translate var(--motion-duration-reveal) var(--motion-easing-standard), width var(--motion-duration-reveal) var(--motion-easing-standard); }
+  .tab-bar.is-collapsed { left: var(--space-scale-16); translate: none; width: var(--size-tab-bar-height); grid-template-columns: minmax(0, 1fr); }
+  .tab-bar.fixed.is-collapsed { bottom: max(calc(var(--size-tab-bar-bottom) + env(safe-area-inset-bottom, 0px)), calc(var(--search-kb, 0px) + 10px)); }
+  .tab-bar.is-collapsed > button:not([aria-current="page"]), .tab-bar.is-collapsed .tab-platter { display: none; }
+  /* The label and the count leave the round button's face and stay its accessible name. */
+  .tab-bar.is-collapsed > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* The board grid's bar below 900 px holds a third tab, All cards' row: 300 px wide (lib/hub-taste-host.ts:90). */
+@variant max-wide { .tab-bar.has-extra-tab { width: var(--size-tab-bar-width-board); } }
+/* A narrow phone has no room for the centered tab bar and the search button: the bar moves left. */
+@variant max-narrow { .tab-bar.fixed { left: var(--space-scale-16); translate: none; } }
+.tab-platter {
+  position: absolute;
+  left: var(--space-scale-4);
+  top: var(--space-scale-4);
+  bottom: var(--space-scale-4);
+  width: calc((100% - 2 * var(--space-scale-4) - (var(--tabs) - 1) * var(--space-scale-2)) / var(--tabs));
+  border-radius: var(--radius-capsule);
+  background: var(--color-fill-selected);
+  transform: translateX(calc(var(--at) * (100% + var(--space-scale-2))));
+  transition: transform var(--motion-duration-platter) var(--motion-easing-standard);
+  pointer-events: none;
+}
+@variant wide {
+  .tab-bar {
+    top: calc(var(--space-scale-16) + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tab-badge { left: auto; }
+  .tab-platter {
+    left: var(--space-scale-6);
+    right: var(--space-scale-6);
+    top: var(--space-scale-6);
+    bottom: auto;
+    width: auto;
+    height: var(--size-tap-target);
+    border-radius: var(--radius-panel);
+    transform: translateY(calc(var(--at) * (100% + var(--space-scale-2))));
+  }
+}
+/* The board rail's row after a hairline (lib/hub-taste-host.ts:75-92 .hc-rail hr). Phone: none. */
+.tab-sep { display: none; }
+@variant wide { .tab-sep { display: block; height: 1px; margin: var(--space-scale-4) var(--space-scale-12); transform: scaleY(.5); background: var(--color-separator-default); } }

@@ -1,0 +1,13 @@
+/* A part stylesheet on tokens only. */
+.good {
+  --lift: var(--space-scale-2);
+  color: var(--color-label-primary);
+  padding: var(--space-scale-12);
+  width: calc(100% - 12px);
+  min-height: 100dvh;
+  max-height: min(60vh, var(--size-avatar));
+  border-bottom: 1px solid var(--color-label-primary);
+  transition: opacity var(--motion-duration-press) var(--motion-easing-standard);
+  z-index: var(--z-pushed);
+  transform: translateY(var(--lift)) scale(var(--grow));
+}

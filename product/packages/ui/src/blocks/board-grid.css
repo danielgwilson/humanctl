@@ -1,0 +1,118 @@
+/* "All cards" (lib/hub-taste-board.ts:21-93 at the reference, over the engine's grid CSS). */
+.board-grid { padding: 0 var(--space-grid-side) var(--space-grid-bottom); color: var(--color-label-primary); }
+@variant wide { .board-grid { padding-left: calc(var(--size-rail-offset) + var(--space-scale-16)); } }
+
+/* One sticky row: the name, the count, the sections, the filters. */
+.board-grid-bar { position: sticky; top: 0; z-index: var(--z-above); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-scale-6) var(--space-scale-8); min-height: var(--size-grid-bar); padding: var(--space-scale-12) 0; background: var(--color-bg-primary); box-shadow: 0 var(--size-hairline) 0 var(--color-separator-default); }
+@variant tablet { .board-grid-bar { flex-wrap: nowrap; } }
+.board-grid-name { flex: 0 1 auto; min-width: var(--size-grid-name-min); max-width: min(34ch, 24vw); margin-right: var(--space-scale-6); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-headline); letter-spacing: var(--type-headline-tracking); }
+.board-grid-prog { flex: none; display: inline-flex; align-items: center; gap: var(--space-scale-8); margin-right: var(--space-scale-6); white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.board-grid-meter { position: relative; display: block; width: var(--size-grid-meter); height: var(--space-scale-4); border-radius: var(--radius-track); background: var(--color-fill-default); overflow: hidden; }
+.board-grid-meter::after { content: ""; position: absolute; inset: 0; background: var(--color-tint-text); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform var(--motion-duration-press) var(--motion-easing-ease-out); }
+.board-grid-toc { flex: 1 1 0; min-width: 0; display: flex; gap: var(--space-scale-4); overflow-x: auto; scrollbar-width: none; }
+.board-grid-toc::-webkit-scrollbar { display: none; }
+.board-grid-toc a, .board-grid-btn { flex: none; display: inline-flex; align-items: center; gap: var(--space-scale-6); height: var(--size-tap-target); padding: 0 var(--space-grid-chip-x); border: 0; border-radius: var(--radius-capsule); background: var(--color-fill-default); color: var(--color-label-primary); font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.board-grid-toc a span { font-weight: 400; color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.board-grid-btn[aria-pressed="true"] { background: var(--color-tint-fill); color: var(--color-tint-on); }
+select.board-grid-btn { max-width: var(--size-grid-select); padding-right: var(--space-scale-6); }
+.board-grid-toc a:focus-visible, .board-grid-btn:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-hairline); }
+@media (hover: hover) and (pointer: fine) { .board-grid-toc a:hover, .board-grid-btn:hover { background: var(--color-fill-hover); } .board-grid-btn[aria-pressed="true"]:hover { background: var(--color-tint-fill); } }
+
+/* A section and a family on one line each. */
+.board-grid-sec { margin-top: var(--space-grid-sec); scroll-margin-top: var(--size-grid-bar-scroll); }
+.board-grid-sec:first-of-type { margin-top: var(--space-panel-top); }
+.board-grid-sec-h { display: flex; align-items: baseline; gap: var(--space-scale-12); }
+.board-grid-sec-h > div { display: flex; flex: none; align-items: baseline; gap: var(--space-scale-10); max-width: 70%; }
+.board-grid-sec-h span { white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-grid-sec-h h2 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-title2-bold); letter-spacing: var(--type-title2-bold-tracking); }
+.board-grid-sec-h p, .board-grid-fam-h p { flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-grid-fam { margin-top: var(--space-scale-14); }
+.board-grid-fam-h { display: flex; align-items: baseline; gap: var(--space-scale-10); margin-bottom: var(--space-scale-10); }
+.board-grid-fam-h h3 { flex: none; max-width: 60%; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); }
+.board-grid-fam-h h3 span { margin-left: var(--space-scale-8); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+
+/* Tiles. */
+.board-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-grid-tile), 1fr)); gap: var(--space-scale-16) var(--space-scale-12); }
+.board-grid-cards.is-wide { grid-template-columns: repeat(auto-fill, minmax(var(--size-grid-tile-wide), 1fr)); }
+.board-grid-tile { display: flex; flex-direction: column; gap: var(--space-scale-6); min-width: 0; }
+.board-grid-media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; padding: 0; border: 0; border-radius: var(--radius-grid-tile); background: var(--color-bg-grouped); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-separator-default); cursor: pointer; text-align: left; color: var(--color-label-primary); }
+.board-grid-cards.is-wide .board-grid-media { aspect-ratio: 16 / 10; }
+.board-grid-tile.is-ph .board-grid-media { cursor: default; }
+.board-grid-media:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-focus-ring); }
+.board-grid-img, .board-grid-video img, .board-grid-pair img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.board-grid-img.is-contain { object-fit: contain; object-position: center; padding: 5%; }
+.board-grid-stmt, .board-grid-ph { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--space-scale-4); height: 100%; padding: var(--space-scale-12) var(--space-scale-14); overflow: hidden; font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.board-grid-ph span { font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+.board-grid-ph b { font-weight: 400; color: var(--color-label-secondary); }
+.board-grid-video { position: relative; height: 100%; }
+.board-grid-video span { position: absolute; left: var(--space-scale-8); bottom: var(--space-scale-8); padding: 0 var(--space-scale-6); border-radius: var(--radius-track); background: var(--color-fill-media-glass); color: var(--color-label-on-color); font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); }
+.board-grid-pair { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+.board-grid-pair figure { position: relative; margin: 0; min-width: 0; overflow: hidden; }
+.board-grid-pair figure + figure { box-shadow: inset var(--size-hairline) 0 0 var(--color-separator-default); }
+.board-grid-pair .board-grid-stmt { padding: var(--space-scale-10) var(--space-scale-12); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); }
+.board-grid-pair figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-scale-4) var(--space-scale-8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--color-fill-media-glass); color: var(--color-label-on-color); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); }
+.board-grid-swatches { display: flex; height: 100%; }
+.board-grid-swatches i { flex: var(--w, 1) 1 0; background: var(--c); }
+.board-grid-body { position: relative; display: flex; flex-direction: column; gap: var(--space-scale-2); min-width: 0; }
+.board-grid-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-scale-6); min-height: var(--size-glyph-row); }
+.board-grid-n { font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+.board-grid-chip { padding: 0 var(--space-grid-chip-pad); border-radius: var(--radius-grid-chip); background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); white-space: nowrap; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); }
+/* Each answer's chip takes today's tint and text for its tone (the engine's .chip[data-tone]: --top-t/--top for Love
+   and a star, --pos-t/--pos, --mid-t/--mid, --neg-t/--neg; lib/hub-taste-host.ts:45-53): 12% and 20% for the top,
+   16% and 18% for yes and mixed, 14% and 24% for no, light and dark. */
+.board-grid-chip:is([data-tone="love"], [data-tone="star"]) { background: var(--color-board-answer-love-bg); color: var(--color-board-answer-love-text); }
+.board-grid-chip[data-tone="yes"] { background: var(--color-board-answer-yes-bg); color: var(--color-board-answer-yes-text); }
+.board-grid-chip[data-tone="mixed"] { background: var(--color-board-answer-mixed-bg); color: var(--color-board-answer-mixed-text); }
+.board-grid-chip[data-tone="no"] { background: var(--color-board-answer-neutral-bg); color: var(--color-board-answer-neutral-text); }
+.board-grid-chip[data-tone="avoid"] { background: var(--color-board-answer-avoid-bg); color: var(--color-board-answer-avoid-text); }
+.board-grid-round { font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); white-space: nowrap; }
+.board-grid-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font: var(--type-subheadline-medium); letter-spacing: var(--type-subheadline-medium-tracking); }
+.board-grid-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-grid-call { margin: var(--space-scale-2) 0 0; padding-left: var(--space-scale-8); border-left: var(--size-focus-ring) solid var(--color-separator-default); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-grid-call.is-hit { border-left-color: var(--color-answer-yes); }
+.board-grid-votes { display: flex; flex-wrap: nowrap; gap: var(--space-scale-4); margin-top: var(--space-scale-4); }
+/* Four answers sit two by two. */
+.board-grid-votes:has(.board-grid-vb:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+.board-grid-vb { flex: 1 1 0; min-width: 0; min-height: var(--size-tap-target); padding: 0 var(--space-scale-4); border: var(--size-grid-vote-border) solid transparent; border-radius: var(--radius-grid-vote); background: var(--color-fill-default); color: var(--color-label-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); cursor: pointer; }
+/* Pressed, as today's engine .vb[aria-pressed][data-tone]: the tone's tint, its text and a border in it (12% and 20%
+   for the top and a pick, 16% and 18% for yes and mixed, 13% and 20% for avoid, 14% and 24% for no, light and dark).
+   A pick is the accent (--sel-t, --sel). Over a picture (a pointer) the tint stays translucent, as today's pressed
+   rule beats the host's .vb background. An answer is regular weight, and 650 pressed, as the engine's .vb. */
+.board-grid-vb[aria-pressed="true"] { --vb-bg: var(--color-board-answer-pick-bg); --vb-fg: var(--color-tint-text); background: var(--vb-bg); color: var(--vb-fg); border-color: var(--vb-fg); font-weight: var(--font-weight-board-vote-pressed); }
+.board-grid-vb[aria-pressed="true"]:is([data-tone="love"], [data-tone="star"]) { --vb-bg: var(--color-board-answer-love-bg); --vb-fg: var(--color-board-answer-love-text); }
+.board-grid-vb[aria-pressed="true"][data-tone="yes"] { --vb-bg: var(--color-board-answer-yes-bg); --vb-fg: var(--color-board-answer-yes-text); }
+.board-grid-vb[aria-pressed="true"][data-tone="mixed"] { --vb-bg: var(--color-board-answer-mixed-bg); --vb-fg: var(--color-board-answer-mixed-text); }
+.board-grid-vb[aria-pressed="true"][data-tone="no"] { --vb-bg: var(--color-board-answer-neutral-bg); --vb-fg: var(--color-board-answer-neutral-text); }
+.board-grid-vb[aria-pressed="true"][data-tone="avoid"] { --vb-bg: var(--color-board-answer-avoid-bg); --vb-fg: var(--color-board-answer-avoid-text); }
+.board-grid-vb:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-hairline); }
+/* A phone takes the 44 px target; from 800 px the row and the buttons keep today's laptop sizes. */
+@variant tablet { .board-grid-toc a, .board-grid-btn { height: var(--size-grid-chip); } .board-grid-vb { min-height: var(--size-grid-vote); } }
+/* With a pointer the buttons show over the foot of the picture while it is on the tile, or the tile has focus. */
+@media (hover: hover) and (pointer: fine) {
+  .board-grid-votes { position: absolute; z-index: var(--z-above); left: var(--space-scale-6); right: var(--space-scale-6); bottom: calc(100% + var(--space-scale-12)); margin: 0; opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-hover) var(--motion-easing-ease-out); }
+  .board-grid-tile:hover .board-grid-votes, .board-grid-tile:focus-within .board-grid-votes { opacity: 1; pointer-events: auto; }
+  .board-grid-vb { background: var(--color-bg-primary); box-shadow: var(--shadow-grid-vote); }
+  .board-grid-vb:hover:not([aria-pressed="true"]) { background: var(--color-fill-hover); }
+  /* A pressed answer under the pointer turns the ground's mat with no border, its text in the tone: today's host rule
+     (html.hc-board .vb:hover:not(:disabled), lib/hub-taste-board.ts:95) outranks the pressed one. Kept on purpose. */
+  .board-grid-vb[aria-pressed="true"]:hover { background: var(--color-bg-grouped); border-color: transparent; }
+}
+.board-grid-empty { margin: var(--space-scale-24) 0; color: var(--color-label-secondary); }
+/* A card answered No fades its media to 40%, as today's grid does (board.template.html:112 .card[data-tone="neg"];
+   the hub takes the engine's tone outlines away, lib/hub-taste-board.ts:70, and keeps this). */
+.board-grid-tile[data-tone="no"] .board-grid-media > * { opacity: var(--number-grid-no); }
+/* Below 900 px, replace the rail with a bottom bar for Feed, Taste and Swipe cards. The board has a separate back button. */
+@variant max-wide { .board-rail.board-grid-rail { display: block; } }
+/* While votes are not saving: today's warn banner under the bar, with Retry saving (board.template.html:81-84 .banner,
+   :970 #banner). */
+.board-grid-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-grid-banner-row) var(--space-grid-banner-col);
+  margin-top: var(--space-grid-banner-top); padding: var(--space-grid-banner-y) var(--space-grid-banner-x);
+  border: var(--size-grid-banner-border) solid var(--color-grid-banner-text); border-radius: var(--radius-grid-banner);
+  background: var(--color-grid-banner-fill); color: var(--color-grid-banner-text); font: var(--type-grid-banner);
+}
+.board-grid-banner > span { min-width: 0; flex: 1 1 var(--size-grid-banner-text); }
+/* Today's .btn in the banner (:42, :84); its hit area reaches the kit's 44 px with an ::after, the drawn button as
+   today's. */
+.board-grid-banner-btn { position: relative; padding: var(--space-grid-banner-btn-y) var(--space-grid-banner-x); border: var(--size-grid-banner-border) solid currentColor; border-radius: var(--radius-grid-banner); color: inherit; font: var(--type-grid-banner-btn); letter-spacing: var(--type-grid-banner-btn-tracking); white-space: nowrap; }
+.board-grid-banner-btn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--size-tap-target); transform: translateY(-50%); }

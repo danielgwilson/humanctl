@@ -1,0 +1,3619 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "humanctl",
+  "homepage": "https://github.com/danielgwilson/humanctl/tree/main/product/packages/ui",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:theme",
+      "title": "Tokens",
+      "description": "Colors, typography, spacing, sizes, radii, shadows and motion values for light and dark themes.",
+      "dependencies": [
+        "tailwindcss@4.3.2"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/tokens/tokens.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/additions.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/theme.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/shadcn-bridge.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/base.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/utilities.css",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/values.ts",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/tokens/tokens.json",
+          "type": "registry:theme"
+        },
+        {
+          "path": "packages/ui/src/styles.css",
+          "type": "registry:theme"
+        }
+      ],
+      "meta": {
+        "layer": "tokens",
+        "files": {
+          "tokens/tokens.css": {
+            "sha256": "6e72c515504f9f45bf5f720b30b30d70dd8c1b15df6282f72346cab5c8592f74",
+            "bytes": 23192
+          },
+          "tokens/additions.css": {
+            "sha256": "72ec595ed0eb227413752ad7d05ed4fc7372c7691d967fc8b4aa6be7e92857bb",
+            "bytes": 43302
+          },
+          "tokens/theme.css": {
+            "sha256": "6ecba056b4c2c59b4749551169214b8d5bda264a36ce28208bd4e9c53a44d652",
+            "bytes": 33811
+          },
+          "tokens/shadcn-bridge.css": {
+            "sha256": "4cf2dc9487c722f19af1b3c8ebd8c5b753e4ad666c5f90eb8039fa5170d16a36",
+            "bytes": 1879
+          },
+          "tokens/base.css": {
+            "sha256": "fcac29d7755458d0758c7cb285e58e8a973c1b15979a85916a5e32a6a836e4d8",
+            "bytes": 1143
+          },
+          "tokens/utilities.css": {
+            "sha256": "403b7fc5427188dd63b3bdbd8bddaff05619bd755e005a19d6dcd11a4080fb47",
+            "bytes": 2919
+          },
+          "tokens/values.ts": {
+            "sha256": "3362d14a1eab69a89d1c5340c99b2390d8971222b074018604a44ca7fbb748d1",
+            "bytes": 2539
+          },
+          "tokens/tokens.json": {
+            "sha256": "d79b9383c120b995ff73ae73f3199ab71061467f6560f8fbf3466ad8686db9bb",
+            "bytes": 114803
+          },
+          "styles.css": {
+            "sha256": "29ee020d784176413382c60e0dac25309ac2d11bba34bc1ad1a9f26fab8a0b16",
+            "bytes": 2982
+          }
+        }
+      }
+    },
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion",
+      "description": "CSS transition utilities and keyframes, and spring presets for the motion package, in one place.",
+      "dependencies": [
+        "motion@14.14.0"
+      ],
+      "registryDependencies": [
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/motion/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/presets.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/motion.css",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/clock.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/input.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/settle.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/grow.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/grow.css",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/glide.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/motion/sharpen.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "motion",
+        "files": {
+          "motion/index.ts": {
+            "sha256": "cbb4c2dffaf3681eb3dbfeeb6b2fb1ce9dbd0493be6545f5d587b3478775a3f3",
+            "bytes": 346
+          },
+          "motion/presets.ts": {
+            "sha256": "d1e0b7d212f1a9ab72339a4d8355f83f47b2aa8e44df886e5cf5d5fa0d407980",
+            "bytes": 2863
+          },
+          "motion/motion.css": {
+            "sha256": "06b1cddbf3fa2495450f6d74c691000c5dd7750aa0ea375e43f67863cf58a518",
+            "bytes": 6002
+          },
+          "motion/clock.ts": {
+            "sha256": "4f829b7cd9e2ef9a22c0942eb0dbf5035f02033f6ccec1de72c33fd7eb7668a3",
+            "bytes": 1683
+          },
+          "motion/input.ts": {
+            "sha256": "b04fe77e49c791a22353ed0778aa2b7e25d0f69ae92d746a6be1123969f498ed",
+            "bytes": 922
+          },
+          "motion/settle.ts": {
+            "sha256": "b373593943c86b820eaf6e7c34b8930c152a3775428425f93fe32b5f68045de8",
+            "bytes": 5302
+          },
+          "motion/grow.ts": {
+            "sha256": "34b76a9e70279f18fe3ebf29c639d5d37ced6c7123d795f9e97fab51329ced30",
+            "bytes": 10034
+          },
+          "motion/grow.css": {
+            "sha256": "9bceef3d1b83f383bcc7d7ecff44fee8b95c3a7e5ec8da6facb65c077eb3a784",
+            "bytes": 837
+          },
+          "motion/glide.ts": {
+            "sha256": "dda89755808bdd916e0ef1ff307e031e722441b2870c4874319371a40bb80a1f",
+            "bytes": 2305
+          },
+          "motion/sharpen.ts": {
+            "sha256": "15a11d642392f23cd4e2910dd2b00ee2aa1b99c490b497fc3063e833bf857ced",
+            "bytes": 2756
+          }
+        }
+      }
+    },
+    {
+      "name": "icons",
+      "type": "registry:lib",
+      "title": "Icons",
+      "description": "Shared icon paths and strokes for the feed and boards.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/icons/glyph.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/icons/glyphs.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/icons/tab-glyph.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "icons",
+        "files": {
+          "icons/glyph.tsx": {
+            "sha256": "50a8c0dc1bfd8458d086d6fce88651cc4b861d6088280a716617efea0c21bdd2",
+            "bytes": 1393
+          },
+          "icons/glyphs.ts": {
+            "sha256": "accdf9f50ac6659e186faaa35136155917531c416f9eb829acd735fa85850440",
+            "bytes": 9207
+          },
+          "icons/tab-glyph.tsx": {
+            "sha256": "71490664881e5ca2d464f818262c1f4d39d1188b7620e1f612083c197866e76f",
+            "bytes": 2829
+          }
+        }
+      }
+    },
+    {
+      "name": "cn",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Joins class names and drops overridden utilities.",
+      "dependencies": [
+        "clsx@2.1.1",
+        "tailwind-merge@3.6.0"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/lib/cn.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "lib",
+        "files": {
+          "lib/cn.ts": {
+            "sha256": "5600e3fe98cb68d8bdb335f21e27bf8a80548f0ccd1efe6647765875341e80e7",
+            "bytes": 268
+          }
+        }
+      }
+    },
+    {
+      "name": "post-types",
+      "type": "registry:lib",
+      "title": "Post types",
+      "description": "Post and block types used by the UI.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/post-types.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "lib",
+        "files": {
+          "lib/post-types.ts": {
+            "sha256": "b22d7214e0fffa198062a85002629258a68df913f6e872503a4d4f7f04f7ce09",
+            "bytes": 4729
+          }
+        }
+      }
+    },
+    {
+      "name": "board-types",
+      "type": "registry:lib",
+      "title": "Board types",
+      "description": "The card and answer shapes the board blocks draw; packages/board fills them from the board JSON. picture-src.ts adds the srcset of a card picture.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/board-types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/ui/src/lib/picture-src.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "meta": {
+        "layer": "lib",
+        "files": {
+          "lib/board-types.ts": {
+            "sha256": "b87c6425c3b0d49c414da9b516d4fe3625b8923b94e100ea43de82e60208bb96",
+            "bytes": 5065
+          },
+          "lib/picture-src.ts": {
+            "sha256": "095ec13f942e3c2e3d29718049adbc7eadbdafb3ff455337fc600763d1eb07b5",
+            "bytes": 1405
+          }
+        }
+      }
+    },
+    {
+      "name": "pressable",
+      "type": "registry:ui",
+      "title": "Pressable",
+      "description": "Base UI's Button with no look, for registry parts that draw a control their own way.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/pressable.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/primitives/tap-target.ts",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/pressable.tsx": {
+            "sha256": "dc6f5b97a17a5121b709f700de9b508f55b6a10072996e818bb00bb06df3be73",
+            "bytes": 951
+          },
+          "primitives/tap-target.ts": {
+            "sha256": "a5d605e93b2c6b4eb997958803161c57dfcbf68f6a135106308f7917e3db3367",
+            "bytes": 2530
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "button",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "An answer button: the accent fill, gray, and a board answer in its color.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "class-variance-authority@0.7.1",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/primitives/button.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/button.tsx": {
+            "sha256": "088452a22ea382e63eccebd737bafa8a6f37e26488ad4fe3bf8162791eaa62ec",
+            "bytes": 3984
+          },
+          "primitives/button.css": {
+            "sha256": "f0e5db8ce6c8d6fce10c8c3c8487c68d3e511c4e1bf19c6562c28857b4fe56e8",
+            "bytes": 315
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "button",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon button",
+      "description": "A button that is one glyph: header, send, microphone, close, foot and bar buttons.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "class-variance-authority@0.7.1",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/icon-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/icon-button.tsx": {
+            "sha256": "067e64b11330362b6069ec991f040c7fc15022a88223db179650c0cc6cbc904e",
+            "bytes": 4068
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "button",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A field that grows with its text: the reply capsule and the board note.",
+      "dependencies": [
+        "class-variance-authority@0.7.1",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/text-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/text-field.tsx": {
+            "sha256": "8ff3194ae64a6ddd7976e3f32dced2019ec621b0f338825c6bb2404c30d7d839",
+            "bytes": 3426
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "textarea",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "The menu a right click, a long press or Shift+F10 opens on a feed row, a post, a board card or a reply.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/primitives/context-menu.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/context-menu.tsx": {
+            "sha256": "f7bcd0d2f53165daca85ef75cbc58df794b5bdec9d75941cab3980a0709dde18",
+            "bytes": 6130
+          },
+          "primitives/context-menu.css": {
+            "sha256": "c4c1379c30e06655295e072a1a3eb5774597067d02c0f903afab747d20ed6149",
+            "bytes": 2138
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "context-menu",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An iOS switch, the accent when on: the Settings switches.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/primitives/switch.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/switch.tsx": {
+            "sha256": "34127c0f77c59d40fac274da84755a777b140c1ee9216e3c7ef99ae13bc50062",
+            "bytes": 1222
+          },
+          "primitives/switch.css": {
+            "sha256": "8204decd5d27edb0594541b47e116324631654b6d610d1d2c3ab28439df4d047",
+            "bytes": 2029
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "switch",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "One choice of a few with a sliding thumb: the feed's scopes.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/primitives/segmented-control.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/primitives/segmented-control.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "primitives",
+        "files": {
+          "primitives/segmented-control.tsx": {
+            "sha256": "76938e565ca13a2eb76e6d28a81aeb8727e3b2c1678816137f4875684cc8a2ff",
+            "bytes": 3067
+          },
+          "primitives/segmented-control.css": {
+            "sha256": "f1327ec2c4b756ab657335893411f6c9d43127639331d6bff2193b30bd070f63",
+            "bytes": 1044
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "toggle-group",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "large-title",
+      "type": "registry:ui",
+      "title": "Large title",
+      "description": "A tab's large title, its date line with the needs-you count, and its round buttons.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/large-title.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/large-title.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/large-title.tsx": {
+            "sha256": "4bacd8385a1475a956104b1dd1e48ce18abe6cc82a38adab69b7c95bc0e96f9f",
+            "bytes": 3249
+          },
+          "ios/large-title.css": {
+            "sha256": "fe82a63c9e0b615389dd7bee05e5ef49c9832417840825c8f26b6d025267357f",
+            "bytes": 655
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "nav-bar",
+      "type": "registry:ui",
+      "title": "Nav bar",
+      "description": "A pushed screen's bar: back, a centered title, actions.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "count-roll",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/nav-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/nav-bar.tsx": {
+            "sha256": "8afc4914738e83ad36d5b64becdb9ca9203ae1d25e6f6cb41f696a913ebadef8",
+            "bytes": 3723
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "count-roll",
+      "type": "registry:ui",
+      "title": "Count roll",
+      "description": "Only the digits that change roll into place as the board count updates.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/count-roll.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/count-roll.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/count-roll.tsx": {
+            "sha256": "066fe3f3fa0dd826d37d700eb86838b2771a04efe027d003cfce0fc36cd0da3c",
+            "bytes": 1941
+          },
+          "ios/count-roll.css": {
+            "sha256": "ad9a679bbc59c8deb847d595db7e49c1a3a9b382bec85a0da7ffb367c517fa8f",
+            "bytes": 1031
+          }
+        }
+      }
+    },
+    {
+      "name": "push-screen",
+      "type": "registry:ui",
+      "title": "Push screen",
+      "description": "A screen pushed over its tab, with a bar, a scroll and a pinned footer.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/push-screen.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/push-screen.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/push-screen.tsx": {
+            "sha256": "4d1c1985e48a534482d8b4ee6f622b8504fa335f79fdfa75e65f5c17f7df5fff",
+            "bytes": 5128
+          },
+          "ios/push-screen.css": {
+            "sha256": "c32ad639d0a9cc45fff72f3d5ca1c7c4e6bef992412a05d6ceded2d857f4111f",
+            "bytes": 227
+          }
+        }
+      }
+    },
+    {
+      "name": "pull-mark",
+      "type": "registry:ui",
+      "title": "Pull mark",
+      "description": "The dial of the app icon that draws as the feed is pulled and pulses while it reloads.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/pull-mark.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/pull-mark.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/pull-mark.tsx": {
+            "sha256": "8ddbb4efdfc4d60aa53fd20433940e0b05dcb52cf3379c82e60a0fb8a57364f4",
+            "bytes": 956
+          },
+          "ios/pull-mark.css": {
+            "sha256": "88c6b3ace28c40b284bc5f9ad90f8af7bfdaaf71774ca81efbbcd6e1321df464",
+            "bytes": 2504
+          }
+        }
+      }
+    },
+    {
+      "name": "tab-bar",
+      "type": "registry:ui",
+      "title": "Tab bar",
+      "description": "The floating glass tab bar on a phone and the rail on a laptop.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "count-badge",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/tab-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/tab-bar.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/tab-bar.tsx": {
+            "sha256": "f53aed2ac06250a1887d1ab30ad75f8e4ad0eb3765822ed21fd6449bca29caa7",
+            "bytes": 4455
+          },
+          "ios/tab-bar.css": {
+            "sha256": "78c6e62ad4b4df88b392384494e75eb98883b44a06d9190919e5a89d7e938ae6",
+            "bytes": 3414
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "count-badge",
+      "type": "registry:ui",
+      "title": "Count badge",
+      "description": "The red count on a tab.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/count-badge.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/count-badge.tsx": {
+            "sha256": "e7bac6bc3f098de14b25d72406d3bdba1c1451c42f47c7715bb4af5649cdab91",
+            "bytes": 643
+          }
+        }
+      }
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "One line at the foot of the screen, with an optional button; it rises in and fades out.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/toast.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/toast.tsx": {
+            "sha256": "83ad8c48f1c560d4ce5450712b1b78262823c65332eef8d59e7d2eb7c694367b",
+            "bytes": 1718
+          },
+          "ios/toast.css": {
+            "sha256": "6c90e75c58d9c285c75890ff0c7bcb9177fa77d711e65b44c5de65fc7d77d40c",
+            "bytes": 1603
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "new-pill",
+      "type": "registry:ui",
+      "title": "New-post pill",
+      "description": "A pill below the title bar announces new posts while you read further down the feed.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/new-pill.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/new-pill.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/new-pill.tsx": {
+            "sha256": "fbe61c0161c444bd7bfa4443643e0fb5aab9d3c271a2b7cc845e97759edc4f09",
+            "bytes": 1132
+          },
+          "ios/new-pill.css": {
+            "sha256": "cda64b90cd11fdc8bdbf8cd8e38b3a3c075db125c1e471e70ff21b9680dc4b1d",
+            "bytes": 1667
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "notice",
+      "type": "registry:ui",
+      "title": "Notice",
+      "description": "A bold line, words under it and a button, at the top of a list: the light page's line.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/notice.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/notice.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/notice.tsx": {
+            "sha256": "6628189822e2cd6ff77b02f0b970c7f516070c71f781bc70efa1fd1cfab82315",
+            "bytes": 943
+          },
+          "ios/notice.css": {
+            "sha256": "16b8f4dfca1e3b83e211eedd66b03d5a95b1b4b0595d84c193d0a1e9a71e7008",
+            "bytes": 483
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "unread-dot",
+      "type": "registry:ui",
+      "title": "Unread dot",
+      "description": "An accent dot marks a post that is unread or needs your attention.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/unread-dot.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/unread-dot.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/unread-dot.tsx": {
+            "sha256": "da4b2dc5f18d24eaf4a144832c5c984711fd227b022d04b8e59ce876e80943fa",
+            "bytes": 975
+          },
+          "ios/unread-dot.css": {
+            "sha256": "c5890660ac1acb5538865271a57069d58bad972580b1cfa818e0e7bf5e5cb16e",
+            "bytes": 336
+          }
+        }
+      }
+    },
+    {
+      "name": "avatar-tile",
+      "type": "registry:ui",
+      "title": "Avatar tile",
+      "description": "The agent's squircle tile with its harness's mark.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/avatar-tile.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/avatar-tile.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/lib/hue.ts",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/avatar-tile.tsx": {
+            "sha256": "c6f8827bd8bfc93dc6ae50e2f028f1644fbcedcedb7080f7fad36a861dc9bdc1",
+            "bytes": 4240
+          },
+          "ios/avatar-tile.css": {
+            "sha256": "4bd2eb0676121eb0378a0a6fd4df4d7b3468330909ec910b2b1837f9e4f49e7d",
+            "bytes": 602
+          },
+          "lib/hue.ts": {
+            "sha256": "dab81d59a7bafabb726fa854ea787a9340e69d09ea09f349b39aa1449a834b5b",
+            "bytes": 891
+          }
+        }
+      }
+    },
+    {
+      "name": "grouped-list",
+      "type": "registry:ui",
+      "title": "Grouped list",
+      "description": "The grouped box inside a post.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/grouped-list.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/grouped-list.tsx": {
+            "sha256": "42c1096e2973f6c9c323f4c59c01ae2d9e814dcc31a77a91d0876ac688654a63",
+            "bytes": 1010
+          }
+        }
+      }
+    },
+    {
+      "name": "list-row",
+      "type": "registry:ui",
+      "title": "List row",
+      "description": "A row in a grouped box: a fact, a link or a page to open.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/list-row.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/list-row.tsx": {
+            "sha256": "d0d0073f33d013add9a7f4ee882d518dea2be986366b2718207ca0bf354b756a",
+            "bytes": 3700
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A sheet from the bottom, swiped to dismiss; a panel beside the content from 1000 px.",
+      "dependencies": [
+        "@base-ui/react@1.6.0",
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icon-button",
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/sheet.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/sheet.tsx": {
+            "sha256": "e7f365192652c3db75bff6333501f98ab7a6e6b4fe5587578cd4a90da6abffd0",
+            "bytes": 4041
+          },
+          "ios/sheet.css": {
+            "sha256": "6aa5517a505fb45a9f2b07b371447a1894b497fea86fb2de544c19d64312e5fe",
+            "bytes": 1961
+          }
+        },
+        "interactive": true,
+        "upstream": {
+          "name": "drawer",
+          "version": "4.13.0"
+        }
+      }
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What an empty list says.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/empty-state.tsx": {
+            "sha256": "6aac14b6f4013578d6f03b8da6fb5c8af86868638e5affdbb78bb75547c7dcc7",
+            "bytes": 641
+          }
+        }
+      }
+    },
+    {
+      "name": "key-cap",
+      "type": "registry:ui",
+      "title": "Key cap",
+      "description": "A key as the page names one: a filled cap, or the ringed \"/\" in the search field.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/key-cap.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/key-cap.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/key-cap.tsx": {
+            "sha256": "b2bb3aeda87f252fcb08c27aaa4461af92128b40431c12eb49831289183e71f7",
+            "bytes": 958
+          },
+          "ios/key-cap.css": {
+            "sha256": "be637f72bdbd106f8a7c469aa3634f89811dfe05891c6f39aa3adf9ac27efc04",
+            "bytes": 344
+          }
+        }
+      }
+    },
+    {
+      "name": "search-bar",
+      "type": "registry:ui",
+      "title": "Search bar",
+      "description": "The round glass search button that widens into the field on a phone, and the field under the rail on a laptop.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "key-cap",
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/search-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/search-bar.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/search-bar.tsx": {
+            "sha256": "03d1c32571e361050ec153fb9313be918f380b8af27bb3ef0302355a1cefd00f",
+            "bytes": 6868
+          },
+          "ios/search-bar.css": {
+            "sha256": "73df39f65b3bef6c48481b66d1873a46ee45dcad52823289176bd9e91a0f9fc0",
+            "bytes": 5254
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "Steps, a meter, and the board's line.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/ios/progress-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/ui/src/ios/progress-bar.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "layer": "ios",
+        "files": {
+          "ios/progress-bar.tsx": {
+            "sha256": "b286912d33b530ceb116d6cf41fe4dcc574680a0e2347072911896d0d3777b4b",
+            "bytes": 2187
+          },
+          "ios/progress-bar.css": {
+            "sha256": "aaf80832f6c340e0f3b1b841cbb74185a135b451ed9c1aaf241bebb765b995ee",
+            "bytes": 512
+          }
+        }
+      }
+    },
+    {
+      "name": "board-marks",
+      "type": "registry:block",
+      "title": "Board marks",
+      "description": "A board's tags, project and archive mark in a sheet: two fields, Save, and Archive or Restore.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "button",
+        "sheet",
+        "text-field"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-marks.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-marks.tsx": {
+            "sha256": "d7b8104137a40400b7c0d7dff47db7bcba317338901187618eaf3b3d2fcabbc2",
+            "bytes": 2201
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "hidden-bar",
+      "type": "registry:block",
+      "title": "Hidden bar",
+      "description": "The \"Showing hidden\" row under the large title, with Hide.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/hidden-bar.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/hidden-bar.tsx": {
+            "sha256": "cece4ede5389b495db8579b68d3d66a73433b4b7440727cbeb3ec3310a19f480",
+            "bytes": 1143
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "hidden-rows",
+      "type": "registry:block",
+      "title": "Hidden rows",
+      "description": "Hide or unhide a post, or everything from its project, under an open post.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/hidden-rows.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/hidden-rows.tsx": {
+            "sha256": "f0ba34f141db6695b3b8efd2bf60059dd9680bf4ed2257b374f84170d11a4f68",
+            "bytes": 1938
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "hidden-locked",
+      "type": "registry:block",
+      "title": "Hidden locked",
+      "description": "What a link to a hidden post or board shows while hidden things are off: a lock, one line, Show.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "button",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/hidden-locked.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/hidden-locked.tsx": {
+            "sha256": "8710435ad0ffba374c71806bc394c9468aeb6012f4026b202e5701da57170d9d",
+            "bytes": 1131
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "hidden-lock",
+      "type": "registry:block",
+      "title": "Hidden lock",
+      "description": "The lock under the Hidden panel: Ask for Face ID with its switch, Add this device, and the note.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable",
+        "switch"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/hidden-lock.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/hidden-lock.tsx": {
+            "sha256": "a1751a1f6d1501b4dd1e686e7a4cb7cc32576ad64d2ba445a1e3b05aebb4bdd2",
+            "bytes": 2615
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "hidden-list",
+      "type": "registry:block",
+      "title": "Hidden list",
+      "description": "The Hidden row on Taste, the hidden boards under it, and what is hidden by source and one by one, each with Unhide.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "board-list",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/hidden-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/hidden-list.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/hidden-list.tsx": {
+            "sha256": "10096ee500055b8251bd20c05b0e3f0ab93a0f28dad78d411616c231d7f0eae2",
+            "bytes": 5464
+          },
+          "blocks/hidden-list.css": {
+            "sha256": "85ac6fa961b6d5244afb741568ea18ae73f124fde3a4e61096ef01c71e8e573f",
+            "bytes": 1640
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "feed-shell",
+      "type": "registry:block",
+      "title": "Feed shell",
+      "description": "The feed's frame: title, filter, list, tab bar, fade and inline title.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable",
+        "pull-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/feed-shell.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/feed-shell.css",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/feed-pull.ts",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/feed-shell.tsx": {
+            "sha256": "86e862ebf68ef080c4ab41103dc43d127c5db3cfdbd2e2a11b23de779ba4d66b",
+            "bytes": 11604
+          },
+          "blocks/feed-shell.css": {
+            "sha256": "36571282a2b65166d439a332601c18054ffae4aee73b55a8f9ce6448ae6ac975",
+            "bytes": 2206
+          },
+          "blocks/feed-pull.ts": {
+            "sha256": "b42efd5e37760d6bd5332202ca9025f376e9f20bb6c2a952fc3b762cbe5fb589",
+            "bytes": 5768
+          }
+        }
+      }
+    },
+    {
+      "name": "feed-skeleton",
+      "type": "registry:block",
+      "title": "Feed placeholder rows",
+      "description": "Gray rows shaped like posts with a light sweeping across, while the first feed loads.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/feed-skeleton.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/feed-skeleton.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/feed-skeleton.tsx": {
+            "sha256": "7167159e4c45fdcdd3b9a80dffdb22eb1128691d536f1b70ae5e9a1d066afee3",
+            "bytes": 1118
+          },
+          "blocks/feed-skeleton.css": {
+            "sha256": "959f73f12b2284603bcd8cd116eafb4f56342e7fdc46348656380c989f047fb3",
+            "bytes": 2055
+          }
+        }
+      }
+    },
+    {
+      "name": "board-skeleton",
+      "type": "registry:block",
+      "title": "Board placeholders",
+      "description": "Taste list rows and a board card box with a light sweeping across, while a board loads.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-skeleton.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-skeleton.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-skeleton.tsx": {
+            "sha256": "0a60666b4a4be5ceac6f34ef6953411d3a21ea0043af77f9c003f7ad22379ed7",
+            "bytes": 1571
+          },
+          "blocks/board-skeleton.css": {
+            "sha256": "e24f2a0cf6be3c156660e1dd99438410a174fb82b41a4d50d2c16f4009933020",
+            "bytes": 2579
+          }
+        }
+      }
+    },
+    {
+      "name": "post-card",
+      "type": "registry:block",
+      "title": "Post card",
+      "description": "A post in the feed or open on its own screen.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "answer-buttons",
+        "answer-settle",
+        "avatar-tile",
+        "cn",
+        "icon-button",
+        "icons",
+        "post-chart",
+        "post-diff",
+        "post-media",
+        "post-page",
+        "post-progress",
+        "post-rows",
+        "post-stats",
+        "post-text",
+        "post-types",
+        "pressable",
+        "reactions",
+        "settled-answer",
+        "swipe-tray",
+        "unread-dot"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-card.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-card.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-card.tsx": {
+            "sha256": "6e1e9fec4e25d852890bc381bc827751125e65c42ddd6331369e2f3550f2c5bd",
+            "bytes": 16576
+          },
+          "blocks/post-card.css": {
+            "sha256": "40a59e09e40199c505e57f7369c7f4c4df703b75ad56e9000f0f0aad18880579",
+            "bytes": 6518
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-text",
+      "type": "registry:block",
+      "title": "Post text",
+      "description": "A text block, its links live.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-text.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-markdown.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-text.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-text.tsx": {
+            "sha256": "ec55c8734d1238883663634de987a0d422046caf31bb62029f66183554a08396",
+            "bytes": 4210
+          },
+          "blocks/post-markdown.ts": {
+            "sha256": "d9782f9482f6a7d85c7376975f1db5abc4724d8e0f4c91299af4887df63a9cff",
+            "bytes": 4891
+          },
+          "blocks/post-text.css": {
+            "sha256": "4741432f328859d9784adec4727d9cf780f4fab4714d0b4a03a990ff6a69699e",
+            "bytes": 555
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "media-viewer",
+      "type": "registry:block",
+      "title": "Media viewer",
+      "description": "A picture, a set of pictures or an attached page full screen, with Done and Share; a tapped picture grows from its thumbnail.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "motion",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/media-viewer.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/media-viewer.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/media-viewer.tsx": {
+            "sha256": "fb7c97cb0a19af7b861280b4fae82bc4b71bfe570d35a043154b9de816d68d1d",
+            "bytes": 15889
+          },
+          "blocks/media-viewer.css": {
+            "sha256": "16528a5e1d0d92fba265148ba26b936074da560ae74400d09bcbccef8f5cf799",
+            "bytes": 5811
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-menu",
+      "type": "registry:block",
+      "title": "Post menu",
+      "description": "Every action on a post in one glass pull-down anchored to its button, with Snooze's times in place.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-menu.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-menu.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-menu.tsx": {
+            "sha256": "6fbb3bc94fb2036bd4ee5a7199c1329d249d4b678a816036a0ae877f8a1a931e",
+            "bytes": 8329
+          },
+          "blocks/post-menu.css": {
+            "sha256": "126f4366bd82644311fe7f14f0febc135b13834f0a19a0b69d34ff4548d8e6bd",
+            "bytes": 3187
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "tapback",
+      "type": "registry:block",
+      "title": "Tapback",
+      "description": "Six reactions in a glass capsule over the button that opened it.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/tapback.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/tapback.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/tapback.tsx": {
+            "sha256": "d7e2e5ef18449e452cf59033b13c678f9eea722c094768b06e635c1eaff9b7da",
+            "bytes": 2666
+          },
+          "blocks/tapback.css": {
+            "sha256": "75ebfdcb136d0e9d42b0a3a36eebea709d3f977e73b8817f971a2f100543f827",
+            "bytes": 875
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-details",
+      "type": "registry:block",
+      "title": "Post details",
+      "description": "The open post's Details disclosure: why, and where it came from.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "grouped-list"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-details.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-details.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-details.tsx": {
+            "sha256": "148b18b0458c3e9e42fdc4ff29b9c4b57deee6ebee273e61555e086aebe65c89",
+            "bytes": 1062
+          },
+          "blocks/post-details.css": {
+            "sha256": "9c103e69137e1d8a2e776fd00adaa969da82ded36e630f33be15ee255b1bd686",
+            "bytes": 989
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-media",
+      "type": "registry:block",
+      "title": "Post media",
+      "description": "An image block and an images block.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "grouped-list",
+        "icons",
+        "motion",
+        "post-types",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-media.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-media.css",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/picture-blur.ts",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-media.tsx": {
+            "sha256": "b104148400a876b52169190e3f0e33ea6efe2fe66b7bf43066bf6abd1386b848",
+            "bytes": 8954
+          },
+          "blocks/post-media.css": {
+            "sha256": "7859e243dd9c4d762be0e1644af4802ba58b1384ec1ae3a0ffe4ceee3eca3255",
+            "bytes": 4566
+          },
+          "blocks/picture-blur.ts": {
+            "sha256": "d38c5dc7d3caf8e048bdbb4718d1d23bdacdfedad3419b3ae1a1a184f972453f",
+            "bytes": 1227
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-page",
+      "type": "registry:block",
+      "title": "Post page",
+      "description": "A page block: an attached page to open.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "grouped-list",
+        "list-row",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-page.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-page.tsx": {
+            "sha256": "4d9d07398fa133165c862d4067bf625ace4c6c2f309a462029a1ffadbd6cb2a1",
+            "bytes": 2148
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-chart",
+      "type": "registry:block",
+      "title": "Post chart",
+      "description": "A chart block.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "grouped-list",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-chart.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-chart.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-chart.tsx": {
+            "sha256": "5716d0a5edcddcd428c01058fb966879e2f47492416b3be55e919b32061c54ff",
+            "bytes": 5447
+          },
+          "blocks/post-chart.css": {
+            "sha256": "ac0cf9ed04b114a25cb87c51ee3527f822098adcc678d60a60b646367d4e3fae",
+            "bytes": 2755
+          }
+        }
+      }
+    },
+    {
+      "name": "post-stats",
+      "type": "registry:block",
+      "title": "Post stats",
+      "description": "A stats block.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "grouped-list",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-stats.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-stats.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-stats.tsx": {
+            "sha256": "cd453c53e7b2a4307a019a9c9df939058eb7d84488445e7a12d7075a36b8ba5b",
+            "bytes": 2033
+          },
+          "blocks/post-stats.css": {
+            "sha256": "18ef4771686b5a64c296db57f10e238df5cc5e81fb2d0c7373a53eb3c7cf0ddf",
+            "bytes": 1036
+          }
+        }
+      }
+    },
+    {
+      "name": "post-rows",
+      "type": "registry:block",
+      "title": "Post rows",
+      "description": "Check and link blocks.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "grouped-list",
+        "list-row",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-rows.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-rows.tsx": {
+            "sha256": "8c00fe721178ad2d70ff670cfd0c008ab44f0a45092a8df203deab7d0119f6e8",
+            "bytes": 1099
+          }
+        }
+      }
+    },
+    {
+      "name": "post-diff",
+      "type": "registry:block",
+      "title": "Post diff",
+      "description": "A diff block, each file opening to its lines.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "grouped-list",
+        "icons",
+        "post-types",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-diff.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-diff-parse.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-diff.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-diff.tsx": {
+            "sha256": "140f7a2fc73c7d3b7342906aaa7726690f1af2e6b5bdf5529a5c946bdcef8fc2",
+            "bytes": 5745
+          },
+          "blocks/post-diff-parse.ts": {
+            "sha256": "77d2da9d776f27b1699888d240d7ccba3107aa4ea38f00558e4b173b41b65bb1",
+            "bytes": 4076
+          },
+          "blocks/post-diff.css": {
+            "sha256": "dd53c6ff0fc78a5da635fa3d2de0d8d2408dd0931bbc9f4030801338b7f92f65",
+            "bytes": 3012
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "post-progress",
+      "type": "registry:block",
+      "title": "Post progress",
+      "description": "A progress block.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "grouped-list",
+        "post-types",
+        "progress-bar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/post-progress.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/post-progress.tsx": {
+            "sha256": "783b2df4146d28256961ac86da2461e4ba7c2d2ff2e8fd9dd8146186ec1dab5d",
+            "bytes": 1123
+          }
+        }
+      }
+    },
+    {
+      "name": "answer-buttons",
+      "type": "registry:block",
+      "title": "Answer buttons",
+      "description": "The answer to a choices block, and the words of the other ask blocks.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "grouped-list",
+        "list-row",
+        "post-text",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/answer-buttons.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/answer-buttons.tsx": {
+            "sha256": "8f63bd1ce00247a203964246b8fd2dec57cbc621df4299367bf1ad2556c43433",
+            "bytes": 3197
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "answer-settle",
+      "type": "registry:block",
+      "title": "Answer settling",
+      "description": "An answer from a feed row settling: the tapped button takes the row, the other folds, and the settled line draws its check.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "motion",
+        "post-types",
+        "settled-answer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/answer-settle.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/answer-settle.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/answer-settle.tsx": {
+            "sha256": "359737882387bbd6d57f752f91df170b7cb4f472d5686093d6614af0a49c9466",
+            "bytes": 2915
+          },
+          "blocks/answer-settle.css": {
+            "sha256": "fcc48e0c3aa0bc61950116368c0abb899bc74f511ecc8fc6bf11d95c91ad2c6c",
+            "bytes": 628
+          }
+        }
+      }
+    },
+    {
+      "name": "answer-strip",
+      "type": "registry:block",
+      "title": "Answer strip",
+      "description": "The answers and the reply field pinned under an open post.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/answer-strip.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/answer-strip.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/answer-strip.tsx": {
+            "sha256": "d1bb57ac219c779829d39a797210272f45e053058da9cd5e3b6162b334acac43",
+            "bytes": 1327
+          },
+          "blocks/answer-strip.css": {
+            "sha256": "caa7d08c628e795ca67f8a10e260847537681808b67073e2cd7b6a40cab6dedc",
+            "bytes": 340
+          }
+        }
+      }
+    },
+    {
+      "name": "settled-answer",
+      "type": "registry:block",
+      "title": "Settled answer",
+      "description": "The line that replaces the answers once settled.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/settled-answer.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/settled-answer.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/settled-answer.tsx": {
+            "sha256": "49ae5193d25d63d71cdf29ff74a6fe3e3326ad59cb5435a6cd773232babc3000",
+            "bytes": 929
+          },
+          "blocks/settled-answer.css": {
+            "sha256": "db0dddb71838c083b5257a7d9e4c3f2e03d2acf5ebfbb89ea757ac6a09071bd9",
+            "bytes": 293
+          }
+        }
+      }
+    },
+    {
+      "name": "swipe-tray",
+      "type": "registry:block",
+      "title": "Swipe tray",
+      "description": "Swipe on a feed row: Snooze and Save beside it, a full swipe saves; the gesture that moves the row.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/swipe-tray.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/swipe-tray.css",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/post-swipe.ts",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/swipe-tray.tsx": {
+            "sha256": "db4b726d4f789eba89e7e964243e9b5b773c5bdaa3f239021de18de51dd39656",
+            "bytes": 1869
+          },
+          "blocks/swipe-tray.css": {
+            "sha256": "d0a8058703a8ebbaca90c2023b1eadc9d4c8e085307f71a942df9f9a83a8ff4e",
+            "bytes": 5847
+          },
+          "blocks/post-swipe.ts": {
+            "sha256": "dc411c7fcbcb84251cd045f04635b05d561c583e364cab8a01ee06eeb836bb89",
+            "bytes": 12370
+          }
+        }
+      }
+    },
+    {
+      "name": "reply-field",
+      "type": "registry:block",
+      "title": "Reply field",
+      "description": "The reply row: field, Seen, send or microphone.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icon-button",
+        "icons",
+        "pressable",
+        "text-field",
+        "voice-recorder"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/reply-field.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/reply-field.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/reply-field.tsx": {
+            "sha256": "0d2d4be81819d74b7486a4499189ccdac24148a886b2626f5a4002f1eeb8f7f1",
+            "bytes": 4155
+          },
+          "blocks/reply-field.css": {
+            "sha256": "2f5511911c73bd76a4a3c5ba2db40f661d471b00e4cc53dfff02beefae3d79ca",
+            "bytes": 1067
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "reply-thread",
+      "type": "registry:block",
+      "title": "Reply thread",
+      "description": "Agent replies appear on the left and your replies appear in tinted bubbles on the right.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "cn",
+        "context-menu",
+        "post-text",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/reply-thread.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/reply-thread.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/reply-thread.tsx": {
+            "sha256": "c55a3ee2fd410d27c2a05f0ddfcced2897948812c2a77ddc4bb8954621704edc",
+            "bytes": 4380
+          },
+          "blocks/reply-thread.css": {
+            "sha256": "559b08e6218eebb2825cff567b62827a48c683a74635f5cb3cd08a7bfb51a8f0",
+            "bytes": 908
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "reactions",
+      "type": "registry:block",
+      "title": "Reactions",
+      "description": "A post's foot: Reply, reactions, save and more.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icon-button",
+        "icons",
+        "post-types",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/reactions.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/reactions.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/reactions.tsx": {
+            "sha256": "bc9b6c185dbde8942cdbb7730b8769e535768851430e65ec8cbd32959e7890b1",
+            "bytes": 3791
+          },
+          "blocks/reactions.css": {
+            "sha256": "1fbc380d2bb9c7f7641d73b51f889c21dc5ac3ff26d84c7543d636c049d16c2a",
+            "bytes": 168
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-shell",
+      "type": "registry:block",
+      "title": "Board shell",
+      "description": "The board's screen: bar, progress, stack, controls, drawer and rail.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-shell.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-shell.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-shell.tsx": {
+            "sha256": "e7d1a6a2cf4c680cb0d1a0c444539e898c3da5bfba86b7daeaf1fb548459ab4f",
+            "bytes": 2892
+          },
+          "blocks/board-shell.css": {
+            "sha256": "5d85e500c4d76e4502aa39c4e23d3419d6bd7f1e8fa683b64cae81778b35c693",
+            "bytes": 2924
+          }
+        }
+      }
+    },
+    {
+      "name": "board-card",
+      "type": "registry:block",
+      "title": "Board card",
+      "description": "The card stack and its swipe.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-answer",
+        "board-pins",
+        "board-types",
+        "cn",
+        "icons",
+        "motion",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-card.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-card.css",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/card-phase.ts",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-card.tsx": {
+            "sha256": "6c66346209e5398e38ca0f019fbf610ca2ea894dab91880bfc0ac6dd60159fc7",
+            "bytes": 38256
+          },
+          "blocks/board-card.css": {
+            "sha256": "17efb67d253f208ee6e6ff0f1295be9931839b8614d2ab420dc1b483e5841d1e",
+            "bytes": 15429
+          },
+          "blocks/card-phase.ts": {
+            "sha256": "0bd59ec8a59df445b367ddbe190cfaf695e118bacda578c5c99118157b71e3a3",
+            "bytes": 1356
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-answer",
+      "type": "registry:block",
+      "title": "Board answer",
+      "description": "The answer said on a held card.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-types",
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-answer.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-answer.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-answer.tsx": {
+            "sha256": "4cd3e1e8d386020262eba0a38a883099f0be6236a12002ad6f824cb332dfa22f",
+            "bytes": 2431
+          },
+          "blocks/board-answer.css": {
+            "sha256": "cb663a3d33fd6afb1e2ed04af5b0eadf551d190f3035d8bcf2e81d4f76035060",
+            "bytes": 4326
+          }
+        }
+      }
+    },
+    {
+      "name": "board-controls",
+      "type": "registry:block",
+      "title": "Board controls",
+      "description": "The controls and words under the card.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-answer",
+        "board-card",
+        "board-types",
+        "cn",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-controls.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-controls.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-controls.tsx": {
+            "sha256": "9ad0d54fbdb0b583107e7f7788d1b290359c88a2c241a93a28090bbf3980a61c",
+            "bytes": 6625
+          },
+          "blocks/board-controls.css": {
+            "sha256": "13054c102a193d881c0ba96fcfa8996c475884a9b190dc70a8ad795d71a62d58",
+            "bytes": 5481
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-details",
+      "type": "registry:block",
+      "title": "Board details",
+      "description": "A card's details, note and answers in the drawer.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-card",
+        "board-pins",
+        "board-types",
+        "button",
+        "card-comments",
+        "cn",
+        "icons",
+        "post-text",
+        "pressable",
+        "reply-field",
+        "sheet"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-details.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-details.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-details.tsx": {
+            "sha256": "1d9e2bc74fbd2b51f012e15001dee4319d6fb2d683b2589679e936c7a7805a06",
+            "bytes": 16583
+          },
+          "blocks/board-details.css": {
+            "sha256": "7b4839b98eeedcf469cd262f28fd4eb79fc44dd70609012ced7d9b02b06d0837",
+            "bytes": 9558
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-end",
+      "type": "registry:block",
+      "title": "Board end",
+      "description": "The end of a board's round: the count, the heading, its buttons, and the next round's offer.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-types",
+        "button",
+        "cn",
+        "segmented-control"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-end.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-end.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-end.tsx": {
+            "sha256": "dd698102b160e9a4569a9e8d00c675dc2873f59df7e06cc693f79601d78aeb6c",
+            "bytes": 16136
+          },
+          "blocks/board-end.css": {
+            "sha256": "92b6e789392ec53397846283a94197eee63793882e8c159183a86f06b1212f6a",
+            "bytes": 13719
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-pins",
+      "type": "registry:block",
+      "title": "Board pins",
+      "description": "Numbered pins over a card's picture, the hold that moves one, and the haptic tick.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-pins.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-pins.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-pins.tsx": {
+            "sha256": "f703ec410ba0d4e47f783a126527a8a51a5eeb3324c663964e6033aa8f9a12a1",
+            "bytes": 12392
+          },
+          "blocks/board-pins.css": {
+            "sha256": "48a863c0b1c78e535a538b28fc2537c9f261c750918d00b4a40261d32e4236e2",
+            "bytes": 2054
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-zoom-pins",
+      "type": "registry:block",
+      "title": "Board zoom pins",
+      "description": "Pins on a card's picture in the full-screen viewer: the markers, hold to move a pin, tap a pin for its note.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-pins"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-zoom-pins.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-zoom-pins.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-zoom-pins.tsx": {
+            "sha256": "9124d4b2bac9fed50c34e5d1745f9551d48232369a3dc7281a98539dd4dc262f",
+            "bytes": 3191
+          },
+          "blocks/board-zoom-pins.css": {
+            "sha256": "99ddf593408aeda99a301faf2937ce8acb4829e16418d3ea05f66d85b8f60992",
+            "bytes": 465
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-pin-note",
+      "type": "registry:block",
+      "title": "Board pin note",
+      "description": "The note field of one pin: a bar at the foot of the window over a clear backdrop.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-pin-note.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-pin-note.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-pin-note.tsx": {
+            "sha256": "d3027ba777c740463f60e12886e7ddfa5552fa11a69ef2274fce378fa19ed2f4",
+            "bytes": 5292
+          },
+          "blocks/board-pin-note.css": {
+            "sha256": "fa41b83f064f87776e80835f2a73d9f5e31ed85eb8a32b7aadaa8003a25381a4",
+            "bytes": 2642
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-placing-bar",
+      "type": "registry:block",
+      "title": "Board placing bar",
+      "description": "The bar shown while Pin a comment is on: where to tap, and Cancel.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-placing-bar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-placing-bar.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-placing-bar.tsx": {
+            "sha256": "066af5016820815df7db9ad14e04d4f15a3ab04eae351b3af1f746ccc1f226ca",
+            "bytes": 980
+          },
+          "blocks/board-placing-bar.css": {
+            "sha256": "a19db9a809e4f826eddf0a182a4fb25d00dbdd9a82a0ca86f36415e0cfc9735f",
+            "bytes": 1139
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "select-bar",
+      "type": "registry:block",
+      "title": "Select bar",
+      "description": "The bar at the foot of the feed while posts are selected: the count, Select all, Read, Unread, Archive and Cancel.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/select-bar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/select-bar.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/select-bar.tsx": {
+            "sha256": "364a594f147adf6daded00fdb2beafd6988da18324a3db1f159453d84e9c7420",
+            "bytes": 1821
+          },
+          "blocks/select-bar.css": {
+            "sha256": "512999d3376dc138b82125476f82d8974bbcae990cd3429972cf2e9ebf51009f",
+            "bytes": 751
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "card-comments",
+      "type": "registry:block",
+      "title": "Card comments",
+      "description": "A board card's comment thread: top-level and pinned comments in one list, the reply field, and Pin a comment.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-card",
+        "icons",
+        "pressable",
+        "reply-thread"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/card-comments.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/card-comments.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/card-comments.tsx": {
+            "sha256": "f8614cdc0749c8119675218bf6f43dbee6a4492f6023820d0ae737795808c42b",
+            "bytes": 3174
+          },
+          "blocks/card-comments.css": {
+            "sha256": "8019b97344ddc806dd22ae2ca8974134ed8deabbc2b94c9f42f2ff9535c74de5",
+            "bytes": 1425
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-results",
+      "type": "registry:block",
+      "title": "Board results",
+      "description": "Results pushed over the board: your answers and the predictions, a row per card that jumps to it.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-types",
+        "button",
+        "cn",
+        "icons",
+        "nav-bar",
+        "pressable",
+        "segmented-control",
+        "switch"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-results.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-results.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-results.tsx": {
+            "sha256": "935591dc318d15fe0148a17fb2423dcda9de6dbe530e016e23bffdf94aa490c5",
+            "bytes": 7931
+          },
+          "blocks/board-results.css": {
+            "sha256": "fbc7c28d08a10216404d88c242df5dfbfc503e5393fbd9c5b06a6256eebbc50f",
+            "bytes": 6752
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-slip",
+      "type": "registry:block",
+      "title": "Board slip",
+      "description": "The prediction after an answer, with that setting on: a slip that turns over at the top of the stage.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-types",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-slip.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-slip.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-slip.tsx": {
+            "sha256": "67d784f66c013b9079afa9b68cdb9b4c3a7249c31de4a908121eb6d52935336a",
+            "bytes": 2955
+          },
+          "blocks/board-slip.css": {
+            "sha256": "bfc1d1ed1388d05738a465c19aa851a8e900cfae9a11c4d3cbd7522ef6c9e8cf",
+            "bytes": 2295
+          }
+        }
+      }
+    },
+    {
+      "name": "settings-screen",
+      "type": "registry:block",
+      "title": "Settings screen",
+      "description": "The Settings screen: pushed over its tab, its sections, rows and samples.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/settings-screen.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/settings-screen.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/settings-screen.tsx": {
+            "sha256": "a273ced80f037952ce0d856bb912a20e66542455985039da17d48df6c86da991",
+            "bytes": 6819
+          },
+          "blocks/settings-screen.css": {
+            "sha256": "56d21e62b1d4773d1454d87a2d0b29a6c7d7ec2815e53f97feba051660f297c7",
+            "bytes": 6097
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "theme-picker",
+      "type": "registry:block",
+      "title": "Theme picker",
+      "description": "Light, Dark and Automatic as small previews with a radio under each.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/theme-picker.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/theme-picker.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/theme-picker.tsx": {
+            "sha256": "9e01240111123e2b654c0a1f735df073467b5bcd5adffc39192f33dbdbf64bf9",
+            "bytes": 2544
+          },
+          "blocks/theme-picker.css": {
+            "sha256": "a44f875b014b72e584eac8f504cd302ca1ea38a13f34083ddd517cc1fa02d65e",
+            "bytes": 2789
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "accent-picker",
+      "type": "registry:block",
+      "title": "Accent picker",
+      "description": "Eleven system colors and a color well.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/accent-picker.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/accent-picker.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/accent-picker.tsx": {
+            "sha256": "9584a9bf366fd6c6f528565f0b439ee4863fd849337696e21e45de15adfd8246",
+            "bytes": 2788
+          },
+          "blocks/accent-picker.css": {
+            "sha256": "3d88dc7ef0bfe29bde55b25f9ad812a80d7b0a1ea865418c00bbbb58777f1df4",
+            "bytes": 3361
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "key-list",
+      "type": "registry:block",
+      "title": "Key list",
+      "description": "Every key the page and a board answer to, as key caps in two columns.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/key-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/key-list.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/key-list.tsx": {
+            "sha256": "aab7c03f29cdad42942fe1c6137560a4a55fd227f2bb8fe4fc1a5c0920a9bebd",
+            "bytes": 1451
+          },
+          "blocks/key-list.css": {
+            "sha256": "45eebce34569eb9a8867e4f8aa4df95556f2f8ff5079de2aadd0f56f5918aa93",
+            "bytes": 1033
+          }
+        }
+      }
+    },
+    {
+      "name": "board-list",
+      "type": "registry:block",
+      "title": "Board list",
+      "description": "The Taste tab's boards: tile, title, facts, the open round's bar and a chevron.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "cn",
+        "icons",
+        "post-types",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-list.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-list.tsx": {
+            "sha256": "160260ab68f22b3c77a17f7a9db0ac04cf2e00c9eabfe0b7dda40d3801491da6",
+            "bytes": 7456
+          },
+          "blocks/board-list.css": {
+            "sha256": "840c476887d5d3c1a5fa24618e89ec95db3f79a429cd182b5c4ffc45dd622ab5",
+            "bytes": 2939
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-tiles",
+      "type": "registry:block",
+      "title": "Board tiles",
+      "description": "The Taste tab's boards as a grid of square tiles: a cover, four pictures, or the board's own tile, then the title, the voted count and the day.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "post-types",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-tiles.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-tiles.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-tiles.tsx": {
+            "sha256": "6dd16326d83b3953a8f3db72200278b15963c2fd3650b7a879701c3be2c29230",
+            "bytes": 2642
+          },
+          "blocks/board-tiles.css": {
+            "sha256": "3d01f345ecb24d4a07429c0a82c452a5132c43daa1371df9a0a565d23aa06f85",
+            "bytes": 2702
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "taste-top",
+      "type": "registry:block",
+      "title": "Taste top",
+      "description": "A streak ring and a calendar of voting days above the Taste list. Tap or point to a day for its details.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/taste-top.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/taste-top.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/taste-top.tsx": {
+            "sha256": "e82fb7773e1f6dd892ebbddee8e3345229aebfb2a9c3c0f370246980be5e4d22",
+            "bytes": 8716
+          },
+          "blocks/taste-top.css": {
+            "sha256": "bf0598e7910dd0bfe9097caf48bb465127e3a1f19986a71da3b6934805810431",
+            "bytes": 8805
+          }
+        }
+      }
+    },
+    {
+      "name": "mailbox-row",
+      "type": "registry:block",
+      "title": "Mailbox row",
+      "description": "A place reached from the end of a list, as a mailbox in iOS Mail: one grouped row with its glyph, name and chevron (the feed's Archived).",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "grouped-list",
+        "icons",
+        "list-row"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/mailbox-row.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/mailbox-row.tsx": {
+            "sha256": "2248dbc4d86d6f8ee5cfdca2e9e26ddc03fc95cb4cbaa8572f6a1d6d2738adac",
+            "bytes": 816
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "taste-row",
+      "type": "registry:block",
+      "title": "Taste row",
+      "description": "A row in its own grouped box under the voting days: tile, title, a line with its figure in bold, a chevron.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/taste-row.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/taste-row.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/taste-row.tsx": {
+            "sha256": "fd2d822e5f7ff1f9646e2db45d748f10f155377fbefabc320ef27331c24ea80d",
+            "bytes": 2046
+          },
+          "blocks/taste-row.css": {
+            "sha256": "e8e51e7cb48594bbd3a77d1f7173974dd58519ac63fbbca40ba522530e386ab9",
+            "bytes": 1136
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "taste-profile",
+      "type": "registry:block",
+      "title": "Taste profile",
+      "description": "Voting activity, prediction trends, a forecast for the next board and results by section and board.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/taste-profile.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/taste-profile.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/taste-profile.tsx": {
+            "sha256": "24211237f22f8bf4b7b810ae869dfbb389f3c08f4f3a57e295dfbac43f4e50a5",
+            "bytes": 18134
+          },
+          "blocks/taste-profile.css": {
+            "sha256": "cdc1c5bfa0ac15c0013839d51c0cb1eec1111370f6f5e4137c782715e9910dcd",
+            "bytes": 15139
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "run-handoff",
+      "type": "registry:block",
+      "title": "Run handoff",
+      "description": "The end of a stint of the run across boards: what was done, Up next with the next board and section, Continue and the ways out.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "button",
+        "cn",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/run-handoff.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/run-handoff.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/run-handoff.tsx": {
+            "sha256": "ffa78889e13aecd48cb423db98e5324290cb00d72beb7c34900814a68e2fe91b",
+            "bytes": 5754
+          },
+          "blocks/run-handoff.css": {
+            "sha256": "8ac874d43a516c565c7224a96a027a5eac429f7a4b54849d3ef200cf822e3887",
+            "bytes": 6657
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "board-grid",
+      "type": "registry:block",
+      "title": "Board grid",
+      "description": "All cards on a laptop: one sticky row with the count, sections and filters; sections, families and tiles with the answer as a colored word and answer buttons.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "board-types",
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/board-grid.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/board-grid.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/board-grid.tsx": {
+            "sha256": "9b2151abd1420db700e5661df29249e59b0db6b140f5b3b1102c0bbf345248b8",
+            "bytes": 10544
+          },
+          "blocks/board-grid.css": {
+            "sha256": "1ac3809c094fd48b98374ad8f587df6e225b6a47394937be5d286918398e9518",
+            "bytes": 16242
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "session-list",
+      "type": "registry:block",
+      "title": "Session list",
+      "description": "The sessions each machine last reported: the machine in its color, when its list came and its counts, then a row per session with its state dot, title and facts.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "post-types"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/session-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/session-list.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/session-list.tsx": {
+            "sha256": "b9c72ddc40cca16e5c75bf073ead07f5d19a05e18a7c1bd8ac17aed0ef464fbb",
+            "bytes": 3477
+          },
+          "blocks/session-list.css": {
+            "sha256": "1189ff88b033730348594e84c05d34f053c115435282c32e66ffe3077d39b096",
+            "bytes": 267
+          }
+        }
+      }
+    },
+    {
+      "name": "voice-note",
+      "type": "registry:block",
+      "title": "Voice note",
+      "description": "A voice reply with playback controls, a 48-bar waveform, duration and transcript status.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/voice-note.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/voice-note.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/voice-note.tsx": {
+            "sha256": "f91d9083776ef100ec31944bb6e7d85547b53724c316a5a47441239d7913c725",
+            "bytes": 3398
+          },
+          "blocks/voice-note.css": {
+            "sha256": "242803c0ad650951675c81a44c47b309f1942de0bc28a5d3e5d29f779fc94185",
+            "bytes": 1464
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "voice-recorder",
+      "type": "registry:block",
+      "title": "Voice recorder",
+      "description": "The strip in the reply row while a voice note records: the bin, the dot, the clock, the live level and a hint.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "pressable",
+        "voice-note"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/voice-recorder.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/voice-recorder.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/voice-recorder.tsx": {
+            "sha256": "7a987fd73d5413134d7155c4942fd6c47cbe52d8b94b799977fdd9b6b06abcb6",
+            "bytes": 2822
+          },
+          "blocks/voice-recorder.css": {
+            "sha256": "45f9ffc09927da4814e0fa749510a2deb6844544421f0d5d710b1e71c5fd4524",
+            "bytes": 1918
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "talk-button",
+      "type": "registry:block",
+      "title": "Talk button",
+      "description": "The board's talk track button: the mic, or a red pulsing dot and the clock while it records, or why it could not start.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/talk-button.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/talk-button.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/talk-button.tsx": {
+            "sha256": "a263cf1fb51f5b0f87401c871f2e16a01025154d11cf399c5434aa1de1a51f86",
+            "bytes": 1496
+          },
+          "blocks/talk-button.css": {
+            "sha256": "5a79ea730f10df299c68653a7c25171db532b46a70162da5cdcf49c7afe80035",
+            "bytes": 1494
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "search-scopes",
+      "type": "registry:block",
+      "title": "Search scopes",
+      "description": "All, Needs you, Saved and Pinned over the results, and the line that says what the list holds.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "pressable",
+        "segmented-control"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/search-scopes.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/search-scopes.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/search-scopes.tsx": {
+            "sha256": "ca9dbb56a4b3a3a1b460e607cc5dd38d7586b912f7d4c612b7ee324b80f21bbb",
+            "bytes": 1976
+          },
+          "blocks/search-scopes.css": {
+            "sha256": "cf39d4703ff0b0cbb913d0208afbe7833947dc0727123900598dee8ed891b0de",
+            "bytes": 391
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "palette",
+      "type": "registry:block",
+      "title": "Palette",
+      "description": "Cmd K: one field that jumps to a post, a board or an action, at the top of the feed column.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "avatar-tile",
+        "cn",
+        "icons",
+        "key-cap",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/palette.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/palette.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/palette.tsx": {
+            "sha256": "630bc8dcea27cb0279786d28e42a7682fb55dd2101189085afe12222fd8ff76e",
+            "bytes": 7203
+          },
+          "blocks/palette.css": {
+            "sha256": "c9193d52556228a8be5945d0acf188673943816b8cfe2d8760ffcb1b28f8048c",
+            "bytes": 3812
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "key-sheet",
+      "type": "registry:block",
+      "title": "Key sheet",
+      "description": "Every key, in a small panel at the bottom left.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "key-cap"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/key-sheet.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/key-sheet.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/key-sheet.tsx": {
+            "sha256": "b4f9f046a3016a76f1ae49baa3a464a877609a4dd8600c4256e5423471172ecc",
+            "bytes": 1954
+          },
+          "blocks/key-sheet.css": {
+            "sha256": "459ba0417348df9ff117fdae2788759039c15de7ab47106e67497740afd7ea13",
+            "bytes": 1687
+          }
+        }
+      }
+    },
+    {
+      "name": "taste-filter",
+      "type": "registry:block",
+      "title": "Taste filter",
+      "description": "The Taste list's Filter sheet: status, project, machine and agent with a count for each value.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "icons",
+        "pressable",
+        "sheet"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/taste-filter.tsx",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/taste-filter.tsx": {
+            "sha256": "ed13d31a4e1cccd36b81477c29f2f95e6f06abcb42cd37f7c396658adecb8c23",
+            "bytes": 2867
+          }
+        },
+        "interactive": true
+      }
+    }
+  ]
+}

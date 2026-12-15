@@ -1,0 +1,15 @@
+{
+  "apps/web/src/lib/glide.ts": 1,
+  "apps/web/src/lib/grow.ts": 4,
+  "apps/web/src/lib/life.ts": 1,
+  "apps/web/src/lib/wake.ts": 1,
+  "apps/web/src/screens/actions.tsx": 3,
+  "apps/web/src/screens/board.tsx": 1,
+  "apps/web/src/screens/feed.tsx": 6,
+  "apps/web/src/screens/hidden.tsx": 1,
+  "apps/web/src/screens/palette.tsx": 4,
+  "apps/web/src/screens/post.tsx": 3,
+  "apps/web/src/screens/run.ts": 1,
+  "apps/web/src/screens/settings.tsx": 1,
+  "apps/web/src/screens/taste.tsx": 1
+}

@@ -1,0 +1,54 @@
+/* The answer on a held card (board.template.html:565-590). */
+.answer-fx { position: absolute; inset: 0; z-index: var(--z-above); border-radius: inherit; corner-shape: inherit; overflow: hidden; pointer-events: none; }
+.answer-wash { position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; opacity: 0; transition: opacity var(--motion-duration-fade) var(--motion-easing-ease-out); }
+.answer-wash::after { content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 var(--size-stroke-strong) var(--c); }
+.answer-wash-right { background: linear-gradient(270deg, color-mix(in srgb, var(--c) 58%, transparent), transparent 50%); }
+.answer-wash-left { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 58%, transparent), transparent 50%); }
+.answer-wash-up { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 58%, transparent), transparent 42%); }
+.answer-wash-down { background: linear-gradient(0deg, color-mix(in srgb, var(--c) 58%, transparent), transparent 42%); }
+.answer-badge {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-scale-6);
+  width: var(--size-answer-badge);
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+  --g: min(1, calc(.5 + var(--p, 0) * 1.05));
+  --in: calc(1 - min(1, var(--p, 0) * 2.4));
+}
+.answer-badge-right { top: 22%; right: var(--sx); transform-origin: 100% 40%; transform: translateX(calc(var(--in) * var(--size-tap-target))) scale(var(--g)); }
+.answer-badge-left { top: 22%; left: var(--sx); transform-origin: 0 40%; transform: translateX(calc(var(--in) * -1 * var(--size-tap-target))) scale(var(--g)); }
+.answer-badge-up { top: calc(var(--space-scale-20) + var(--sy) * .6); left: 50%; margin-left: calc(-.5 * var(--size-answer-badge)); transform-origin: 50% 0; transform: translateY(calc(var(--in) * -1 * var(--size-tap-target))) scale(var(--g)); }
+.answer-badge-down { bottom: calc(var(--space-scale-20) + var(--sd) * .6); left: 50%; margin-left: calc(-.5 * var(--size-answer-badge)); flex-direction: column-reverse; transform-origin: 50% 100%; transform: translateY(calc(var(--in) * var(--size-tap-target))) scale(var(--g)); }
+.answer-fx[data-dir="right"] .answer-wash-right, .answer-fx[data-dir="left"] .answer-wash-left, .answer-fx[data-dir="up"] .answer-wash-up, .answer-fx[data-dir="down"] .answer-wash-down { opacity: min(1, var(--p, 0)); }
+.answer-fx[data-dir="right"] .answer-badge-right, .answer-fx[data-dir="left"] .answer-badge-left, .answer-fx[data-dir="up"] .answer-badge-up, .answer-fx[data-dir="down"] .answer-badge-down { opacity: min(1, calc(var(--p, 0) * 3)); }
+.answer-badge-disc {
+  width: var(--size-answer-disc);
+  height: var(--size-answer-disc);
+  border-radius: var(--radius-capsule);
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-raised);
+  color: var(--c);
+  box-shadow: var(--shadow-disc);
+  transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out), color var(--motion-duration-hover) var(--motion-easing-ease-out);
+}
+.answer-badge-word {
+  max-width: var(--size-answer-badge);
+  padding: 1px var(--space-scale-10);
+  border-radius: var(--radius-popover);
+  background: var(--color-bg-raised);
+  color: var(--c);
+  font: var(--type-headline);
+  letter-spacing: var(--type-headline-tracking);
+  text-align: center;
+  transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out), color var(--motion-duration-hover) var(--motion-easing-ease-out);
+}
+.answer-badge-up .answer-badge-word, .answer-badge-down .answer-badge-word { max-width: var(--size-answer-badge-wide); white-space: nowrap; }
+.answer-fx.is-armed .answer-badge-word { background: var(--c); color: var(--color-label-on-color); }
+.answer-fx.is-armed .answer-badge-disc { background: var(--c); color: var(--color-label-on-color); animation: hc-pop var(--motion-duration-medium) var(--motion-easing-ease-out); }
+/* A pick's letter where the glyph goes (board.template.html:562, :584, :608, :858). */
+.answer-letter { display: inline-grid; place-items: center; font-style: normal; font-weight: var(--font-weight-bold); line-height: 1; }
+.answer-badge-disc .answer-letter { font-size: var(--size-answer-letter-badge); }

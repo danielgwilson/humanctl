@@ -1,0 +1,3 @@
+/* A board answer in the drawer: its color at 14 percent, solid once chosen (board.template.html:852-859). */
+@utility answer-tone { background: color-mix(in srgb, var(--answer) 14%, transparent); color: var(--answer); }
+@utility answer-tone-solid { background: var(--answer); color: var(--color-label-on-color); }

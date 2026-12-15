@@ -1,0 +1,4 @@
+[
+  { "name": "cn", "type": "registry:lib", "layer": "lib", "title": "cn", "description": "Joins class names.", "files": ["lib/cn.ts"] },
+  { "name": "card", "type": "registry:block", "layer": "blocks", "title": "Card", "description": "A card.", "files": ["blocks/card.tsx", "blocks/card.css"], "interactive": true, "upstream": { "name": "card", "version": "4.13.0" } }
+]

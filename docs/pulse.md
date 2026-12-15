@@ -1,5 +1,7 @@
 # `humanctl pulse`
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 Read-only reconciliation of four sources of truth about agent work, plus the
 notes inbox, into one answer: what is true, who owns the next move, and what
 needs the human.

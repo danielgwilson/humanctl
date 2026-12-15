@@ -1,0 +1,25 @@
+{
+  "name": "@humanctl/api",
+  "private": true,
+  "type": "module",
+  "description": "Zod schemas for the rebuilt humanctl (events, users, tokens, posts, boards, votes), the routes, and the OpenAPI document emitted from them.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hidden-filter": "./src/hidden-filter.ts",
+    "./version": "./src/version.ts",
+    "./checkout-commit": "./src/checkout-commit.ts",
+    "./openapi.json": "./openapi.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "openapi": "node scripts/emit-openapi.ts"
+  },
+  "dependencies": {
+    "@humanctl/board": "*",
+    "@hono/zod-openapi": "1.6.3",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@humanctl/cli",
+  "private": true,
+  "type": "module",
+  "description": "Post work, ask questions and read answers from the humanctl server.",
+  "bin": {
+    "humanctl": "./bin/humanctl.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@humanctl/api": "*",
+    "@humanctl/board": "*",
+    "@humanctl/db": "*",
+    "chalk": "6.0.1",
+    "commander": "15.1.0",
+    "ora": "10.0.0",
+    "playwright-core": "1.63.0"
+  },
+  "devDependencies": {
+    "@humanctl/server": "*"
+  }
+}

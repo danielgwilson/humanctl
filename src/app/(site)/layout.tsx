@@ -14,7 +14,7 @@ const inter = localFont({
 
 const title = "humanctl: a feed and boards for your agents";
 const description =
-  "Your agents send their work and questions to one feed on your phone. Tap to answer. They hear you in about a second.";
+  "Your agents bring their work and questions to one feed on your phone or laptop. Add a condition, tap a choice and see the result.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://humanctl.com"),

@@ -1,0 +1,147 @@
+/* The card stack and the two card faces (board.template.html:487-561). */
+.board-stage { position: relative; flex: 1 1 auto; min-height: 0; margin: var(--space-scale-12) var(--space-gutter) 0; }
+.swipe-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--space-scale-14);
+  border-radius: var(--radius-card);
+  corner-shape: var(--radius-corner-shape);
+  overflow: hidden;
+  background: var(--color-bg-grouped);
+  color: var(--color-label-primary);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  outline: 0;
+  transform-origin: 50% 100%;
+  transition: box-shadow var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+.swipe-card[data-depth="0"] { z-index: var(--z-board-top); transform-origin: 50% 50%; }
+.swipe-card[data-depth="1"] { z-index: var(--z-board-next); --dy: var(--space-scale-8); --ds: .06; }
+.swipe-card[data-depth="2"] { z-index: var(--z-above); --dy: var(--space-scale-14); --ds: .12; }
+.swipe-card[data-depth="1"], .swipe-card[data-depth="2"] {
+  transform: translateY(calc((1 - var(--rise, 0)) * var(--dy))) scale(calc(1 - (1 - var(--rise, 0)) * var(--ds)));
+}
+.swipe-card[data-depth="1"]::after, .swipe-card[data-depth="2"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-board-veil);
+  background: var(--color-bg-stack1);
+  opacity: calc(1 - min(1, var(--rise, 0) * 2.6));
+  pointer-events: none;
+}
+.swipe-card[data-depth="2"]::after { background: var(--color-bg-stack2); }
+.swipe-card.is-held { box-shadow: var(--shadow-held); cursor: grabbing; }
+.swipe-card:focus-visible { box-shadow: 0 0 0 var(--size-stroke-strong) var(--color-tint-text); }
+.swipe-card img { pointer-events: none; -webkit-user-drag: none; }
+
+.card-face { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.card-top { flex: none; display: flex; align-items: baseline; gap: var(--space-scale-10); padding: var(--space-scale-16) var(--space-scale-20) 0; font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); }
+.card-claim { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-scale-12) var(--size-tap-target) 0 var(--space-scale-20); }
+.card-claim-text { display: block; font: var(--type-card-title); letter-spacing: var(--type-card-title-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.card-claim-text.is-fit-1 { font: var(--type-claim-fit-1); letter-spacing: var(--type-claim-fit-1-tracking); }
+.card-claim-text.is-fit-2 { font: var(--type-claim-fit-2); letter-spacing: var(--type-claim-fit-2-tracking); }
+.card-claim-text.is-fit-3 { font: var(--type-claim-fit-3); letter-spacing: var(--type-claim-fit-3-tracking); }
+.card-claim-text.is-fit-4 { font: var(--type-claim-fit-4); letter-spacing: var(--type-claim-fit-4-tracking); }
+.card-claim-title { display: block; margin-bottom: var(--space-scale-6); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); font-style: normal; color: var(--color-label-secondary); }
+.card-foot { position: relative; flex: none; padding: var(--space-scale-14) var(--size-tap-target) var(--space-scale-20) var(--space-scale-20); }
+.card-face-statement .card-foot { padding-top: var(--space-scale-8); }
+.card-foot small { color: var(--color-label-secondary); }
+.card-title { margin: var(--space-scale-2) 0 0; font: var(--type-card-title); letter-spacing: var(--type-card-title-tracking); text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.card-idea { margin: var(--space-scale-6) 0 0; font: var(--type-body); letter-spacing: var(--type-body-tracking); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.card-prompt { margin: var(--space-scale-4) 0 0; font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card-info { position: absolute; z-index: var(--z-card-info); right: var(--space-scale-16); bottom: var(--space-scale-20); width: var(--size-glyph-large); height: var(--size-glyph-large); color: var(--color-label-secondary); pointer-events: none; }
+
+/* A picture on its own blurred color; a tall one fills the card (board.template.html:510-525). */
+.card-face-picture { background: var(--color-bg-media); }
+.card-ambient { position: absolute; inset: calc(-1 * var(--space-ambient-bleed)); width: calc(100% + 2 * var(--space-ambient-bleed)); height: calc(100% + 2 * var(--space-ambient-bleed)); max-width: none; object-fit: cover; filter: var(--blur-ambient); }
+.card-media { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: var(--space-scale-12); container-type: size; }
+.card-window { position: relative; z-index: var(--z-above); width: 100%; max-height: 100%; border-radius: var(--radius-control); overflow: hidden; display: flex; flex-direction: column; }
+.card-window > img { display: block; width: 100%; height: auto; min-height: 0; max-height: 100%; object-fit: contain; }
+.card-face-picture.is-tall .card-media { position: absolute; inset: 0; padding: 0; }
+.card-face-picture.is-tall .card-window { position: absolute; inset: 0; border-radius: 0; background: var(--color-bg-media); }
+.card-face-picture.is-tall .card-window > img { height: 100%; max-height: none; object-fit: cover; object-position: 50% 0; }
+.card-foot.is-on-media { color: var(--color-label-on-color); padding-top: var(--space-foot-on-media); margin-top: calc(-1 * var(--space-scale-12)); background: linear-gradient(to top, var(--color-media-shade-strong), var(--color-media-shade) 58%, transparent); }
+.card-foot.is-on-media small, .card-foot.is-on-media .card-prompt, .card-info.is-on-media { color: var(--color-label-on-media-secondary); }
+.card-face-picture.is-tall .card-foot.is-on-media { z-index: var(--z-board-veil); margin-top: auto; padding-top: var(--space-foot-on-tall); }
+.card-zoom { position: absolute; z-index: var(--z-card-info); left: var(--space-scale-12); top: var(--space-scale-12); width: var(--size-header-button); height: var(--size-header-button); border-radius: var(--radius-capsule); display: grid; place-items: center; color: var(--color-label-on-color); cursor: pointer; transition: transform var(--motion-duration-press) var(--motion-easing-ease-out); }
+.card-zoom:active { transform: scale(.92); }
+.card-zoom::before { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-4)); }
+
+/* A clip (board.template.html:518-528): the same frame as a picture. A full-bleed clip is the thing judged, so once
+   it is on top its caption reads for three seconds and then leaves. */
+.card-window > video { display: block; width: 100%; height: auto; min-height: 0; max-height: 100%; object-fit: contain; }
+.card-face-picture.is-tall .card-window > video { height: 100%; max-height: none; object-fit: cover; object-position: 50% 0; }
+/* A tall clip fills a phone's card; its blurred poster shows only from 600 px (below). */
+.card-face-picture.is-video.is-tall .card-ambient { display: none; }
+/* From 600 px a phone-shaped clip is taller than the card, and filling it would hide its top and bottom: the whole
+   clip shows, over its blurred poster at the sides (lib/hub-taste-host.ts:122-127). */
+@variant tablet {
+  .card-face-picture.is-video.is-tall .card-ambient { display: block; }
+  .card-face-picture.is-video.is-tall .card-window { background: none; }
+  .card-face-picture.is-video.is-tall .card-window > video { object-fit: contain; object-position: 50% 50%; }
+}
+.card-face-picture.is-video.is-tall.is-top .card-foot.is-on-media, .card-face-picture.is-video.is-tall.is-top .card-info { animation: card-caption-out var(--motion-duration-caption-out) var(--motion-easing-ease-out) var(--motion-delay-caption-out) forwards; }
+@keyframes card-caption-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card-face-picture.is-video.is-tall.is-top .card-foot.is-on-media, .card-face-picture.is-video.is-tall.is-top .card-info { animation: none; } }
+
+/* Agent HTML at its own width over height (board.template.html:539-540), in a frame that runs no script. */
+/* Inside .card-media's inset, as a picture is: the frame keeps its ratio and sits whole and centered, so the gap is even on the axis that limits it. */
+.card-html { width: min(100cqw, calc(100cqh * var(--r, 1.6))); aspect-ratio: var(--r, 1.6); background: var(--color-bg-grouped); overflow: hidden; }
+.card-html > iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+/* A palette as bands (board.template.html:165-168, :541). */
+.card-media-palette { padding: 0; align-items: stretch; }
+.card-swatches { display: flex; width: 100%; height: 100%; }
+.card-swatches > span { flex: var(--w, 1.6) 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; padding: var(--space-scale-10); font: var(--type-badge); overflow: hidden; }
+.card-swatches b { font-weight: var(--font-weight-semibold); }
+.card-swatches em { font-style: normal; opacity: .8; }
+
+/* The four-answer hint: the answers' words at the card's edges, in the band with no text (board.template.html:636-655). */
+.card-hint { position: absolute; inset: 0 0 var(--space-scale-14); z-index: var(--z-card-hint); pointer-events: none; opacity: 0; transition: opacity var(--motion-duration-hint-out) var(--motion-easing-ease-out); }
+.card-hint.is-on { opacity: 1; transition: opacity var(--motion-duration-medium) var(--motion-easing-ease-out) var(--motion-delay-hint-in); }
+.card-hint > span { position: absolute; display: inline-flex; align-items: center; gap: var(--space-scale-4); height: var(--size-card-chip); padding: 0 var(--space-card-chip-end); border-radius: var(--radius-capsule); background: var(--c); color: var(--color-label-on-color); font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); white-space: nowrap; box-shadow: var(--shadow-disc); }
+.card-hint-glyph { width: var(--size-glyph-mini); height: var(--size-glyph-mini); flex: none; }
+.card-hint-up { top: var(--space-scale-8); left: 50%; transform: translateX(-50%); }
+.card-hint-down { bottom: var(--space-scale-8); left: 50%; transform: translateX(-50%); }
+.card-hint-left { left: var(--space-scale-12); top: 50%; transform: translateY(-50%); }
+.card-hint-right { right: var(--space-scale-12); top: 50%; transform: translateY(-50%); }
+.card-hint.is-on .card-hint-up { animation: card-hint-up var(--motion-duration-hint-bob) var(--motion-easing-standard) var(--motion-delay-hint-bob) 2; }
+.card-hint.is-on .card-hint-down { animation: card-hint-down var(--motion-duration-hint-bob) var(--motion-easing-standard) var(--motion-delay-hint-bob) 2; }
+@keyframes card-hint-up { 50% { transform: translateX(-50%) translateY(calc(-1 * var(--space-scale-6))); } }
+@keyframes card-hint-down { 50% { transform: translateX(-50%) translateY(var(--space-scale-6)); } }
+@media (prefers-reduced-motion: reduce) { .card-hint.is-on .card-hint-up, .card-hint.is-on .card-hint-down { animation: none; } }
+
+/* The answer a card holds, top right (board.template.html:551-553, :563 .f-v). */
+.card-chip { position: absolute; z-index: var(--z-card-info); top: var(--space-scale-12); right: var(--space-scale-12); display: inline-flex; align-items: center; gap: var(--space-scale-4); max-width: calc(100% - 2 * var(--space-scale-12)); height: var(--size-card-chip); padding: 0 var(--space-card-chip-end) 0 var(--space-scale-8); border-radius: var(--radius-capsule); background: var(--color-bg-raised); color: var(--c); font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); white-space: nowrap; box-shadow: var(--shadow-chip); pointer-events: none; }
+.card-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.card-chip-glyph { width: var(--size-glyph-small); height: var(--size-glyph-small); flex: none; }
+
+/* A or B: the sides stacked on a hairline, each with its letter in a chip (board.template.html:530-538). */
+.card-pair { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-scale-2); overflow: hidden; background: var(--color-separator-default); }
+.card-pair-side { position: relative; margin: 0; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--color-bg-grouped); overflow: hidden; }
+.card-pair-side > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.card-pair-words { align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; text-wrap: balance; gap: var(--space-scale-6); padding: var(--space-scale-14) var(--space-scale-20) var(--size-tap-target); font: var(--type-title2); letter-spacing: var(--type-title2-tracking); color: var(--color-label-primary); overflow-wrap: anywhere; }
+.card-pair-words small { font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.card-pair-caption { position: absolute; left: var(--space-scale-10); right: var(--space-scale-10); bottom: var(--space-scale-10); display: flex; }
+.card-pair-caption span { max-width: 100%; padding: var(--space-tight) var(--space-scale-10); border-radius: var(--radius-capsule); background: var(--color-bg-raised); color: var(--color-label-primary); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--shadow-chip); }
+.card-pair-caption b { font-weight: var(--font-weight-semibold); }
+.card-pair-caption .card-pair-letter { margin-right: var(--space-scale-6); }
+
+/* From a small tablet up the card keeps a phone's proportions in a centered column (lib/hub-taste-host.ts:110-116). */
+@variant tablet {
+  .board-stage { width: var(--board-column); max-width: calc(100% - 2 * var(--space-gutter)); margin: var(--space-scale-16) auto 0; }
+}
+/* Children inherit the card’s touch-action so a drag inside the card cannot start a scroll. */
+.swipe-card * { touch-action: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* Show a gray shimmer behind the image until it loads. */
+.card-window.is-loading { background: linear-gradient(100deg, transparent 40%, var(--color-skeleton-highlight) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat, var(--color-fill-default); animation: card-window-sweep var(--motion-duration-skeleton) var(--motion-easing-linear) infinite; }
+/* A tall picture's window has its own background above (higher specificity): the sweep takes it back while loading. */
+.card-face-picture.is-tall .card-window.is-loading { background: linear-gradient(100deg, transparent 40%, var(--color-skeleton-highlight) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat, var(--color-fill-default); }
+@keyframes card-window-sweep { to { background-position: -50% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .card-window.is-loading { animation: none; } }

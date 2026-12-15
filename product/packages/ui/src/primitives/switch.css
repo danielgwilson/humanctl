@@ -1,0 +1,38 @@
+/* The switch (lib/hub-settings-page.ts:160-169): off is the track fill, on is the accent fill. */
+.ios-switch {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border-radius: var(--radius-capsule);
+  background: var(--color-fill-track);
+  transition: background-color var(--motion-duration-control) var(--motion-easing-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+/* 44 px tall to a finger where 31 are drawn. */
+.ios-switch::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--size-switch-height) - var(--size-tap-target)) / 2) calc(-1 * var(--space-scale-4));
+}
+.ios-switch[data-checked] { background: var(--color-tint-fill); }
+.ios-switch.is-hidden[data-checked] { background: var(--color-hidden-mark); }
+.ios-switch:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--space-tight); }
+.ios-switch[data-disabled] { opacity: var(--number-opacity-disabled); cursor: default; }
+.ios-switch-knob {
+  position: absolute;
+  left: calc((var(--size-switch-height) - var(--size-switch-knob)) / 2);
+  top: calc((var(--size-switch-height) - var(--size-switch-knob)) / 2);
+  width: var(--size-switch-knob);
+  height: var(--size-switch-knob);
+  border-radius: var(--radius-capsule);
+  background: var(--color-control-knob);
+  box-shadow: var(--shadow-knob);
+  transition: transform var(--motion-duration-platter) var(--motion-easing-standard), width var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+.ios-switch[data-checked] .ios-switch-knob { transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height))); }
+/* Pressed, the knob widens toward the middle (iOS). */
+.ios-switch:active .ios-switch-knob { width: calc(var(--size-switch-knob) + var(--space-scale-4)); }
+.ios-switch[data-checked]:active .ios-switch-knob { transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height) - var(--space-scale-4))); }

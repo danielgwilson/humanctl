@@ -1,0 +1,116 @@
+/* The taste profile (lib/hub-taste-top-page.ts:80-138, lib/hub-taste-trend-page.ts:21-71 at the reference). */
+.taste-profile { padding: 0 var(--space-gutter) var(--space-scale-24); color: var(--color-label-primary); }
+.taste-profile-k { margin: var(--space-section-label-top) 0 var(--space-section-label-bottom); padding-left: var(--space-row-inset); font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+.taste-profile-k:first-child { margin-top: var(--space-section-label-first); }
+.taste-profile-cap { margin: calc(-1 * var(--space-scale-4)) 0 var(--space-scale-8); padding: 0 var(--space-row-inset); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); text-wrap: pretty; }
+.taste-profile-box, .taste-profile-tile, .taste-profile-rows { border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); }
+.taste-profile-box { padding: var(--space-scale-14); }
+.taste-profile-note { margin: var(--space-scale-12) 0 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); text-wrap: pretty; }
+.taste-profile-box > .taste-profile-note:first-child { margin-top: 0; }
+
+/* Your signal: three figures, one color each. */
+.taste-profile-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-scale-8); }
+.taste-profile-tile { min-width: 0; padding: var(--space-scale-12) var(--space-scale-12) var(--space-list-row-padding-y); }
+.taste-profile-tile.is-cards { --c: var(--color-stat-cards); }
+.taste-profile-tile.is-notes { --c: var(--color-stat-notes); }
+.taste-profile-tile.is-time { --c: var(--color-stat-time); }
+.taste-profile-tile small { display: block; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--c); }
+.taste-profile-tile b { display: block; margin-top: var(--space-scale-2); font: var(--type-stat-figure); letter-spacing: var(--type-stat-figure-tracking); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c); }
+.taste-profile-tile b i { margin-left: var(--space-scale-2); font: var(--type-stat-unit); letter-spacing: var(--type-stat-unit-tracking); font-style: normal; }
+.taste-profile-tile span { display: block; margin-top: 1px; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+
+/* Rings and bars: the solid part matched, the pale part close. */
+.taste-profile-ring { display: block; flex: none; }
+.taste-profile-ring circle { fill: none; stroke: var(--color-stat-agents); stroke-linecap: round; }
+.taste-profile-ring .is-track { opacity: .14; }
+.taste-profile-ring .is-near { opacity: .42; }
+.taste-profile.is-open .taste-profile-ring .is-near, .taste-profile.is-open .taste-profile-ring .is-same { animation: taste-ring-draw var(--motion-duration-profile-ring) var(--motion-easing-standard) both; }
+@keyframes taste-ring-draw { from { stroke-dasharray: 0 100; } }
+.taste-profile-bar { grid-column: 1 / -1; display: flex; height: var(--size-profile-bar); border-radius: var(--radius-profile-bar); overflow: hidden; background: var(--color-fill-default); }
+.taste-profile-bar i { display: block; height: 100%; width: calc(var(--a) * 100%); background: var(--color-stat-agents); }
+.taste-profile-bar i.is-near { width: calc(var(--b) * 100%); opacity: .42; }
+
+/* Every answer so far. */
+.taste-profile-read { display: grid; grid-template-columns: var(--size-profile-ring) minmax(0, 1fr); align-items: center; column-gap: var(--space-profile-read); }
+.taste-profile-big { position: relative; width: var(--size-profile-ring); height: var(--size-profile-ring); }
+.taste-profile-big > div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.taste-profile-big b { font: var(--type-profile-figure); letter-spacing: var(--type-profile-figure-tracking); font-variant-numeric: tabular-nums; color: var(--color-stat-agents); }
+.taste-profile-big span { font: var(--type-profile-figure-sub); letter-spacing: var(--type-profile-figure-sub-tracking); color: var(--color-label-secondary); }
+.taste-profile-legend { display: grid; gap: var(--space-profile-legend-row); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.taste-profile-legend div { display: grid; grid-template-columns: var(--space-scale-12) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-scale-8); }
+.taste-profile-legend i { width: var(--size-profile-legend-dot); height: var(--size-profile-legend-dot); border-radius: var(--radius-capsule); background: var(--color-stat-agents); }
+.taste-profile-legend .is-near i { opacity: .42; }
+.taste-profile-legend .is-far i { background: var(--color-fill-track); }
+.taste-profile-legend b { font: var(--type-profile-legend); letter-spacing: var(--type-profile-legend-tracking); font-variant-numeric: tabular-nums; }
+.taste-profile-legend small { margin-left: var(--space-scale-6); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+
+/* Rows: a section, a board, a kind of card. */
+.taste-profile-rows { overflow: hidden; }
+.taste-profile-row { position: relative; display: grid; grid-template-columns: var(--size-profile-row-ring) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-scale-12); min-height: var(--size-profile-row); padding: var(--space-row-padding-y) var(--space-scale-14) var(--space-row-padding-y) var(--space-scale-12); color: var(--color-label-primary); -webkit-tap-highlight-color: transparent; }
+.taste-profile-row + .taste-profile-row::before, .taste-profile-kind + .taste-profile-kind::before { content: ""; position: absolute; top: 0; left: calc(var(--space-scale-12) + var(--size-profile-row-ring) + var(--space-scale-12)); right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+button.taste-profile-row:active { background: var(--color-fill-default); }
+button.taste-profile-row:focus-visible { outline: none; box-shadow: inset var(--size-stroke-strong) 0 0 var(--color-tint-text); background: var(--color-fill-default); }
+@media (hover: hover) and (pointer: fine) { button.taste-profile-row:hover { background: var(--color-fill-hover); } }
+.taste-profile-row-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: var(--type-body); letter-spacing: var(--type-body-tracking); }
+.taste-profile-row-s { display: block; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.taste-profile-rows.is-boards .taste-profile-row-s { white-space: normal; }
+.taste-profile-row > b, .taste-profile-kind > b { font: var(--type-stat-unit); letter-spacing: var(--type-stat-unit-tracking); font-variant-numeric: tabular-nums; color: var(--color-stat-agents); }
+.taste-profile-row > b.is-none { color: var(--color-label-tertiary); }
+.taste-profile-kind { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: var(--space-profile-legend-row); padding: var(--space-list-row-padding-y) var(--space-scale-14) var(--space-scale-12); }
+.taste-profile-kind + .taste-profile-kind::before { left: var(--space-scale-14); }
+.taste-profile-kind .taste-profile-row-s { grid-column: 1 / -1; margin-top: 0; white-space: normal; }
+.taste-profile-kind .taste-profile-row-s.is-second { margin-top: calc(-1 * var(--space-scale-6)); }
+.taste-profile-end { margin: var(--space-profile-end) var(--space-scale-4) 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); text-wrap: pretty; }
+.taste-profile-end b { font-weight: 600; color: var(--color-label-primary); }
+
+/* Are the predictions getting better. */
+.taste-trend-head { display: grid; grid-template-columns: var(--size-trend-glyph-disc) minmax(0, 1fr); align-items: center; column-gap: var(--space-scale-12); }
+.taste-trend-glyph { display: grid; place-items: center; width: var(--size-trend-glyph-disc); height: var(--size-trend-glyph-disc); border-radius: var(--radius-capsule); background: color-mix(in srgb, var(--color-stat-agents) 16%, transparent); color: var(--color-stat-agents); }
+.taste-trend-glyph svg { width: var(--size-trend-glyph); height: var(--size-trend-glyph); }
+.taste-trend-title { margin: 0; font: var(--type-title3); letter-spacing: var(--type-title3-tracking); }
+.taste-trend-sub { margin: 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-trend-under { margin-top: var(--space-scale-6); }
+.taste-trend-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-scale-8); margin-top: var(--space-scale-14); }
+.taste-trend-cell { min-width: 0; padding: var(--space-row-padding-y) var(--space-scale-10) var(--space-scale-8); border-radius: var(--radius-trend-cell); background: var(--color-fill-default); }
+.taste-trend-cell small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-trend-cell b { display: block; font: var(--type-trend-cell); letter-spacing: var(--type-trend-cell-tracking); font-variant-numeric: tabular-nums; color: var(--color-label-secondary); }
+.taste-trend-cell.is-now { background: color-mix(in srgb, var(--color-stat-agents) 14%, transparent); }
+.taste-trend-cell.is-now small { color: var(--color-label-primary); }
+.taste-trend-cell.is-now b { color: var(--color-stat-agents); }
+.taste-trend-line { margin: var(--space-scale-10) 0 0; font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); text-wrap: pretty; }
+.taste-trend-line + .taste-trend-line { margin-top: var(--space-scale-6); color: var(--color-label-secondary); }
+.taste-profile-chart { display: block; width: 100%; height: var(--size-trend-chart); margin-top: var(--space-scale-12); overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: default; }
+.taste-profile-chart .is-grid { stroke: var(--color-separator-default); opacity: .6; }
+.taste-profile-chart .is-axis { font: var(--type-footnote); fill: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.taste-profile-chart .is-blind { fill: none; stroke: var(--color-label-secondary); stroke-dasharray: .1 4.5; stroke-linecap: round; }
+.taste-profile-chart .is-close-line, .taste-profile-chart .is-exact-line { fill: none; stroke: var(--color-stat-agents); stroke-linejoin: round; stroke-linecap: round; }
+.taste-profile-chart .is-close-line { opacity: .36; }
+.taste-profile-chart .is-close-dot { fill: var(--color-stat-agents); opacity: .3; }
+.taste-profile-chart .is-exact-dot { fill: var(--color-stat-agents); opacity: .5; }
+.taste-profile-chart .is-band { fill: var(--color-stat-agents); opacity: .18; }
+.taste-profile-chart .is-next-line { fill: none; stroke: var(--color-stat-agents); stroke-dasharray: .1 5; stroke-linecap: round; opacity: .7; }
+.taste-profile-chart .is-next-mid { fill: var(--color-bg-grouped); stroke: var(--color-stat-agents); }
+.taste-profile-chart .is-pick line { stroke: var(--color-label-primary); opacity: .3; }
+.taste-profile-chart .is-pick rect { fill: var(--color-label-primary); opacity: .1; }
+.taste-profile-chart .is-pick circle { stroke: var(--color-bg-grouped); fill: var(--color-stat-agents); }
+.taste-profile-chart .is-pick circle.is-close { fill: color-mix(in srgb, var(--color-stat-agents) 45%, var(--color-bg-grouped)); }
+.taste-profile.is-open .taste-profile-chart .is-close-line, .taste-profile.is-open .taste-profile-chart .is-exact-line { animation: taste-trend-draw var(--motion-duration-trend-draw) var(--motion-easing-standard) both; }
+@keyframes taste-trend-draw { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 100; } }
+.taste-trend-caption { min-height: var(--size-trend-caption); margin: var(--space-scale-4) 0 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.taste-trend-caption b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--color-label-primary); }
+.taste-trend-key { display: grid; gap: var(--space-snug); margin-top: var(--space-scale-10); padding-top: var(--space-list-row-padding-y); border-top: var(--size-hairline) solid var(--color-separator-default); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.taste-trend-key div { display: grid; grid-template-columns: var(--size-trend-key-mark) minmax(0, 1fr); align-items: baseline; column-gap: var(--space-scale-8); }
+.taste-trend-key b { font-weight: 600; color: var(--color-label-primary); }
+.taste-trend-key i { align-self: center; justify-self: center; display: block; width: var(--size-profile-legend-dot); height: var(--size-profile-legend-dot); border-radius: var(--radius-capsule); background: var(--color-stat-agents); }
+.taste-trend-key .is-close i { opacity: .4; }
+.taste-trend-key .is-blind i { width: var(--size-trend-key-line); height: 0; border-radius: 0; background: none; border-top: var(--size-trend-key-dots) dotted var(--color-label-secondary); }
+.taste-trend-key .is-next i { width: var(--size-trend-key-band-w); height: var(--size-trend-key-band-h); border-radius: var(--radius-trend-key-band); background: color-mix(in srgb, var(--color-stat-agents) 20%, transparent); }
+.taste-trend-next { display: grid; grid-template-columns: var(--size-trend-next-figure) minmax(0, 1fr); align-items: center; column-gap: var(--space-scale-12); }
+.taste-trend-next + .taste-trend-next { margin-top: var(--space-scale-12); padding-top: var(--space-scale-12); border-top: var(--size-hairline) solid var(--color-separator-default); }
+.taste-trend-next > b { font: var(--type-stat-figure); letter-spacing: var(--type-stat-figure-tracking); font-variant-numeric: tabular-nums; color: var(--color-stat-agents); }
+.taste-trend-next.is-close > b { color: color-mix(in srgb, var(--color-stat-agents) 62%, var(--color-label-secondary)); }
+.taste-trend-next p { margin: 0; font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); text-wrap: pretty; }
+.taste-trend-next p.taste-trend-next-sub { margin-top: 1px; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .taste-profile.is-open .taste-profile-ring circle, .taste-profile.is-open .taste-profile-chart polyline { animation: none; }
+}

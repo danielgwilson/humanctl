@@ -1,0 +1,7 @@
+{
+  "name": "humanctl",
+  "homepage": "x",
+  "items": [
+    { "name": "card", "type": "registry:nope", "title": "Card", "description": "d", "registryDependencies": ["ghost"], "files": [] }
+  ]
+}

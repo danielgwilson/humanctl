@@ -1,27 +1,33 @@
 {
   "name": "humanctl",
   "version": "0.21.0",
-  "description": "A control plane for the human bottleneck.",
+  "description": "A feed for your agents. Post results, answer questions and vote on boards from your phone or laptop.",
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "npm@11.6.2",
+  "packageManager": "npm@11.12.1",
   "bin": {
-    "humanctl": "dist/bin/humanctl.js"
+    "humanctl": "dist/bin/humanctl.mjs",
+    "humanctl-server": "dist/bin/humanctl-server.mjs"
   },
   "files": [
     ".agents/skills/humanctl/SKILL.md",
     ".agents/skills/humanctl/agents/openai.yaml",
-    "dist/bin/humanctl.js",
+    "dist/bin/humanctl.mjs",
+    "dist/bin/humanctl-server.mjs",
+    "dist/bin/files.js",
     "dist/lib/commands.js",
     "dist/lib/pulse.js",
+    "dist/runtime",
+    "examples",
+    "docs/readme-banner.png",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build && npm run build:lib",
-    "build:lib": "tsup",
+    "build": "npm run build:site",
+    "build:lib": "tsup && node scripts/build-runtime.mjs",
     "typecheck": "tsc -p tsconfig.backend.json --noEmit",
     "start": "next start",
     "lint": "eslint .",
@@ -29,16 +35,31 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "leak:scan": "node scripts/leak-scan.mjs --repo",
     "leak:selftest": "node scripts/leak-scan.mjs --selftest",
-    "publish:check": "npm publish --dry-run --provenance --access public --foreground-scripts --json",
+    "publish:check": "node scripts/pack-release.mjs",
     "prepublishOnly": "npm run package:check",
-    "cli:init": "node ./dist/bin/humanctl.js init .",
-    "cli:status": "node ./dist/bin/humanctl.js status .",
+    "cli:init": "node ./dist/bin/humanctl.mjs files init .",
+    "cli:status": "node ./dist/bin/humanctl.mjs files status .",
     "pulse:selftest": "tsx lib/pulse.selftest.ts",
     "reader:selftest": "tsx lib/reader.selftest.ts",
     "commands:selftest": "tsx lib/commands.selftest.ts",
     "quota:selftest": "tsx lib/claude-quota.selftest.ts",
     "span:selftest": "tsx lib/span.selftest.ts",
-    "sessions:table": "tsx lib/sessions.ts"
+    "sessions:table": "tsx lib/sessions.ts",
+    "build:site": "next build",
+    "app:install": "npm ci --prefix product --no-audit --no-fund",
+    "app:check": "npm run gates --prefix product",
+    "app:test": "npm test --prefix product",
+    "legacy:test": "npm run pulse:selftest && npm run reader:selftest && npm run commands:selftest && npm run quota:selftest && npm run span:selftest",
+    "guides:write": "node scripts/sync-guides.mjs --write",
+    "guides:check": "node scripts/sync-guides.mjs",
+    "examples:test": "node --test scripts/examples.test.mjs",
+    "kit:test": "node scripts/test-kit.mjs",
+    "phone:check": "node scripts/phone-check.mjs",
+    "upgrade:check": "node scripts/upgrade-check.mjs",
+    "runtime:check": "node scripts/runtime-check.mjs",
+    "privacy:check": "node scripts/privacy-check.mjs",
+    "site:check": "node scripts/site-check.mjs",
+    "check": "npm run leak:selftest && npm run leak:scan && bash scripts/secret-scan.sh && npm run guides:check && npm run examples:test && npm run lint && npm run typecheck && npm run app:check"
   },
   "homepage": "https://humanctl.com",
   "repository": {
@@ -65,14 +86,32 @@
     "@types/node": "25.5.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.1",
     "fumadocs-core": "16.19.11",
-    "next": "16.1.6",
+    "next": "16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tsup": "^8.5.1",
     "tsx": "^4.23.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@hono/zod-openapi": "1.6.3",
+    "chalk": "6.0.1",
+    "commander": "15.1.0",
+    "hono": "4.13.23",
+    "ora": "10.0.0",
+    "playwright-core": "1.63.0",
+    "qr": "0.7.2",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "tsup": {
+      "esbuild": "$esbuild"
+    }
   }
 }

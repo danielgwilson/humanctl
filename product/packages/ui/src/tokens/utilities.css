@@ -1,0 +1,76 @@
+/* Shared look utilities that Tailwind cannot spell from tokens alone. Each reads tokens only. */
+
+/* The squircle corner today's page draws on tiles, blocks, buttons and toasts (lib/hub-page.ts:101).
+   Browsers without corner-shape keep the plain radius. */
+@utility squircle { corner-shape: var(--radius-corner-shape); }
+
+/* Hairlines: a 1px line scaled to half, in the separator color (lib/hub-page.ts:103, :122, :150).
+   hairline-t draws on the top edge, hairline-b on the bottom; hairline-start-* and hairline-end-* set the insets.
+   The element needs a position (relative, absolute or fixed). */
+@utility hairline-t {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--hairline-start, 0px);
+    right: var(--hairline-end, 0px);
+    height: 1px;
+    transform: scaleY(.5);
+    transform-origin: 0 0;
+    background: var(--color-separator-default);
+    pointer-events: none;
+  }
+}
+@utility hairline-b {
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: var(--hairline-start, 0px);
+    right: var(--hairline-end, 0px);
+    height: 1px;
+    transform: scaleY(.5);
+    transform-origin: 0 100%;
+    background: var(--color-separator-default);
+    pointer-events: none;
+  }
+}
+@utility hairline-start-* { --hairline-start: --value(--spacing-*); }
+@utility hairline-end-* { --hairline-end: --value(--spacing-*); }
+
+/* The glass material: the tab bar, the reaction picker, the search button (lib/hub-page.ts:232-233). */
+@utility glass {
+  background: var(--color-material-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+}
+/* The round glass over a picture (board.template.html:556, :821). */
+@utility glass-media {
+  background: var(--color-fill-media-glass);
+  -webkit-backdrop-filter: var(--blur-media-glass);
+  backdrop-filter: var(--blur-media-glass);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-fill-media-glass-edge);
+}
+
+/* Hover only where a mouse is: today's page guards hover rules with (hover: hover) and (pointer: fine). */
+@custom-variant pointer-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @slot; }
+  }
+}
+
+/* The safe areas of a phone with a notch or a home bar. */
+@utility pt-safe-top { padding-top: env(safe-area-inset-top, 0px); }
+@utility pb-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* A scroller with no visible bar (lib/hub-shots-page.ts:54, board.template.html:813). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* A hairline edge drawn inside a picture, so a dark capture does not run into the page (lib/hub-page.ts:148). */
+@utility edge-hairline {
+  outline: var(--size-hairline) solid var(--color-separator-default);
+  outline-offset: calc(-1 * var(--size-hairline));
+}

@@ -1,0 +1,5 @@
+/* Selection actions replace the bottom tab bar. Dim disabled buttons. */
+.select-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-popover); max-width: var(--size-pin-note-max); margin: 0 auto; padding: var(--space-scale-4) var(--space-scale-14) calc(var(--space-scale-4) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg-sheet); border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: var(--shadow-pin-note); }
+.select-bar-top, .select-bar-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-scale-8); }
+.select-bar-button { flex: none; min-height: var(--size-tap-target); padding-inline: var(--space-scale-6); }
+.select-bar-button:disabled { opacity: .4; }

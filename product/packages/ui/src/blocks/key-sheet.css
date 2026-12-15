@@ -1,0 +1,35 @@
+/* The key sheet (lib/hub-palette-page.ts:46-56): a glass panel at the bottom left, two columns. */
+.key-sheet {
+  z-index: var(--z-keys);
+  left: var(--space-scale-16);
+  bottom: var(--space-scale-16);
+  width: var(--size-key-sheet);
+  max-width: calc(100vw - 2 * var(--space-scale-16));
+  max-height: calc(100vh - 2 * var(--space-scale-16));
+  overflow-y: auto;
+  border-radius: var(--radius-key-sheet);
+  padding: var(--space-scale-14) var(--space-key-sheet-x) var(--space-scale-12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-key-sheet-gap);
+  background: var(--color-material-glass-dense);
+  -webkit-backdrop-filter: var(--blur-glass-dense);
+  backdrop-filter: var(--blur-glass-dense);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: scale(.6);
+  transform-origin: 0 100%;
+  transition: transform var(--motion-duration-panel) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-ease-out), visibility 0s var(--motion-easing-linear) var(--motion-duration-panel);
+}
+.key-sheet.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: none;
+  transition: transform var(--motion-duration-panel) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+.key-sheet.by-key { transition: none; }
+.key-sheet-group + .key-sheet-group { margin-top: var(--space-scale-12); }
+.key-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-scale-12); min-height: var(--size-key-sheet-row); }

@@ -1,0 +1,12 @@
+/* Reuse the feed’s reply divider and bubble. Include marker numbers for pins and Edit and Delete below each comment. */
+.card-comments { margin-top: var(--space-scale-14); }
+.card-comments-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-tap-target); }
+.card-comments-pin { display: inline-flex; align-items: center; gap: var(--space-scale-4); min-height: var(--size-tap-target); }
+.card-comments .reply-thread-rule { margin-inline: 0; }
+.card-comment-line { display: inline-flex; align-items: center; gap: var(--space-scale-8); margin-top: var(--space-scale-4); }
+.card-comment-n { width: var(--size-pin); height: var(--size-pin); border-radius: var(--radius-capsule); display: grid; place-items: center; background: var(--color-tint-fill); color: var(--color-tint-on); font: var(--type-badge); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.card-comment-act { min-height: var(--size-tap-target); min-width: var(--size-tap-target); padding-inline: var(--space-scale-4); color: var(--color-label-secondary); }
+.card-comments-kbd { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card-comments-kbd { display: inline-block; padding: 0 var(--space-scale-6); border-radius: var(--radius-kbd); background: var(--color-fill-default); color: var(--color-label-secondary); font: var(--type-footnote-emphasized); }
+}

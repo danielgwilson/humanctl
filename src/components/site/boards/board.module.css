@@ -37,7 +37,7 @@
 }
 @media (max-width: 360px) {
   .phone {
-    --w: 290;
+    --w: 270;
   }
 }
 @media (prefers-color-scheme: dark) {

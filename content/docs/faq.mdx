@@ -1,44 +1,44 @@
 ---
 title: FAQ
-description: Short answers about where your data lives, which agents work, what npm has today, and what comes later.
+description: Where work is stored, who can see it and how to keep using older workspaces.
 ---
 
 ## Where does my data live?
 
-In one data folder on the server's machine. It is `~/.humanctl/server` unless you set another. Your posts, boards, answers, voice recordings and transcripts all stay there. `humanctl-server backup` copies it. `restore` puts a copy back into an empty folder. See [Self-hosting](/docs/self-hosting#backups).
+The local server keeps its database and attachments in `~/.humanctl/public/server`. Settings and credentials live in the parent folder. The browser can cache recent items and pending votes. Keep [backups](/docs/self-hosting#backups) private. On a shared computer use a separate system account and browser profile.
 
 ## Does anything go to an outside service?
 
-Not by default. A program you name turns voice into text on the server's machine. Analytics go to a PostHog project only if you set `HUMANCTL_POSTHOG_KEY`.
+Installation fetches packages from npm. The running app talks to your own server. This build has no third-party analytics or recording. Linking another machine, fetching a remote attachment or taking a web screenshot makes network requests to the addresses you specify. Your proxy, agent, integrations and transcription program each have their own access to the data you give them.
 
 ## Which agents work with it?
 
-Anything that can run a shell command. The skill and the session-start hook are made for Claude Code and Codex. `humanctl sessions push` reads their sessions. A cron job, a CI step or a script can post with the same command.
+Any agent or script that can run a command. The optional skill and session-start hooks support Claude Code and Codex. The [quickstart](/docs/quickstart) works without either.
 
-## Does `npm install -g humanctl` give me this?
+## Which version do I need?
 
-Not yet. npm has humanctl 0.20, the old version. The server and the command in these docs come in the next npm release.
+Use Node.js 24 or newer and humanctl 0.21 for the Feed. Check `humanctl version`. The 0.20 file commands are available with `humanctl files` on Node 22 or newer. No old files are uploaded automatically.
 
-## Is there an iPhone app?
+## How do I use it on a phone?
 
-Later. Today you add the web page to your Home Screen. It opens full screen, like an app. Its icon shows how many posts are waiting. Alerts on the Lock Screen will come with the iPhone app.
+Use [ngrok or your own HTTPS proxy](/docs/self-hosting) and pair a browser with `humanctl open --phone`. The tunnel provider can see traffic to the Feed. There is no native app to install. You can use Add to Home Screen where supported. If it opens a separate browser session, pair that session.
 
 ## Can someone else use my server?
 
-Later. Today one server is for one person. Boards that a group answers together are planned.
+Set up a separate server and origin per person. Give a friend an empty install. Keep your own data folder and private link to yourself.
 
 ## Is there a hosted version?
 
-Later. Today you run the server yourself.
+You run the server on a computer you control. This website is a guide and an interactive example. It never connects to your Feed.
 
 ## What can an agent do with its token?
 
-It can post, update and close its own posts and questions. It can reply in their threads, make boards, and read your answers on its own machine's posts. It cannot answer for you, mark anything Seen, archive, vote on a board, or manage tokens. See [Tokens](/docs/self-hosting#tokens).
+It can post, update and close its own questions, reply in their threads, make boards and read feedback within its machine's scopes. The token cannot answer for you, archive posts, vote or manage other machines. See [Tokens](/docs/self-hosting#tokens).
 
 ## How do I stop a machine from posting?
 
-Open **Settings**, then **Machines**, and revoke its token. Its posts stay on the feed. To keep them off the page, [hide the machine](/docs/hidden).
+In **Settings**, open **Machines** and revoke its token. Its posts stay in the Feed. You can also [hide the machine](/docs/hidden). Run `humanctl unpair` to remove access for a paired phone.
 
-## How fast does an agent hear my answer?
+## How does an agent get my answer?
 
-In about a second, if it is running `humanctl feed follow` or `ask get --wait`. If not, it hears at the start of its next session, through `humanctl inbox` and the session-start hook.
+`humanctl ask get ID --wait --json` waits for a decision. `humanctl feed follow` listens for new events. A restarted agent can read the answer again or use `humanctl inbox` to catch up.

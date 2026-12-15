@@ -1,0 +1,44 @@
+/* The handoff at the end of a stint (lib/hub-run-host.ts:72-123 at the reference). */
+/* Where the end screen sits (.board-end): the board's column, its own scroll; the handoff centered in it. */
+.run-handoff { flex: 1 1 auto; min-height: 0; margin: var(--space-scale-12) var(--space-gutter) 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; color: var(--color-label-primary); }
+.run-handoff::-webkit-scrollbar { display: none; }
+@variant tablet { .run-handoff { width: var(--board-column); max-width: calc(100% - 2 * var(--space-gutter)); margin: var(--space-scale-16) auto 0; } }
+.run-handoff-in { display: flex; flex-direction: column; justify-content: center; min-height: 100%; padding: var(--space-scale-8) 0 var(--space-scale-16); text-align: left; }
+.run-handoff-done { display: grid; grid-template-columns: var(--size-run-check) minmax(0, 1fr); column-gap: var(--space-scale-10); align-items: center; margin: 0 0 var(--space-run-done); }
+.run-handoff-done > * { grid-column: 2; }
+.run-handoff-check { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: var(--size-run-check); height: var(--size-run-check); border-radius: var(--radius-capsule); background: color-mix(in srgb, var(--color-tint-text) 14%, transparent); color: var(--color-tint-text); }
+.run-handoff-check-g { width: var(--size-glyph-small); height: var(--size-glyph-small); }
+.run-handoff-done b { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); }
+.run-handoff-sub { display: block; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.run-handoff-h { margin: 0 0 var(--space-scale-10); font: var(--type-title1); letter-spacing: var(--type-title1-tracking); }
+.run-handoff-body { min-width: 0; }
+.run-handoff-card { display: grid; grid-template-columns: var(--size-run-tile) minmax(0, 1fr); column-gap: var(--space-scale-14); align-items: start; min-height: var(--size-run-card); padding: var(--space-scale-16); border-radius: var(--radius-card); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); }
+.run-handoff-card.is-wait { visibility: hidden; }
+.run-handoff-card [data-slot="avatar-tile"] { width: var(--size-run-tile); height: var(--size-run-tile); }
+.run-handoff-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: var(--type-title3); letter-spacing: var(--type-title3-tracking); }
+.run-handoff-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-top: var(--space-tight); font: var(--type-body); letter-spacing: var(--type-body-tracking); }
+.run-handoff-n { display: block; margin-top: var(--space-scale-4); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); font-style: normal; color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.run-handoff-then { min-height: var(--size-day-month-row); margin: var(--space-scale-10) var(--space-scale-4) 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.run-handoff-then:first-child { margin: 0 var(--space-scale-4) var(--space-scale-10); }
+.run-handoff-p { margin: 0 0 var(--space-scale-4); font: var(--type-body); letter-spacing: var(--type-body-tracking); color: var(--color-label-secondary); }
+.run-handoff-act { display: grid; gap: var(--space-scale-8); margin-top: var(--space-scale-24); }
+.run-handoff-kbd { display: none; margin-left: var(--space-scale-8); padding: 0 var(--space-scale-6); border-radius: var(--radius-kbd); background: var(--color-run-kbd); font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); }
+@media (hover: hover) and (pointer: fine) { .run-handoff-kbd { display: inline-block; } }
+.run-handoff-alt { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--size-tap-target); padding: 0 var(--space-scale-16); border-radius: var(--radius-control); font: var(--type-body); letter-spacing: var(--type-body-tracking); color: var(--color-tint-text); -webkit-tap-highlight-color: transparent; transition: transform var(--motion-duration-press) var(--motion-easing-ease-out), opacity var(--motion-duration-press) var(--motion-easing-ease-out); }
+.run-handoff-alt:active { transform: scale(var(--number-press-scale)); opacity: var(--number-press-opacity); }
+.run-handoff-alt:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: calc(-1 * var(--size-focus-ring)); }
+.run-handoff-alt + .run-handoff-alt { margin-top: calc(-1 * var(--space-scale-8)); }
+/* Three beats: what was done, what is next, the button. Once per handoff. */
+.run-handoff-in.is-in > * { animation: run-handoff-rise var(--motion-duration-run-rise) var(--motion-easing-standard) both; animation-delay: calc(var(--i, 0) * var(--motion-stagger-run-rise)); }
+.run-handoff-in.is-in .run-handoff-check-g path { animation: run-handoff-draw var(--motion-duration-streak-check) var(--motion-easing-ease-out) var(--motion-delay-run-check) both; }
+@keyframes run-handoff-rise { from { opacity: 0; transform: translate3d(0, var(--space-scale-14), 0); } }
+@keyframes run-handoff-draw { from { stroke-dasharray: 0 30; } to { stroke-dasharray: 30 30; } }
+@media (prefers-reduced-motion: reduce) { .run-handoff-in.is-in > *, .run-handoff-in.is-in .run-handoff-check-g path { animation: none; } }
+/* "Open by itself" counting down (lib/hub-run-host.ts:101-104, :120, :124): the button turns plain and a tint fills it
+   from the left over the time left; the label and key cap sit over the fill. Reduce Motion hides the fill; the count
+   still reads "Opening in N". */
+.run-handoff-act.is-auto .run-handoff-label, .run-handoff-act.is-auto .run-handoff-kbd { position: relative; }
+.run-handoff-act.is-auto .run-handoff-kbd { background: var(--color-fill-default); }
+.run-handoff-bar { position: absolute; inset: 0; transform-origin: 0 50%; background: color-mix(in srgb, var(--color-tint-fill) 28%, transparent); animation-name: run-handoff-fill; animation-timing-function: var(--motion-easing-linear); animation-fill-mode: both; }
+@keyframes run-handoff-fill { from { transform: scaleX(var(--from, 0)); } }
+@media (prefers-reduced-motion: reduce) { .run-handoff-bar { display: none; } }

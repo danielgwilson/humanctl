@@ -1,0 +1,494 @@
+/* Additional UI values beyond tokens.css. Keep them here so the token checks can validate both sources.
+   Alias existing tokens where possible. Each entry documents where its value comes from. */
+:root {
+  /* Reuse names for shared glyph sizes, strokes, gaps and offsets. */
+  --size-glyph-mini: 14px;               /* .row.page .g.ch, .tl-tag .g, .df-more .g: lib/hub-page.ts:159, lib/hub-tools-page.ts:67, lib/hub-diff-page.ts:61 */
+  --size-glyph-compact: 18px;            /* .seen-b .g, .pd-sh-v button .g, .f-z .g: lib/hub-page.ts:213; board.template.html:857, :559 */
+  --size-glyph-large: 24px;              /* .tl-bar-more .g, .mic .g, .f-i: lib/hub-tools-page.ts:79, lib/hub-voice-page.ts:22; board.template.html:549 */
+  --size-stroke-strong: 3px;             /* .post:focus-visible bar, .dk .wash::after edge: lib/hub-page.ts:123; board.template.html:568 */
+  --size-header-button: 36px;            /* .ed-b, .ed-eye, lib/hub-appearance-page.ts:172 */
+  --size-header-dot: 10px;               /* .eye-dot, lib/hub-hidden-page.ts:57 */
+  --size-glyph-header: 21px;             /* .ed-b .g, lib/hub-appearance-page.ts:175 */
+  --size-glyph-tick: 15px;               /* .pd-cl .ok.in, a tick inside a line of Results: board.template.html:774 */
+  --size-glyph-small: 16px;              /* .mach .g, .settled .g, .pd-close .g: lib/hub-page.ts:136, :142; board.template.html:807 */
+  --size-glyph-row: 20px;                /* .row.page .g, .disc .g: lib/hub-page.ts:158, :184 */
+  --size-close-disc: 30px;               /* .pd-close::before, board.template.html:806 */
+  --size-zoom-button: 32px;              /* .sh-zb, board.template.html:822 */
+  --size-foot-button: var(--size-row-compact); /* .rx-add, .tl-bk, .tl-more are 40 wide: lib/hub-page.ts:191, lib/hub-tools-page.ts:70 */
+  --size-unread-dot: 12px;               /* .dot on the tile's corner, lib/hub-dot-page.ts:30 */
+  --size-unread-dot-ring: 2.5px;         /* lib/hub-dot-page.ts:30 */
+  --size-session-dot: 7px;               /* Session status dot in the machine list */
+  --size-voice-play: 34px;               /* .vo-b, lib/hub-voice-page.ts:47 */
+  --size-voice-wave: 192px;              /* .vo-w flex basis, lib/hub-voice-page.ts:50 */
+  --size-voice-wave-min: 60px;           /* .vo-w min-width, lib/hub-voice-page.ts:50 */
+  --size-voice-time: 34px;               /* .vo time.vo-d min-width, lib/hub-voice-page.ts:54 */
+  --size-recording-dot: 10px;            /* .vx-dot, lib/hub-voice-page.ts:36 */
+  --size-recording-wave-h: 28px;         /* .vx-w, lib/hub-voice-page.ts:41 */
+  --size-recording-bar: 3px;             /* a level bar, voDraw: lib/hub-voice-page.ts:190 */
+  --size-recording-clock: 36px;          /* .vx time min-width, lib/hub-voice-page.ts:40 */
+  --size-recording-bin: 36px;            /* .vx-x, lib/hub-voice-page.ts:33 */
+  --size-talk-button: 32px;              /* .hc-talk height and min-width, lib/hub-talk-page.ts:32 */
+  --size-talk-dot: 9px;                  /* .hc-talk i, lib/hub-talk-page.ts:34 */
+  --size-badge: 18px;                    /* .bdg height, lib/hub-page.ts:237 */
+  --size-segment-tall: 38px;             /* .fs-scopes button, lib/hub-search-page.ts:84 */
+  --size-segment-regular: 36px;          /* .sg-seg button min-height, lib/hub-settings-page.ts:172 */
+  --space-segment-inset-regular: 2px;          /* .sg-seg padding and the thumb's inset, :170-171 */
+  --radius-segment-track-regular: 10px;  /* .sg-seg, :170 */
+  --radius-segment-regular: 8px;         /* .sg-seg button and its thumb, :171-172 */
+  --size-reply-field: 140px;             /* reply textarea max height, lib/hub-page.ts:217 */
+  --size-note-field: 120px;              /* .pd-note max height, board.template.html:849 */
+  --size-shot-open: 460px;               /* .shot max height, lib/hub-page.ts:145 */
+  --size-media-set-cap: 320px;           /* .set --cap, lib/hub-shots-page.ts:51 */
+  --size-media-set-cap-open: 520px;      /* .d-op .set --cap, lib/hub-shots-page.ts:52 */
+  --size-media-set-cap-pages: 420px;     /* .post .set.pg --cap, lib/hub-shots-page.ts:64 */
+  --size-chart-plot: 148px;              /* .plot height, lib/hub-blocks-page.ts:24 */
+  --size-chart-tick-line: 16px;          /* .gl em line height, lib/hub-blocks-page.ts:26 */
+  --size-diff-line: 19px;                /* .dl, lib/hub-diff-page.ts:45 */
+  --size-diff-number: 40px;              /* .dl[data-n]::after, lib/hub-diff-page.ts:61 */
+  --size-reaction: 30px;                 /* .rx, lib/hub-page.ts:187 */
+  --size-back-label: 5.5em;              /* .pd-back span, board.template.html:475 */
+  --size-machine-label: 56%;             /* .mach max width, lib/hub-identity-page.ts:39 */
+  --size-underline: 1.5px;               /* .who-p:hover, lib/hub-identity-page.ts:60 */
+  --size-feed-bottom: 112px;             /* main bottom padding, lib/hub-page.ts:111 */
+  --size-feed-fade: 90px;                /* body::after, lib/hub-page.ts:228 */
+  --size-nav-bar-board: 52px;             /* .pd-nav from 600 px, lib/hub-taste-host.ts:114 */
+  --size-board-progress: 3px;             /* .pd-bar, board.template.html:481 */
+  --size-board-answer: 56px;              /* .pd-sh-v button, board.template.html:852 */
+  --size-board-controls-last: 18px;                /* .pd-last, board.template.html:595 */
+  --size-board-glyph-large: 32px;         /* .pd-ctl .l .g, board.template.html:609 */
+  --size-board-control-four: 60px;        /* .pd.is-four .pd-ctl .l, board.template.html:616 */
+  --size-board-glyph-four: 30px;          /* board.template.html:617 */
+  --size-key-cap: 20px;                  /* legend key caps, lib/hub-taste-host.ts:199 */
+  --size-answer-badge: 120px;            /* .dk .bd, board.template.html:572 */
+  --size-answer-badge-wide: 220px;       /* .dk .bd-up b, board.template.html:586 */
+  --size-answer-glyph: 36px;             /* .dk .bd-c .g, board.template.html:582 */
+  --size-sheet-grip: 28px;               /* .pd-grip, board.template.html:802 */
+  --size-sheet-grip-width: 36px;         /* .pd-grip::before, board.template.html:803 */
+  --size-sheet-grip-height: 5px;         /* board.template.html:803 */
+  --size-progress: 6px;                  /* .segs i, .meter, lib/hub-page.ts:165, :169 */
+  --size-board-row: 64px;                /* .dk-row min height, lib/hub-taste-page.ts:16 */
+  --size-set-nav: 32px;                  /* .set-nav, lib/hub-shots-page.ts:75 */
+  --size-viewer-nav: 40px;               /* .viewer .set-nav, lib/hub-shots-page.ts:96 */
+  --size-viewer-dots: 20px;              /* .vw-dots height, lib/hub-shots-page.ts:92 */
+  --size-page-preview: 220px;            /* .att-p, lib/hub-viewer-page.ts:22 */
+  --size-new-pill: 36px;                 /* .newpill height, lib/hub-arrive-page.ts:24 */
+  --size-tapback-emoji: 25px;            /* .tapback button font size, lib/hub-page.ts:196 */
+  --size-menu: 268px;                    /* .tl-menu width, lib/hub-tools-page.ts:100 */
+  --size-fold: 48px;                     /* .tl-fold min height, lib/hub-tools-page.ts:84 */
+  --size-toast-max: 420px;               /* .toast max width, lib/hub-page.ts:262 */
+  /* Spacing */
+  --space-talk-x: 7px;                   /* .hc-talk padding, lib/hub-talk-page.ts:32 */
+  --space-talk-on-start: 9px;            /* .hc-talk[aria-pressed="true"] padding-left, lib/hub-talk-page.ts:36 */
+  --space-recording-bar-gap: 2px;        /* a level bar every 5 px, voDraw: lib/hub-voice-page.ts:188-190 */
+  --space-tight: 3px;                    /* .fs-scopes padding, .rx gap, .segs gap, .call and .dh padding: lib/hub-search-page.ts:82, lib/hub-page.ts:187, :164, lib/hub-blocks-page.ts:31 */
+  --space-nudge: 3px;                    /* .mach .g drop, .who-p tap padding, .gl em offset: lib/hub-page.ts:136, lib/hub-identity-page.ts:48, lib/hub-blocks-page.ts:26 */
+  --space-snug: 5px;                     /* .bdg padding, .fs-scopes b margin, the who line's dot, .chart --gap: lib/hub-page.ts:237, lib/hub-search-page.ts:90, lib/hub-page.ts:135, lib/hub-blocks-page.ts:29 */
+  --space-title-count: 13px;             /* .ed-d button tap padding, lib/hub-identity-page.ts:62 */
+  --space-settle-rise: 10px;             /* #list.nw-in rises from 10 px below, lib/hub-identity-page.ts:68 */
+  --space-toast-bottom: 96px;            /* .toast bottom over the tab bar, lib/hub-page.ts:262 */
+  --space-toast-bottom-raised: 150px;    /* html.locked .toast, over an open post's strip, lib/hub-page.ts:265 */
+  --space-toast-start: 18px;             /* .toast padding left, lib/hub-page.ts:262 */
+  --space-list-more-x: 18px;             /* .lw-end button padding, lib/hub-list-page.ts:40 */
+  --space-dot-left: 46px;                /* .dot, lib/hub-dot-page.ts:30 */
+  --space-dot-top: 9px;                  /* lib/hub-dot-page.ts:30 */
+  --space-tile-tap-x: 5px;               /* .tile-b::after, lib/hub-identity-page.ts:52 */
+  --space-foot-end: 9px;                 /* .tl-more margin, lib/hub-tools-page.ts:74 */
+  --space-reaction-x: 9px;               /* .rx, lib/hub-page.ts:187 */
+  --space-hit-reaction: 7px;             /* a 30 px chip reaches 44 px tall to a finger, and the first chip 44 wide */             /* .rx, lib/hub-page.ts:187 */
+  --space-arrive-drop: 18px;             /* a new post slides down this far, lib/hub-page.ts:125 */
+  --space-new-pill-top: 54px;            /* .newpill top under the title bar, lib/hub-arrive-page.ts:24 */
+  --space-new-pill-x: 15px;              /* .newpill padding right; 11 px left, lib/hub-arrive-page.ts:24 */
+  --space-new-pill-start: 11px;
+  --space-new-pill-rise: 50px;           /* .newpill rests 50 px up while hidden, lib/hub-arrive-page.ts:27 */
+  --space-inline-title-rise: 5px;        /* .nav .nav-t, lib/hub-page.ts:109 */
+  --space-feed-fade-start: 26px;         /* body::after, lib/hub-page.ts:229 */
+  --space-chart-top: 26px;               /* .plot, lib/hub-blocks-page.ts:24 */
+  --space-chart-end: 30px;               /* .plot, lib/hub-blocks-page.ts:24 */
+  --space-chart-call: 36px;              /* .call, lib/hub-blocks-page.ts:31 */
+  --space-diff-gutter: 28px;             /* .dl, lib/hub-diff-page.ts:45 */
+  --space-diff-number: 48px;             /* .dl::before from 900 px, lib/hub-diff-page.ts:60 */
+  --space-media-dot-gap: 7px;            /* .set-dots, lib/hub-shots-page.ts:59 */
+  --space-panel-top: 18px;               /* .pd-sh-c in the panel, lib/hub-taste-host.ts:166 */
+  --space-end-next: 18px;                /* .hc-next margin and padding over the next round, lib/hub-taste-host.ts:191 */
+  --size-answer-letter-badge: 34px;      /* .dk .bd-c .gl, an A or B letter on the held card, board.template.html:584 */
+  --size-answer-letter-large: 28px;      /* .pd-ctl .l .gl, board.template.html:608 */
+  --size-answer-letter-small: 21px;      /* .pd-ctl .s .gl, board.template.html:608 */
+  --size-swatch: 22px;                   /* .pd .row i, a palette color in the drawer, board.template.html:841 */
+  --size-palette-strip: 28px;            /* .pd .sh-m .strip, the palette under the drawer's picture, board.template.html:832 */
+  --type-claim-fit-1: 600 24px/30px var(--font-family-display);   /* dFit's second size, board.template.html:3158 */
+  --type-claim-fit-1-tracking: .36px;
+  --type-claim-fit-2: 600 22px/28px var(--font-family-display);   /* board.template.html:3158 */
+  --type-claim-fit-2-tracking: .36px;
+  --type-claim-fit-3: 600 20px/25px var(--font-family-display);   /* board.template.html:3158 */
+  --type-claim-fit-3-tracking: .36px;
+  --type-claim-fit-4: 600 17px/22px var(--font-family-display);   /* board.template.html:3158 */
+  --type-claim-fit-4-tracking: .36px;
+  --size-stroke-mark: 1.5px;             /* .pd-grid i.near::after ring, board.template.html:673 */
+  --size-end-dot: 6px;                   /* .pd-grid i.miss::after, a prediction further off, board.template.html:672 */
+  --size-end-ring-mark: 8px;             /* .pd-grid i.near::after, one answer away, board.template.html:673 */
+  --size-end-key: 12px;                  /* .pd-key i, board.template.html:676 */
+  --size-end-ring: 54px;                 /* .pd-ring svg, board.template.html:687 */
+  --size-card-chip: 28px;                /* .dk .f-v, the answer a card holds, board.template.html:551 */
+  --space-card-chip-end: 11px;           /* .dk .f-v padding, board.template.html:551 */
+  --size-pin: 22px;                      /* .pin, board.template.html:886 */
+  --size-pin-note-n: 28px;               /* .pd-pin-n, board.template.html:913 */
+  --size-pin-note-max: 560px;            /* .pd-pin-in max-width, board.template.html:910 */
+  --size-pin-note-remove: 40px;          /* .pd-pin-x width, board.template.html:917 */
+  --space-sheet-panel-top: 60px;         /* lib/hub-taste-host.ts:162 */
+  --space-foot-on-media: 28px;           /* .dk .f-foot.on-m, board.template.html:511 */
+  --space-foot-on-tall: 96px;            /* board.template.html:525 */
+  --space-ambient-bleed: 40px;           /* .dk .amb, board.template.html:512 */
+  --space-board-row-bar: 7px;            /* .dk-p margin, lib/hub-taste-page.ts:25 */
+  /* Board tiles in the Taste grid */
+  --space-board-tiles-row: 18px;         /* Two tiles across on a phone, rows 18 px apart */
+  --space-board-tile-quad: 2px;          /* Gap between the four pictures */
+  --space-board-tile-line: 1px;          /* Count and date below the title */
+  --size-board-tile-icon: 44%;           /* Board icon at 44% of the tile width when there is no picture */
+  --color-bg-grouped-on-sheet: var(--color-bg-grouped);   /* grouped rows in the drawer: in dark the sheet is #2C2C2E too, so they take #3A3A3C (bg-raised) */
+  --size-board-tile-dot: .85em;          /* " · " between the count and the day under a tile */
+  --space-thread-rule: 18px;             /* .th-sep margin, lib/hub-page.ts:210 */
+  --space-viewer-dots-x: 9px;            /* .vw-dots padding, lib/hub-shots-page.ts:92 */
+  /* Colors derived from tokens */
+  --color-fill-hover: color-mix(in srgb, var(--color-fill-default) 45%, transparent);   /* .post:hover, lib/hub-page.ts:271 */
+  --color-tint-chip: color-mix(in srgb, var(--color-tint-text) 20%, transparent);       /* .rx.mine, lib/hub-page.ts:189 */
+  --color-tint-chip-edge: color-mix(in srgb, var(--color-tint-text) 45%, transparent);  /* lib/hub-page.ts:189 */
+  --color-media-shade-strong: rgba(0,0,0,.78);  /* .dk .f-foot.on-m, board.template.html:511 */
+  --color-media-shade: rgba(0,0,0,.55);         /* board.template.html:511 */
+  /* The viewer (lib/hub-viewer-page.ts, lib/hub-shots-page.ts): the same in light and dark, as today */
+  --color-viewer-page: #FFFFFF;                  /* .vw-f and .att-p ground, lib/hub-viewer-page.ts:22, :37 */
+  --color-viewer-dots: rgba(30,30,32,.55);       /* .vw-dots, lib/hub-shots-page.ts:92 */
+  --color-viewer-dot: rgba(255,255,255,.34);     /* .vw-dots .sd, lib/hub-shots-page.ts:94 */
+  --color-viewer-nav: rgba(60,60,64,.6);         /* .viewer .set-nav, lib/hub-shots-page.ts:96 */
+  --color-viewer-nav-edge: rgba(255,255,255,.18); /* lib/hub-shots-page.ts:96 */
+  --radius-viewer-dots: 10px;                    /* .vw-dots, lib/hub-shots-page.ts:92 */
+  --blur-viewer-bar: blur(20px);                 /* .viewer.img .vw-bar, lib/hub-viewer-page.ts:40 */
+  --blur-viewer-dots: blur(16px);                /* .vw-dots, lib/hub-shots-page.ts:92 */
+  --color-pin: #007AFF;                         /* .pin, the same blue in both themes, board.template.html:886 */
+  --color-pin-ring: rgba(0,122,255,.4);         /* .pin.is-on, board.template.html:891 */
+  --color-pin-halo: rgba(0,122,255,.2);         /* .pin.is-up::after, board.template.html:893 */
+  --shadow-pin: 0 0 0 2px #fff, 0 2px 8px rgba(0,0,0,.5);   /* .pin, board.template.html:886 */
+  --shadow-pin-on: 0 0 0 2px #fff, 0 0 0 6px var(--color-pin-ring), 0 2px 8px rgba(0,0,0,.5);   /* .pin.is-on, board.template.html:891 */
+  --shadow-pin-halo: inset 0 0 0 2px #fff, 0 0 0 1px rgba(0,0,0,.4);   /* .pin.is-up::after, board.template.html:893 */
+  --shadow-pin-note: 0 -6px 30px rgba(0,0,0,.24), 0 0 0 .5px var(--color-separator-default);   /* .pd-pin-in, board.template.html:911 */
+  --color-tint-pick: color-mix(in srgb, var(--color-tint-text) 24%, transparent); /* .tapback button[aria-pressed=true], lib/hub-page.ts:197 */
+  --color-menu-gap: color-mix(in srgb, var(--color-separator-default) 45%, transparent); /* .tl-gap, lib/hub-tools-page.ts:109 */
+  --size-ctx-menu: 180px;                        /* context menu min width, macOS menus run 150 to 220 */
+  --size-ctx-row: 28px;                          /* context menu row on a fine pointer (macOS: 22 to 28) */
+  --radius-ctx-menu: 8px;                        /* context menu corner, macOS 10 to 12 on a larger menu */
+  --radius-ctx-row: 5px;                         /* context menu row highlight */
+  --motion-duration-ctx-out: 80ms;               /* context menu close fade; open has none */
+  --radius-menu: 13px;                           /* .tl-menu, lib/hub-tools-page.ts:100 */
+  --radius-tapback: 30px;                        /* .tapback, lib/hub-page.ts:193 */
+  --blur-menu: blur(30px) saturate(1.8);         /* .tl-menu, lib/hub-tools-page.ts:100 */
+  --color-tint-lit: color-mix(in srgb, var(--color-tint-text) 10%, transparent); /* .post.lit, lib/hub-arrive-page.ts:22 */
+  /* Shadows */
+  --shadow-set-nav: 0 2px 10px rgba(0,0,0,.14); /* .set-nav, lib/hub-shots-page.ts:76 */
+  --shadow-grow-card: 0 14px 44px rgba(0,0,0,.16), 0 0 0 .5px var(--color-separator-tile-edge); /* .zb, lib/hub-motion-page.ts:52 */
+  --shadow-segment-thumb: 0 2px 6px rgba(0,0,0,.12), 0 0 0 .5px var(--color-separator-tile-edge); /* .fs-scopes i, lib/hub-search-page.ts:88 */
+  --shadow-segment-thumb-regular: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.08); /* .sg-seg::before, lib/hub-settings-page.ts:171 */
+  /* Motion the board's script runs (the motion package reads these through values.ts) */
+  --motion-duration-lift: 140ms;         /* a held card lifts, board.template.html:3196 */
+  --motion-duration-fly-out-min: 220ms;  /* the fastest fling's fly-out, board.template.html:3417 */
+  --motion-duration-instant: 1ms;        /* a move made at once, for reduced motion */
+  --motion-duration-record-pulse: 1300ms; /* the recording dot's pulse, .vx-dot and .hc-talk i: lib/hub-voice-page.ts:38, lib/hub-talk-page.ts:38 */
+  --motion-duration-voice-progress: 260ms; /* .vo-w1 clip-path, lib/hub-voice-page.ts:53 */
+  --motion-duration-lit: 1200ms;         /* the new rows' highlight fades, lib/hub-arrive-page.ts:59 */
+  --motion-delay-lit: 250ms;             /* after a rest, lib/hub-arrive-page.ts:59 */
+  --motion-duration-settle: 340ms;       /* the feed settles in after a narrowing, lib/hub-identity-page.ts:67 */
+  --motion-easing-lift: cubic-bezier(.33,1,.68,1);   /* cubic ease out, board.template.html:3196 */
+  --motion-easing-to-line: cubic-bezier(.3,.7,.4,1); /* an answer button drives the card to the line, board.template.html:3438 */
+  --motion-easing-fly-out: cubic-bezier(.2,.7,.3,1); /* a committed card leaves, board.template.html:3418 */
+  --motion-duration-zoom-fade-in: 200ms; /* the viewer's ground under a picture that grows, lib/hub-zoom-page.ts:68 */
+  --motion-duration-zoom-fade-out: 240ms; /* and as it flies back, lib/hub-zoom-page.ts:68 */
+  --number-mic-held-scale: 1.28;         /* .reply-f[data-vo="arm"|"hold"] .mic, lib/hub-voice-page.ts:27 */
+  --number-spring-board-response: .5;    /* springEase(0.5, 0.825), board.template.html:2919 */
+  --number-spring-board-damping-ratio: .825;
+  --number-spring-pop-response: .3;      /* springEase(0.3, 0.55), board.template.html:2919 */
+  --number-spring-pop-damping-ratio: .55;
+  --number-spring-return-stiffness: 420; /* a card let go before the line, board.template.html:3290 */
+  --number-spring-return-damping: 32;
+  --number-held-scale: 1.012;            /* board.template.html:3348 */
+  --number-fly-out-reach: 900;           /* fly-out ms = reach / speed in px per ms, board.template.html:3417 */
+  --number-fly-out-min-speed: 1.6;
+  /* Pull to refresh: the dial of the app icon (lib/hub-refresh-page.ts) */
+  --color-pull-dial: #9A8CFF;            /* .ptr --dial, lib/hub-refresh-page.ts:24 */
+  --size-pull-mark: 32px;                /* .ptr, .ptr svg, lib/hub-refresh-page.ts:24, :26 */
+  --space-pull-spin: 18px;               /* .ptr.spin, lib/hub-refresh-page.ts:38 */
+  --space-pull-busy: 54px;               /* html.ptr-busy main, lib/hub-refresh-page.ts:44 */
+  --motion-duration-pull-fill: 220ms;    /* .ptr-k, .ptr-r, .ptr-t, lib/hub-refresh-page.ts:27-28 */
+  --motion-duration-pull-pulse: 900ms;   /* .ptr.spin svg, lib/hub-refresh-page.ts:39 */
+  /* The feed's placeholder rows (lib/hub-load-page.ts:58-71) */
+  --size-skeleton-line: 12px;            /* .sk .sk-a, .sk-c, .sk-d, lib/hub-load-page.ts:66-69 */
+  --size-skeleton-title: 18px;           /* .sk .sk-b, lib/hub-load-page.ts:67 */
+  --space-skeleton-bottom: 18px;         /* .sk-row padding bottom, lib/hub-load-page.ts:58 */
+  --space-skeleton-last: 9px;            /* .sk .sk-d, lib/hub-load-page.ts:69 */
+  --radius-skeleton: 5px;                /* .sk i, lib/hub-load-page.ts:60 */
+  /* The board grid's bar below 900 px: Feed, Taste, Swipe cards (lib/hub-taste-host.ts:89-94) */
+  --size-tab-bar-width-board: 300px;     /* html.hc-board .hc-rail width, lib/hub-taste-host.ts:90 */
+  /* Swipe left to archive and right to mark read or unread. */
+  --size-swipe-tray: 84px;               /* A 56 px button with 12 px and 16 px margins */
+  --size-swipe-button: 56px;             /* .tl-sw, lib/hub-swipe-page.ts:56 */
+  --size-swipe-button-folded: 38px;      /* .post.tl-snz .tl-sw, lib/hub-swipe-page.ts:70 */
+  --space-swipe-lift: 28px;              /* .tl-tray padding-top var(--ty) - 28px, lib/hub-swipe-page.ts:55 */
+  --space-swipe-fold-x: 9px;             /* sides .post.tl-snz .tl-sw padding, lib/hub-swipe-page.ts:87 */
+  --motion-duration-swipe-grow: 240ms;   /* .tl-sw flex-grow and flex-basis, lib/hub-swipe-page.ts:57 */
+  --type-swipe-block: 500 13px/16px var(--font-family-text); /* blocks .tl-sw, lib/hub-swipe-page.ts:74 */
+  --type-swipe-block-tracking: 0px;      /* letter-spacing: 0, lib/hub-swipe-page.ts:74 */
+  /* Numbers */
+  --number-header-press-scale: .92;      /* .ed-b:active, lib/hub-appearance-page.ts:174 */
+  --number-hover-dim: .6;                /* .back:hover, .tl-bar-more:hover, lib/hub-page.ts:276, lib/hub-tools-page.ts:87 */
+  --number-opacity-disabled-field: .5;   /* .pd-note:disabled, board.template.html:852 */
+  --number-opacity-pending: .55;         /* .me.pending .bub, lib/hub-page.ts:208 */
+  --number-viewer-nav-hover-scale: 1.08; /* .set-nav:hover, lib/hub-shots-page.ts:81 */
+  --number-viewer-nav-press-scale: .94;  /* .set-nav:active, lib/hub-shots-page.ts:82 */
+  --motion-duration-column: 320ms;       /* the board column's width under a landscape picture, lib/hub-taste-host.ts:124 */
+  --motion-duration-caption-out: 500ms;  /* a full-bleed clip's caption leaves, board.template.html:528 */
+  --motion-delay-caption-out: 3200ms;    /* after it reads for three seconds, board.template.html:528 */
+  --motion-duration-end-rise: 420ms;     /* pd-rise, board.template.html:699 */
+  --motion-duration-end-fill: 220ms;     /* pd-fill, board.template.html:700 */
+  --motion-duration-end-dot: 260ms;      /* pd-dot, board.template.html:702 */
+  --motion-duration-end-arc: 900ms;      /* pd-arc, board.template.html:704 */
+  --motion-stagger-end-stat: 150ms;      /* each figure after the last, board.template.html:699 */
+  --motion-delay-end-fill: 200ms;        /* the squares start filling, board.template.html:700 */
+  --motion-delay-end-reveal: 150ms;      /* the marks land after Show, board.template.html:701 */
+  --motion-delay-end-reveal-after-fill: 1500ms;  /* or after the fill on the same draw, board.template.html:701 */
+  --motion-stagger-end-mark: 8ms;        /* each mark after the last, board.template.html:702 */
+  --motion-delay-end-ring: 250ms;        /* the rings close after the marks, board.template.html:704 */
+  --motion-stagger-end-ring: 120ms;      /* each ring after the last, board.template.html:704 */
+  --motion-duration-hint-out: 500ms;     /* .pd-hint fades out, board.template.html:636 */
+  --motion-delay-hint-in: 250ms;         /* .pd-hint.is-on fades in after, board.template.html:643 */
+  --motion-duration-hint-bob: 1.1s;      /* .pd-hint .h-up nudges twice, board.template.html:650 */
+  --motion-delay-hint-bob: 500ms;        /* board.template.html:650 */
+  /* The streak and the voting days above the Taste list, lib/hub-taste-top-page.ts at the reference */
+  --space-section-label-top: 22px;       /* .tt-lbl and .tp-k margin over a section's label, :72, :86 */
+  --size-streak-ring: 64px;              /* .tt-ring, :30 */
+  --size-streak-flame: 20px;             /* .tt-fl, :38 */
+  --type-streak-figure: 700 24px/1 var(--font-family-rounded);   /* .tt-ring b, :41 */
+  --type-streak-figure-tracking: -.3px;
+  --type-streak-best: 600 17px/22px var(--font-family-rounded);  /* .tt-best b, :47 */
+  --type-streak-best-tracking: -.2px;
+  --space-day-labels: 30px;              /* .hm first column, the weekday labels, :51 */
+  --size-day-month-row: 18px;            /* .hm-m height, :52 */
+  --radius-day: 3.5px;                   /* .hm-g i, :58 */
+  --size-day-key: 11px;                  /* .hm-k i, :71 */
+  --size-stroke-day-today: 1.5px;        /* .hm-g i.now, :64 */
+  --size-day-picked: 3.5px;              /* .hm-g i.on outer ring, :65 */
+  --size-day-caption: 36px;              /* .hm-f min-height, :66 */
+  --color-day-1: color-mix(in srgb, var(--color-tint-fill) 30%, var(--color-bg-grouped));   /* .hm-g i[data-l="1"], :60 */
+  --color-day-2: color-mix(in srgb, var(--color-tint-fill) 52%, var(--color-bg-grouped));   /* :61 */
+  --color-day-3: color-mix(in srgb, var(--color-tint-fill) 76%, var(--color-bg-grouped));   /* :62 */
+  --color-day-4: var(--color-tint-fill);                                                     /* :63 */
+  --motion-duration-streak-arc: 420ms;   /* today's arc draws, streakClose :299-316 */
+  --motion-duration-streak-pulse: 460ms; /* the ring pulses */
+  --motion-duration-streak-roll: 520ms;  /* the number rolls up from yesterday's */
+  --motion-duration-streak-check: 360ms; /* the check draws itself */
+  --motion-delay-streak-close: 450ms;    /* after the block's first draw, :305 */
+  --motion-delay-streak-close-later: 120ms;  /* after a later draw, :305 */
+  --motion-delay-streak-pulse: 260ms;    /* after the arc starts */
+  --motion-delay-streak-roll: 220ms;
+  --motion-delay-streak-check: 400ms;
+  --number-streak-pulse-scale: 1.07;     /* :307 */
+  /* The taste profile screen, lib/hub-taste-top-page.ts and lib/hub-taste-trend-page.ts at the reference */
+  --space-section-label-bottom: 8px;     /* .tp-k margin-bottom, top-page :86 */
+  --space-section-label-first: 16px;     /* .tp-k:first-child margin-top, top-page :87 */
+  --type-stat-unit: var(--type-streak-best);   /* .tp-tile b i, 600 17px/22px rounded, top-page :92 */
+  --type-stat-unit-tracking: var(--type-streak-best-tracking);
+  --size-profile-ring: 112px;            /* .tp-big, top-page :98 */
+  --space-profile-read: 18px;            /* .tp-read column-gap, top-page :97 */
+  --type-profile-figure: 700 30px/32px var(--font-family-rounded);   /* .tp-big b, top-page :100 */
+  --type-profile-figure-tracking: -.4px;
+  --type-profile-figure-sub: 400 13px/16px var(--font-family-text);  /* .tp-big span, top-page :101 */
+  --type-profile-figure-sub-tracking: -.08px;
+  --size-profile-legend-dot: 10px;       /* .tp-leg i, .tr-key i, top-page :108, trend-page :52 */
+  --space-profile-legend-row: 7px;       /* .tp-leg gap, top-page :106 */
+  --type-profile-legend: 600 15px/20px var(--font-family-rounded);   /* .tp-leg b, top-page :110 */
+  --type-profile-legend-tracking: -.23px;
+  --size-profile-row: 60px;              /* .tp-row min-height, top-page :115 */
+  --size-profile-row-ring: 40px;         /* .tp-row first column, top-page :115 */
+  --size-profile-bar: 8px;               /* .tp-kind .bar3 height, top-page :123 */
+  --radius-profile-bar: 4px;             /* .bar3 border-radius, top-page :123 */
+  --space-profile-end: 18px;             /* .tp-end margin-top, top-page :127 */
+  --size-trend-glyph-disc: 40px;         /* .tr-g, trend-page :24 */
+  --size-trend-glyph: 22px;              /* .tr-g .g, trend-page :25 */
+  --radius-trend-cell: 10px;             /* .tr-c, trend-page :30 */
+  --type-trend-cell: 700 24px/28px var(--font-family-rounded);   /* .tr-c b, trend-page :32 */
+  --type-trend-cell-tracking: -.3px;
+  --size-trend-chart: 188px;             /* .tr-svg height, trend-page :38 */
+  --size-trend-caption: 38px;            /* .tr-cap min-height, trend-page :55 */
+  --size-trend-key-mark: 22px;           /* .tr-key div first column, trend-page :59 */
+  --size-trend-key-line: 20px;           /* .tr-key .k-b i width, trend-page :63 */
+  --size-trend-key-dots: 2px;            /* .tr-key .k-b i border-top, trend-page :63 */
+  --size-trend-key-band-w: 12px;         /* .tr-key .k-n i, trend-page :64 */
+  --size-trend-key-band-h: 18px;
+  --radius-trend-key-band: 6px;
+  --size-trend-next-figure: 76px;        /* .tr-nx first column, trend-page :65 */
+  --motion-duration-profile-ring: 700ms; /* rg-draw, top-page :104 */
+  --motion-duration-trend-draw: 900ms;   /* tr-draw, trend-page :53 */
+  /* Hidden (lib/hub-hidden-page.ts at the reference) */
+  --size-glyph-lock: 28px;               /* .hid-lock > .g, lib/hub-hidden-page.ts:74 */
+  --size-hidden-show: 200px;             /* .hid-lock .btn, lib/hub-hidden-page.ts:76 */
+  --size-hidden-locked: calc(100dvh - var(--size-nav-bar) - var(--space-scale-24)); /* .d-body.hid-locked centers the lock in the open post's body, lib/hub-hidden-page.ts:72 */
+  --size-glyph-hidden-mark: 13px;        /* .hid-p .g, lib/hub-hidden-page.ts:87 */
+  --space-hidden-lock-drop: -1px;        /* .hid-p .g vertical-align, lib/hub-hidden-page.ts:87 */
+  --size-hidden-entry: 60px;             /* .hid-li min-height, lib/hub-hidden-panel-page.ts:40 */
+  /* Settings (lib/hub-settings-page.ts at the reference): the screen, its rows and its pickers. */
+  --size-settings-row: 56px;             /* .sg-row min-height, lib/hub-settings-page.ts:115 */
+  --size-settings-glyph-tile: 30px;      /* .sg-g, lib/hub-settings-page.ts:180 */
+  --size-glyph-settings: 19px;           /* .sg-g .g, lib/hub-settings-page.ts:181 */
+  --size-theme-preview: 104px;           /* .sg-pv width, lib/hub-settings-page.ts:135 */
+  --size-theme-preview-roomy: 132px;     /* .sg-themes columns from 560 px, lib/hub-settings-page.ts:209 */
+  --size-theme-radio: 22px;              /* .sg-rd, lib/hub-settings-page.ts:140 */
+  --size-ring-selected: 2.5px;           /* .sg-th checked ring, .sg-sw::before ring, lib/hub-settings-page.ts:138, :149 */
+  --size-ring-radio: 1.5px;              /* .sg-rd ring, .sg-sw-c i::after edge, lib/hub-settings-page.ts:140, :157 */
+  --size-accent-swatch: 30px;            /* .sg-sw i, lib/hub-settings-page.ts:148 */
+  --size-swatch-cell: 46px;              /* .sg-sw height, lib/hub-settings-page.ts:147 */
+  --size-swatch-ring: 40px;              /* .sg-sw::before, lib/hub-settings-page.ts:149 */
+  --space-swatch-well: 5px;              /* .sg-sw-c i::after inset, lib/hub-settings-page.ts:157 */
+  --size-kind-badge: 21px;               /* .tile-k, lib/hub-identity-page.ts:63 */
+  --size-kind-badge-glyph: 15px;         /* .tile-k svg, lib/hub-identity-page.ts:64 */
+  --space-kind-badge-out: 6px;           /* .tile-k right and bottom, lib/hub-identity-page.ts:63 */
+  --size-pull-mark: 32px;                /* .sg-mark, .ptr, lib/hub-settings-page.ts:187, lib/hub-refresh-page.ts:24 */
+  --size-kbd: 24px;                      /* kbd.tl-k, lib/hub-palette-page.ts:55 */
+  --size-key-row: 32px;                  /* .sg-keys .kr, lib/hub-settings-page.ts:198 */
+  --space-keys-column: 28px;             /* .sg-keys column-gap, lib/hub-settings-page.ts:194 */
+  --space-settings-section: 26px;        /* .sg-k margin-top, lib/hub-settings-page.ts:112 */
+  --space-settings-first: 18px;          /* .sg-sec:first-child .sg-k, lib/hub-settings-page.ts:113 */
+  --space-settings-end: 18px;            /* .sg-end margin-top, lib/hub-settings-page.ts:128 */
+  --space-settings-bottom: 40px;         /* .sg-body padding-bottom, lib/hub-settings-page.ts:111 */
+  --space-theme-label: 7px;              /* .sg-th row-gap, lib/hub-settings-page.ts:134 */
+  --color-theme-preview-paper: #FFFFFF;  /* the Light preview's ground and the Dark preview's lines, lib/hub-settings-page.ts:95 */
+  --color-theme-preview-ink: #1C1C1E;    /* the Dark preview's ground and the Light preview's lines, lib/hub-settings-page.ts:95 */
+  --color-theme-preview-light-block: #E9E9EE; /* lib/hub-settings-page.ts:95 */
+  --color-theme-preview-dark-block: #3A3A3C;  /* lib/hub-settings-page.ts:95 */
+  --color-accent-well-start: #5856D6;   /* the well's value before a color is picked, lib/hub-settings-page.ts:264 */
+  --image-accent-well: conic-gradient(#FF3B30, #FF9500, #FFCC00, #34C759, #32ADE6, #007AFF, #AF52DE, #FF2D55, #FF3B30); /* .sg-sw-c i, lib/hub-settings-page.ts:156 */
+  --shadow-theme-preview: 0 0 0 .5px var(--color-separator-default), 0 1px 3px rgba(0,0,0,.08); /* .sg-pv, lib/hub-settings-page.ts:135 */
+  --shadow-swatch-edge: inset 0 0 0 .5px rgba(0,0,0,.12); /* .sg-sw i, lib/hub-settings-page.ts:148 */
+  --shadow-kind-badge: 0 0 0 .5px var(--color-separator-default), 0 1px 2px rgba(0,0,0,.08); /* .tile-k, lib/hub-identity-page.ts:63 */
+  --motion-duration-tick: 150ms;         /* .sg-rd .g and .sg-sw::before opacity, lib/hub-settings-page.ts:141, :149 */
+  /* The run across boards, lib/hub-run-host.ts and lib/hub-run-page.ts at the reference */
+  --size-run-mark: 11px;                 /* .hc-run-line svg, run-host :58 */
+  --size-run-check: 28px;                /* .hc-re-ck, run-host :76 */
+  --space-run-done: 28px;                /* .hc-re-done margin-bottom, run-host :74 */
+  --size-run-tile: 48px;                 /* .hc-re-tile, run-host :82 */
+  --size-run-card: 96px;                 /* .hc-re-card min-height, run-host :81 */
+  --radius-kbd: 6px;                     /* .hc-re-go kbd, run-host :95 */
+  --color-run-kbd: rgba(255,255,255,.22);   /* .hc-re-go kbd background, run-host :95 */
+  --motion-duration-run-rise: 460ms;     /* hc-re-rise, run-host :117 */
+  --motion-stagger-run-rise: 70ms;       /* each beat after the last, run-host :117 */
+  --motion-delay-run-check: 180ms;       /* hc-re-draw, run-host :118 */
+  /* All cards, the board's grid on a laptop: lib/hub-taste-board.ts at the reference */
+  --space-grid-side: 20px;               /* .wrap padding, :22 */
+  --space-grid-bottom: 72px;             /* .wrap padding-bottom, :22 */
+  --size-grid-bar: 60px;                 /* .bar min-height, :24 */
+  --size-grid-bar-scroll: 76px;          /* section.sec scroll-margin-top, :46 */
+  --size-grid-name-min: 140px;           /* .hc-bt min-width, :26 */
+  --size-grid-meter: 48px;               /* .bar .meter width, :28 */
+  --size-grid-chip: 32px;                /* .toc a, .btn height, :35, :37 */
+  --space-grid-chip-x: 12px;             /* .btn padding, :37 */
+  --size-grid-select: 150px;             /* select.btn max-width, :38 */
+  --space-grid-sec: 30px;                /* section.sec margin-top, :46 */
+  --size-grid-tile: 196px;               /* .cards minmax, :64 */
+  --size-grid-tile-wide: 380px;          /* .cards.wide minmax, :65 */
+  --radius-grid-tile: 10px;              /* .card .c-media, :70 */
+  --space-grid-chip-pad: 7px;            /* .c-meta .chip padding, :77 */
+  --radius-grid-chip: 9px;               /* .c-meta .chip, :77 */
+  --size-grid-vote: 30px;                /* .vb min-height, :82 */
+  --size-grid-vote-border: 1px;               /* the engine's .vb border, which a pressed answer colors */
+  --font-weight-board-vote-pressed: 650;       /* the engine's .vb[aria-pressed="true"] font-weight */
+  --color-board-answer-pick-bg: color-mix(in srgb, var(--color-tint-text) 12%, transparent); /* a pressed pick, the engine's --sel-t: 12% light, 20% dark (below); lib/hub-taste-host.ts:45-53 */
+  --radius-grid-vote: 8px;               /* .vb, :82 */
+  --shadow-grid-vote: 0 1px 6px rgba(0,0,0,.18), 0 0 0 .5px var(--color-separator-default);   /* .vb over the picture, :91 */
+  /* The prediction after an answer: the slip at the top of the stage, board.template.html:714-717 */
+  --radius-slip: 16px;
+  --size-slip-perspective: 600px;
+  --motion-duration-slip-out: 300ms;     /* .pd-slip, turns back */
+  --motion-duration-slip-in: 420ms;      /* .pd-slip.is-on, --sp-ms */
+  --motion-duration-slip-fade: 140ms;    /* .pd-slip.is-on opacity */
+  --motion-duration-count-roll: 240ms;   /* the board count's digit roll, lib/hub-taste-host.ts:412 */
+  --number-grid-no: .4;                  /* .card[data-tone="neg"] .c-media > * opacity, board.template.html:112 */
+  --size-details-video: 70vh;            /* .pd .sh-m .vid max-height, board.template.html:823 */
+  --size-details-swatches: 180px;        /* .pd .sh-m .swc height, board.template.html:830 */
+  /* The end grid's tip (lib/hub-end-host.ts:38-48 at the reference): the same dark box in both themes */
+  --color-end-tip: #3A3A3C;                    /* .hc-tip background */
+  --color-end-tip-edge: rgba(255,255,255,.16); /* .hc-tip border */
+  --color-end-tip-ink: #FFFFFF;                /* .hc-tip color */
+  --color-end-tip-quiet: rgba(235,235,245,.6); /* .hc-tip small, em */
+  --color-end-tip-none: rgba(235,235,245,.3);  /* .hc-tip span i with no answer */
+  --shadow-end-tip: 0 10px 30px rgba(0,0,0,.36); /* .hc-tip box-shadow */
+  --radius-end-tip: 12px;                      /* .hc-tip border-radius */
+  --radius-end-tip-dot: 2px;                   /* .hc-tip span i */
+  --size-end-tip: 300px;                       /* .hc-tip max-width */
+  --size-end-tip-dot: 8px;                     /* .hc-tip span i */
+  --size-end-tip-outline: 2px;                 /* .pd-grid i.hc-on outline */
+  --size-end-tip-outline-gap: 1px;             /* .pd-grid i.hc-on outline-offset */
+  --space-end-tip-top: 9px;                    /* .hc-tip padding-top */
+  --space-end-tip-title-top: 1px;              /* .hc-tip b margin-top */
+  --type-end-tip: 400 13px/17px var(--font-family-text);         /* .hc-tip */
+  --type-end-tip-tracking: -.08px;                               /* .hc-tip */
+  --type-end-tip-head: 400 11px/14px var(--font-family-text);    /* .hc-tip small */
+  --type-end-tip-head-tracking: -.08px;                          /* .hc-tip small, the box's letter-spacing */
+  --type-end-tip-title: 600 14px/18px var(--font-family-text);   /* .hc-tip b */
+  --type-end-tip-title-tracking: -.15px;                         /* .hc-tip b */
+  --z-end-tip: 80;                             /* .hc-tip z-index */
+  /* Stacking inside a part */
+  --z-above: 1;                          /* a close button over scrolled content, a window over its blur */
+  --z-board-next: 2;                      /* .dk[data-depth="1"], board.template.html:493 */
+  --z-board-top: 3;                       /* .dk[data-depth="0"], board.template.html:492 */
+  --z-card-info: 5;                      /* .dk .f-i, .f-z, board.template.html:549, :556 */
+  --z-board-results: calc(var(--z-board) + 2);   /* .pd-rs over the board, board.template.html:742 */
+  --z-card-hint: 4;                      /* .pd-hint over the stage, board.template.html:636 */
+  --z-pin-layer: 4;                      /* .pin-l, board.template.html:885 */
+  --z-board-veil: 9;                      /* .dk::after veils, board.template.html:496 */
+  /* Search, the palette and the key sheet (lib/hub-search-page.ts and lib/hub-palette-page.ts at the reference). */
+  --breakpoint-narrow: 400px;            /* the tab bar moves left under it, lib/hub-search-page.ts:80 */
+  --size-glyph-clear: 12px;              /* .tl-x .g, lib/hub-search-page.ts:71 */
+  --size-key-cap-fill: 24px;             /* kbd.tl-k, lib/hub-palette-page.ts:57 */
+  --size-key-cap-ring: 22px;             /* .tl-kbd, lib/hub-search-page.ts:72 */
+  --space-search-rail-top: 128px;        /* .fsb from 900 px, lib/hub-search-page.ts:107 */
+  --motion-delay-search-field: 80ms;     /* html.fs-on .fs-f, lib/hub-search-page.ts:75 */
+  --size-palette-field: 56px;            /* .tl-pal-f, lib/hub-palette-page.ts:34 */
+  --size-palette-row: 48px;              /* .tl-pr, lib/hub-palette-page.ts:43 */
+  --size-palette-icon: 30px;             /* .tl-pr .tile, .tl-pr-g, lib/hub-palette-page.ts:45-46 */
+  --space-palette-glyph: 18px;           /* .tl-pal-f > .g, lib/hub-palette-page.ts:35 */
+  --space-palette-rise: 10px;            /* .tl-pal closed, lib/hub-palette-page.ts:32 */
+  --blur-glass-dense: blur(30px) saturate(1.8); /* .tl-pal, .tl-keys, lib/hub-palette-page.ts:29 */
+  --motion-duration-panel: 260ms;        /* .tl-pal, .tl-keys, lib/hub-palette-page.ts:29 */
+  --size-key-sheet: 548px;               /* .tl-keys, lib/hub-palette-page.ts:59 */
+  --size-key-sheet-row: 32px;            /* .tl-keys .kr, lib/hub-palette-page.ts:64 */
+  /* All cards' banner when votes are not saving (board.template.html:81 .banner, :970 #banner) */
+  --color-grid-banner-text: #8C2B1E;     /* --warn, :14 (dark below) */
+  --color-grid-banner-fill: #F5E0DB;     /* --warn-t, :14 (dark below) */
+  --size-grid-banner-border: 1px;        /* .banner border, :81 */
+  --radius-grid-banner: 6px;             /* .banner border-radius, :81 */
+  --space-grid-banner-y: 10px;           /* .banner padding, :81 */
+  --space-grid-banner-x: 14px;           /* .banner padding, :81 */
+  --space-grid-banner-row: 8px;          /* .banner gap, :81 */
+  --space-grid-banner-col: 16px;         /* .banner gap, :81 */
+  --space-grid-banner-top: 12px;         /* .banner margin-top, :81 */
+  --type-grid-banner: 600 16px/21px var(--font-family-text); /* .banner font-size and weight, :81 */
+  --type-grid-banner-tracking: normal;   /* .banner sets no letter-spacing, :81 */
+  --size-grid-banner-text: 320px;        /* .banner span flex-basis, :83 */
+  --space-grid-banner-btn-y: 7px;        /* .btn padding, :42 */
+  --type-grid-banner-btn: 600 15px/1.3 var(--font-family-text); /* .btn font-size and line-height, :42; the banner's weight, :81 */
+  --type-grid-banner-btn-tracking: normal; /* .btn sets no letter-spacing, :42 */
+  --radius-key-sheet: 18px;              /* .tl-keys, lib/hub-palette-page.ts:59 */
+  --space-key-sheet-x: 18px;             /* .tl-keys padding, lib/hub-palette-page.ts:59 */
+  --space-key-sheet-gap: 26px;           /* .tl-keys column gap, lib/hub-palette-page.ts:59 */
+}
+
+/* Dark values for the additions above, the same in both dark blocks, as tokens.css keeps them. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-grouped-on-sheet: var(--color-bg-raised);
+    --color-board-answer-pick-bg: color-mix(in srgb, var(--color-tint-text) 20%, transparent);
+    --color-grid-banner-text: #F3AFA3;
+    --color-grid-banner-fill: #3B1E19;
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg-grouped-on-sheet: var(--color-bg-raised);
+  --color-board-answer-pick-bg: color-mix(in srgb, var(--color-tint-text) 20%, transparent);
+  --color-grid-banner-text: #F3AFA3;
+  --color-grid-banner-fill: #3B1E19;
+}

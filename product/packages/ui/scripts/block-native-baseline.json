@@ -1,0 +1,7 @@
+{
+  "accent-picker.tsx": { "input": 1 },
+  "board-grid.tsx": { "select": 1 },
+  "board-pin-note.tsx": { "textarea": 1 },
+  "palette.tsx": { "input": 1 },
+  "post-menu.tsx": { "input": 1 }
+}

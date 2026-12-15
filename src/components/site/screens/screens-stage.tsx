@@ -108,7 +108,7 @@ export function ScreensStage() {
   } as CSSProperties;
 
   return (
-    <div ref={ref} className={s.stage} data-wide={f.wide ? "1" : "0"} style={vars}>
+    <div ref={ref} className={s.stage} data-wide={f.wide ? "1" : "0"} style={k ? vars : undefined}>
       <Laptop sync={sync} screenRef={screenRef} />
       <div className={`a-phone ${s.phone}`}>
         <div className="a-screen a-app">

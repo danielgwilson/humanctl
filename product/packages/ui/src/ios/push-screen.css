@@ -1,0 +1,2 @@
+/* The pushed screen while an iPhone keyboard is up: it follows the visual viewport (lib/hub-page.ts:632-641). */
+.push-screen.is-kb { top: calc(var(--vv-top, 0) * 1px); height: calc(var(--vv-height, 0) * 1px); bottom: auto; }

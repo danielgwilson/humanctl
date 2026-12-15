@@ -6,7 +6,6 @@ on:
       - "v*"
 
 permissions:
-  id-token: write
   contents: read
 
 concurrency:
@@ -14,7 +13,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: test
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -40,16 +46,15 @@ jobs:
           node-version-file: ".nvmrc"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
+      - run: npm install -g npm@11.12.1
       - run: npm ci
-      - run: bash scripts/secret-scan.sh
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run pulse:selftest
-      - run: npm run reader:selftest
-      - run: npm run commands:selftest
-      - run: npm run quota:selftest
-      - run: npm run span:selftest
-      - run: npm run build
-      - run: npm run package:check
-      - run: npm run publish:check
-      - run: npm publish --provenance --access public
+      - run: npm run app:install
+      - run: npm run build:lib
+      - run: npm run publish:check -- --verify
+      - name: Publish only the verified archive
+        run: |
+          version=$(node -p "require('./package.json').version")
+          (cd output && sha256sum --check "../release/$version.sha256")
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          npm publish "output/humanctl-$version.tgz" --ignore-scripts --provenance --access public

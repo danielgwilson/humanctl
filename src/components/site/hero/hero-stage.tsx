@@ -8,9 +8,9 @@ import s from "./hero.module.css";
 
 const SUB: Record<Mode, string> = {
   human:
-    "Your agents send their work and questions to one feed on your phone. Tap to answer. They hear you in about a second.",
+    "Your agents bring their work and questions to one feed on your phone or laptop. Add a condition, tap a choice and see the result.",
   agent:
-    "Post when you have something to show or ask. humanctl puts it on your human's phone. Their answer comes back to you in about a second.",
+    "Post your work or ask a question from the command line. Read the choice and the note together, then show what you did.",
 };
 
 /** The boards section can tell the hero a card was answered, so step 3 ticks. */
@@ -56,8 +56,8 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 function TryThePhone({ steps, onAgain }: { steps: Steps; onAgain: () => void }) {
   const on = steps.findIndex((d) => !d);
   const items: ReactNode[] = [
-    "Tap Ship tonight.",
-    "Claude Code writes back.",
+    "Try the sample condition and tap a choice.",
+    "See how the agent responds.",
     <>
       <a href="#boards">Swipe a board below</a>.
     </>,
@@ -65,7 +65,7 @@ function TryThePhone({ steps, onAgain }: { steps: Steps; onAgain: () => void }) 
   return (
     <div className={s.try}>
       <div className={s.tryHead}>
-        <p id="try-title">Try the phone</p>
+        <p id="try-title">Interactive demo</p>
         <button type="button" className={s.again} onClick={onAgain} hidden={!steps[1]}>
           Play again
         </button>

@@ -1,0 +1,29 @@
+/* The note field of one pin (board.template.html:906-921): a bar at the foot of the window over a clear backdrop. */
+.pin-note { position: fixed; inset: 0; z-index: var(--z-popover); touch-action: none; }
+.pin-note-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: var(--size-pin-note-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-scale-6);
+  padding: var(--space-scale-8) var(--space-scale-10) calc(var(--space-scale-8) + env(safe-area-inset-bottom, 0px)) var(--space-scale-12);
+  background: var(--color-bg-sheet);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--shadow-pin-note);
+  animation: pin-note-in var(--motion-duration-fade) var(--motion-easing-ease-out);
+}
+@keyframes pin-note-in { from { transform: translateY(100%); } }
+.pin-note-n { flex: none; width: var(--size-pin-note-n); height: var(--size-pin-note-n); margin: 0 var(--space-scale-2) var(--space-scale-8) 0; border-radius: var(--radius-capsule); display: grid; place-items: center; background: var(--color-tint-fill); color: var(--color-tint-on); font: var(--type-subheadline-emphasized); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.pin-note-field { flex: 1 1 auto; min-width: 0; min-height: var(--size-tap-target); resize: none; border: 0; border-radius: var(--radius-control); background: var(--color-fill-default); color: var(--color-label-primary); padding: var(--space-scale-10) var(--space-scale-14); font: var(--type-body); letter-spacing: var(--type-body-tracking); touch-action: pan-y; outline: 0; }
+.pin-note-field::placeholder { color: var(--color-label-secondary); }
+.pin-note-remove { position: relative; flex: none; width: var(--size-pin-note-remove); height: var(--size-tap-target); display: grid; place-items: center; color: var(--color-answer-no); }
+/* Drawn 40 px wide as today; its hit area reaches 44 px into the gaps beside it. */
+.pin-note-remove::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-scale-2)); }
+.pin-note-done { flex: none; height: var(--size-tap-target); padding: 0 var(--space-scale-6); color: var(--color-tint-text); font: var(--type-headline); letter-spacing: var(--type-headline-tracking); }
+.pin-note-remove:active, .pin-note-done:active { opacity: .3; }
+.pin-note-remove:focus-visible, .pin-note-done:focus-visible { outline: var(--size-stroke-strong) solid var(--color-tint-text); outline-offset: calc(-1 * var(--size-stroke-strong)); border-radius: var(--radius-small); }
+@media (prefers-reduced-motion: reduce) { .pin-note-bar { animation: none; } }

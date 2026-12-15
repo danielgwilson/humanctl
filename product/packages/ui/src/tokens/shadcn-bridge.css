@@ -1,0 +1,44 @@
+/* The variables upstream shadcn base-nova items read, each pointed at one of our roles, so an item added with
+   `shadcn add` draws in today's palette before it is restyled. The restyled items in src/primitives read the
+   role tokens directly; nothing here adds a value. */
+:root {
+  --background: var(--color-bg-primary);
+  --foreground: var(--color-label-primary);
+  --card: var(--color-bg-grouped);
+  --card-foreground: var(--color-label-primary);
+  --popover: var(--color-bg-sheet);
+  --popover-foreground: var(--color-label-primary);
+  --primary: var(--color-tint-fill);
+  --primary-foreground: var(--color-tint-on);
+  --secondary: var(--color-fill-default);
+  --secondary-foreground: var(--color-label-primary);
+  --muted: var(--color-fill-default);
+  --muted-foreground: var(--color-label-secondary);
+  --accent: var(--color-fill-default);
+  --accent-foreground: var(--color-label-primary);
+  --destructive: var(--color-status-alert);
+  --border: var(--color-separator-default);
+  --input: var(--color-fill-default);
+  --ring: var(--color-tint-text);
+  --radius: var(--radius-control);
+}
+@theme inline reference {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}

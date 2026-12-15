@@ -2,7 +2,7 @@
  * GitHub's alert blockquotes as <Callout>. A page writes
  *
  *   > [!NOTE]
- *   > The server ships in the next npm release.
+ *   > Start the server on your computer.
  *
  * which stays plain Markdown for /llms-full.txt and GitHub, and renders here as a callout.
  * NOTE, TIP and IMPORTANT render as a note; WARNING and CAUTION as a warning.

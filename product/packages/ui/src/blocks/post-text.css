@@ -1,0 +1,7 @@
+/* A text block's Markdown (post-markdown.ts): paragraphs and lists spaced as today's prose lines, code on the grouped
+   fill. */
+.post-md > * + * { margin-top: var(--space-scale-8); }
+.post-md-list { padding-left: var(--space-scale-20); list-style: disc; }
+.post-md-list.is-ordered { list-style: decimal; }
+.post-md-list > li + li { margin-top: var(--space-scale-2); }
+.post-md-pre { padding: var(--space-scale-10) var(--space-scale-12); border-radius: var(--radius-control); background: var(--color-fill-default); overflow-x: auto; white-space: pre; }

@@ -1,0 +1,36 @@
+/* The diff block (lib/hub-diff-page.ts:27-63). */
+.diff-row { position: relative; display: flex; align-items: center; gap: var(--space-scale-10); padding: var(--space-row-padding-y) var(--space-row-inset); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.diff-file + .diff-file > .diff-row::before, .diff-row + .diff-file > .diff-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-row-inset);
+  right: 0;
+  height: 1px;
+  transform: scaleY(.5);
+  transform-origin: 0 0;
+  background: var(--color-separator-default);
+}
+.diff-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-duration-grow) var(--motion-easing-standard); }
+.diff-fold > div { min-height: 0; overflow: hidden; }
+.diff-fold.is-open { grid-template-rows: 1fr; }
+.diff-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; container-type: inline-size; }
+.diff-wide { width: max-content; min-width: 100%; padding-bottom: var(--space-scale-6); }
+.diff-hunk, .diff-line.is-note { position: sticky; left: 0; width: 100cqw; }
+.diff-hunk { display: flex; gap: var(--space-scale-8); padding: var(--space-tight) var(--space-row-inset); background: var(--color-fill-default); color: var(--color-label-secondary); font: var(--type-mono); letter-spacing: var(--type-mono-tracking); white-space: nowrap; }
+.diff-line { position: relative; min-height: var(--size-diff-line); padding: 0 var(--space-scale-16) 0 var(--space-diff-gutter); font: var(--type-mono); letter-spacing: var(--type-mono-tracking); line-height: var(--size-diff-line); white-space: pre; tab-size: 2; }
+.diff-line::before { position: absolute; left: var(--space-scale-10); width: var(--space-scale-12); text-align: center; font-weight: var(--font-weight-semibold); }
+.diff-line.is-added { background: var(--color-diff-added-bg); }
+.diff-line.is-added::before { content: "+"; color: var(--color-diff-added-text); }
+.diff-line.is-removed { background: var(--color-diff-removed-bg); }
+.diff-line.is-removed::before { content: "\2212"; color: var(--color-diff-removed-text); }
+.diff-line.is-note { color: var(--color-label-secondary); font: var(--type-footnote); white-space: normal; padding: var(--space-scale-4) var(--space-row-inset); }
+@variant wide {
+  .diff-line { padding-left: var(--space-text-indent); }
+  .diff-line::before { left: var(--space-diff-number); }
+  .diff-line[data-n]::after { content: attr(data-n); position: absolute; left: 0; top: 0; width: var(--size-diff-number); text-align: right; color: var(--color-label-secondary); opacity: .7; font-variant-numeric: tabular-nums; }
+  .diff-line.is-note { padding-left: var(--space-row-inset); }
+}
+.diff-count { font: var(--type-mono); font-weight: var(--font-weight-semibold); letter-spacing: var(--type-mono-tracking); }
+/* The hunk's context takes the row's mono face, as today's .dh code { font: inherit } (lib/hub-diff-page.ts:43). */
+.diff-hunk-context { font: inherit; }

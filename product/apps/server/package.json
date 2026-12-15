@@ -1,0 +1,33 @@
+{
+  "name": "@humanctl/server",
+  "private": true,
+  "type": "module",
+  "description": "The rebuilt humanctl server: Hono in one Node process with the API, live updates, proxy sign-in, agent tokens and the built web page.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./main": "./src/main.ts"
+  },
+  "bin": {
+    "humanctl-server": "./src/main.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts serve"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@hono/zod-openapi": "1.6.3",
+    "@humanctl/api": "*",
+    "@humanctl/db": "*",
+    "hono": "4.13.23",
+    "sharp": "^0.35.6",
+    "zod": "4.6.7",
+    "qr": "0.7.2"
+  },
+  "devDependencies": {
+    "@types/pngjs": "6.0.5",
+    "pngjs": "7.0.0"
+  }
+}

@@ -98,7 +98,7 @@
 }
 @media (max-width: 380px) {
   .phone.phone {
-    --w: 280;
+    --w: 270;
   }
 }
 /* A tighter shadow under 1024 px: Chrome draws .a-phone's 120 px blur in visible tiles at 3x. */
@@ -263,4 +263,33 @@
     transform: translateY(-10px);
     opacity: 0;
   }
+}
+
+.condition,
+.realFeed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 34px;
+  color: var(--a-tint);
+  font: 550 16px/20px var(--font-text);
+  cursor: pointer;
+}
+.condition[aria-pressed="true"] {
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--a-fill);
+}
+.realFeed {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  text-decoration: none;
+}
+.realFeed svg {
+  width: 16px;
+  height: 16px;
 }

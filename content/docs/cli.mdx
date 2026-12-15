@@ -3,14 +3,24 @@ title: CLI reference
 description: Every humanctl command and flag, as the CLI's help prints them, and what each one does.
 ---
 
-> [!NOTE]
-> This page covers the CLI that ships with the server. Its help says version 0.1.0. Until the next npm release, npm has humanctl 0.20, the older CLI.
+## Start locally
 
-## How every command behaves
+```text
+humanctl start [--name NAME] [--machine SLUG] [--port NUMBER] [--site HTTPS_ORIGIN] [--json]
+humanctl open [--phone] [--json]
+humanctl unpair
+humanctl demo agenda | slugs | board [--json]
+humanctl files COMMAND
+```
 
-- Every command prints JSON. `login` and `logout` print one line each instead. You can pass `--json`, but it changes nothing.
-- Any command takes `--server URL`. It sets the server for that one run.
-- Settings are kept in `~/.humanctl/cli.json`, with mode 0600.
+- `start` runs the server on this computer and saves the local agent settings. Set the name and machine label on first run. A port of 0 chooses an available port. Without `--port` the server reuses the previous local port or starts on 4747. Stop with Ctrl+C.
+- `open` makes a private one-time link. `open --phone` uses the [HTTPS site](/docs/self-hosting) you supplied to `start`. `unpair` revokes phone access and its pending link. Treat the JSON output of `start` and `open` as secret.
+- `demo` runs one of the [quickstart examples](/docs/quickstart) in a temporary workspace. It saves completed files in a new folder where you ran it.
+- `files` runs 0.20 file commands. Ordinary commands always use the Feed, including inside a directory that contains an old workspace.
+
+## How commands behave
+
+Most agent commands print JSON. Login and local setup also print instructions. Use `humanctl help` and `humanctl COMMAND --help` for the full list. The CLI saves settings in `~/.humanctl/public/cli.json` with mode 0600. A different server from the environment or a command flag never inherits the stored token.
 
 | Exit | Means |
 |---|---|
@@ -47,8 +57,8 @@ humanctl version
 - `login` asks the server for a link. It prints one line with the page to open and a code to compare. When you tap **Allow**, it saves this machine's token and prints `linked as <host>`. It never prints the token. Give `--server` the first time you log in. `--host` names the machine. `--label` names the token in Settings.
 - `logout` revokes this machine's token and takes it out of the settings file. The server stays in the file, so the next `login` goes to the same server.
 - `config` sets the server. With `--token-stdin`, it sets a token read from stdin, so the token never lands in shell history. `--check` asks the server if it takes the token. `--clear` deletes the settings file.
-- `install-wrapper` writes `~/.local/bin/humanctl` so any shell can find the command. It is a two-line script. It runs this checkout's CLI with the same Node that ran `install-wrapper`. If a file it did not write is there, it keeps it, unless you pass `--force`. `--force` saves a copy first.
-- `doctor` checks the skill, the hooks, the sessions push, the settings, the server, the token and the live stream. Each failed check comes with a fix. It exits 1 when any check fails.
+- `install-wrapper` writes `~/.local/bin/humanctl` so any shell can find the command. It is a two-line script. It runs the installed CLI with the same Node that ran `install-wrapper`. If a file it did not write is there, it keeps it, unless you pass `--force`. `--force` saves a copy first.
+- `doctor` checks the settings, server, token and live stream. It also reports optional integrations such as hooks and session sharing. Leaving those off is fine.
 - `version` prints the CLI's name, version and wire version.
 
 ## Posting
@@ -86,10 +96,12 @@ humanctl ask close <id> [--status withdrawn|expired] [--proceeded-with ID] [--no
 humanctl ask delete <id>
 ```
 
-- With both `--recommended` and `--reason`, the person can answer in one tap. Without them, the question waits for words.
-- The id is `--id`, or else the title as a slug. `--workspace` names the folder the question belongs to. It is the current folder by default. Nothing is written there. Use the same folder with `get`, `update` and `close`.
+- The person can tap any option, with or without a condition. Use `--recommended` and `--reason` to explain which option you favor.
+- Omitting `--option` offers **Looks good** and **Needs revision**. To ask for [words alone](/docs/questions#when-you-need-a-written-reply), post a `question` block.
+- The id is `--id`, or else the title as a slug. `--project` accepts a display name of up to 64 characters, including spaces. `--workspace` names the folder the question belongs to. It is the current folder by default. Nothing is written there. Use the same folder with `get`, `update` and `close`.
 - `ask update --option` replaces the options and drops the recommendation.
-- `ask get --wait` exits 0 with the answer, 3 after the timeout, and 4 when the question was closed.
+- `ask get --wait --json` exits 0 with `choice` and `note`, 3 after the timeout, and 4 when the question was closed. `ask get` also accepts the full key (`post:host/workspace/id`) from a receipt. Without `--wait` the stored answer is under `response.answer`.
+- `wait --post` and `posts reply` take a workspace **ID** in `--workspace`. The `ask` commands take a **directory**.
 - `ask delete` closes the question.
 
 See [Questions](/docs/questions).
@@ -97,12 +109,14 @@ See [Questions](/docs/questions).
 ## Threads
 
 ```text
-humanctl posts reply <id> "text" [--type post|ask|note] [--agent NAME] [--workspace NAME]
+humanctl posts get <id-or-key> [--type post|ask|note] [--workspace NAME]
+humanctl posts reply <id-or-key> "text" [--type post|ask|note] [--agent NAME] [--workspace NAME]
 humanctl posts replies <id> [--wait] [--after REPLY_ID] [--timeout 540] [--workspace NAME]
 humanctl posts close <id> [--status withdrawn|expired] [--proceeded-with CHOICE] [--note TEXT] [--workspace NAME]
 humanctl posts voice <audio id> [--out FILE]
 ```
 
+- `posts get` reads the full current post as JSON, including summary, body, blocks, answer and up to 500 recent replies. It leaves read marks unchanged. Copy a full key from `feed list --json` on the originating machine. The command returns attachment references without opening the files.
 - `posts reply` writes in the thread of a post from this machine.
 - `posts replies` lists a thread. `--wait` waits for the next reply after `--after`, or after the newest one. It exits 3 when it times out.
 - `posts close` closes a question. Any wait on it ends with exit 4.
@@ -119,8 +133,9 @@ humanctl wait --post ID [--workspace NAME] [--timeout 540]
 
 - `feed` says which of this machine's posts wait on the person. `feed list` prints the rows the feed shows, newest first.
 - `feed follow` prints one JSON line for each thing the person does on this machine's posts and boards. That is a reply, an answer, Seen, a close, a card answer or a note. It reconnects by itself. It prints a gap for anything the server cannot replay. `--here` keeps this folder's posts only. `--once` exits after the first line. `--timeout S` stops after S seconds, and exits 3 if nothing came.
-- `inbox` lists what the person did on this machine's posts since this folder last marked them read. It groups them by folder. With no marker yet, it looks back two days. Many sessions can share one folder, so a bare `--mark-read` marks only the items this session posted. `--ids a,b` marks the items you name. `--folder` marks everything from this folder. With `--hook`, it prints nothing when nothing is unread, and it never makes a session start fail.
-- `wait --board` prints each card answer as it comes in. It ends at the answer to `--card`, or when every card has an answer. `wait --post` waits on one post. Both time out after 540 s with exit 3.
+- To mark a handled item, use `inbox --mark-read --ids ID` with `item.id` in the current folder. The top-level `id` identifies the event. If agents share an ID, use the owning session.
+- `inbox` lists what the person did on this machine's posts since this folder last marked them read. It groups them by folder. With no marker yet, it looks back two days. Many sessions can share one folder, so a bare `--mark-read` marks only the items this session posted. `--ids a,b` takes the `item.id` values in this folder. The top-level `id` identifies the event. `--folder` marks everything from this folder. With `--hook`, it prints nothing when nothing is unread, and it never makes a session start fail.
+- `wait --board` prints each card answer as it comes in. It ends at the answer to `--card`, or when every card has an answer. `wait --post` waits for an answer to a question or choice. It returns written answers in `note`. For a review or blocker without a question, read `posts get` and use `posts replies --wait` for the next thread reply. Both time out after 540 s with exit 3.
 
 ## Saving, pinning and snoozing
 
@@ -163,29 +178,28 @@ See [Boards](/docs/boards).
 
 ## This machine
 
+Hooks, session sharing and skill installation are opt-in changes to your own machine. Check the destination and review private metadata before enabling uploads.
+
 ```text
 humanctl hooks install|uninstall|status
 humanctl skill install [--force]|status
 humanctl sessions push [--every SECONDS] [--limit 60] [--max-age-h 72] [--titles | --no-titles]
-humanctl sessions install | uninstall | status
+humanctl sessions install | uninstall | status | clear
 humanctl machines [list] | machines set [HOST] (--name NAME [--color COLOR] | --color COLOR | --clear)
 ```
 
 - `hooks install` adds a session-start hook that runs `humanctl inbox --hook`. It adds it for Claude Code (`~/.claude/settings.json`) and Codex (`~/.codex/hooks.json`). It saves a copy of each file first. It changes only its own entry.
 - `skill install` links the humanctl skill into `~/.claude/skills` and `~/.agents/skills`. Where Codex is installed, it also links it into `~/.codex/skills`. If a copy is there that it did not make, it keeps it, unless you pass `--force`.
-- `sessions push` sends the server a summary of this machine's recent Claude Code and Codex sessions. It has each session's state, last activity, context fill, spend and model. Transcript text and working folders never leave the machine. Titles go only to a server on a private address, unless you pass `--titles`. `--every` repeats the push. The shortest gap is 15 seconds.
-- `sessions install` runs the push every 120 s from a systemd user timer or a launch agent.
+- `sessions push` reads recent Claude Code and Codex transcripts across **all projects** on this computer, up to 60 sessions from the last 72 hours by default. Check the destination with `humanctl config` first. The summary includes session IDs, harness, state, activity time, model, context use and estimated spend. Folder names and prompt excerpts are omitted by default.
+- `--titles` opts into sharing the first 120 characters of each initial prompt and the state reason. This can include secrets, paths or names you typed. `--every` repeats the same command with the same options until stopped. The shortest interval is 15 seconds.
+- `sessions install` schedules metadata without excerpts every 120 seconds using a systemd user timer or a launch agent. It keeps running after you close the terminal. Changing the saved destination or token stops uploads until you reinstall. Use `sessions status` to check the files and `sessions uninstall` to remove them.
+- The server owner and agents with Feed access on that machine can read the latest summary until another replaces it. A stale label after three hours does not delete anything. Stop recurring uploads, then run `sessions clear` to delete the current summary from that machine's server. Previously made backups and copies can remain.
 - `machines set` gives a machine a name and a color that show on every post. The colors are blue, indigo, purple, pink, orange, teal and brown. `--clear` goes back to the host name.
 
-## On the server's machine
+## On the server computer
 
-```text
-humanctl serve [flags]
-humanctl tokens new --host name [--label text] | list | revoke <prefix|host>
-```
+Run `humanctl-server --help` for the server commands. See [Self-hosting](/docs/self-hosting) for authentication, tokens and backups.
 
-These run the server's own commands, when the server is on this machine. For tests, `humanctl serve --port 4393 --dir "$(mktemp -d)"` starts a throwaway server in an empty folder. Its first line has a token for this machine. All the server's commands are in [Self-hosting](/docs/self-hosting).
+## Older workspaces
 
-## Older names
-
-Older command names, such as `note`, `deck` and `post update`, no longer run. Each prints a line with the new command's name and exits 1. `init` says no init is needed and exits 0. `status` points to `feed list --needs-you` and exits 1.
+For a file workspace use `humanctl files ask list --workspace . --json` or `humanctl files --help`. This includes the old `ask answer`. On the Feed the person answers in their browser.

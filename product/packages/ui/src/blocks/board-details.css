@@ -1,0 +1,81 @@
+/* The drawer's content (board.template.html:808-861) and its panel form from 1000 px (lib/hub-taste-host.ts:161-176). */
+.board-details-title { margin-top: var(--space-scale-2); padding-right: var(--space-scale-32); font: var(--type-title1); letter-spacing: var(--type-title1-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.board-details-label { display: none; margin-bottom: var(--space-scale-4); }
+.board-details-zoom::before { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-6)); }
+.board-details-zoom { position: absolute; right: var(--space-scale-10); top: var(--space-scale-10); width: var(--size-zoom-button); height: var(--size-zoom-button); border-radius: var(--radius-capsule); display: grid; place-items: center; color: var(--color-label-on-color); }
+.board-details-sharing { margin: var(--space-scale-6) 0 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-details-note { border-top: var(--size-hairline) solid var(--color-separator-default); }
+[data-presentation="panel"] .board-details-card, [data-presentation="panel"] .board-details-answers { display: none; }
+[data-presentation="panel"] .board-details-label { display: block; }
+[data-presentation="panel"] .board-details-h4:first-of-type { margin-top: var(--space-scale-6); }
+[data-presentation="panel"] .board-details-note { border-top: 0; padding-bottom: var(--space-scale-14); }
+/* The drawer's words and rows (board.template.html:812-845). */
+.board-details-h4 { margin: var(--space-scale-20) 0 0; font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); color: var(--color-label-secondary); }
+.board-details-p { margin: var(--space-scale-10) 0 0; text-wrap: pretty; overflow-wrap: anywhere; }
+.board-details-h4 + .board-details-p { margin-top: var(--space-scale-2); }
+.board-details-rows { margin-top: var(--space-scale-14); border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); overflow: hidden; }
+.board-details-rows-tight { margin-top: var(--space-scale-6); }
+.board-details-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--space-scale-12); min-height: var(--size-tap-target); padding: var(--space-scale-10) var(--space-scale-12); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.board-details-row + .board-details-row::before { content: ""; position: absolute; top: 0; left: var(--space-scale-12); right: 0; height: var(--size-hairline); background: var(--color-separator-default); }
+.board-details-row > span:first-child { flex: none; }
+.board-details-value { min-width: 0; color: var(--color-label-secondary); text-align: right; overflow-wrap: anywhere; }
+.board-details-link { position: relative; display: flex; min-width: 0; color: var(--color-tint-text); }
+.board-details-link > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The row is 44 px tall; the link's hit area grows to it (a pseudo-element, so the drawn text stays put). */
+.board-details-link::before { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-12)) 0; }
+.board-details-row > .board-details-swatch-name { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-scale-10); align-items: center; }
+.board-details-swatch { flex: none; width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-separator-default); }
+.board-details-strip { display: flex; height: var(--size-palette-strip); }
+.board-details-strip > span { flex: 1 1 0; }
+.board-details-quotes { list-style: none; margin: var(--space-scale-6) 0 0; padding: 0; display: grid; gap: var(--space-scale-8); }
+.board-details-quotes li { font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.board-details-quotes em { font-style: normal; color: var(--color-label-secondary); }
+.board-details-quotes a { color: var(--color-tint-text); }
+/* Both sides of an A or B card, stacked (board.template.html:824-829). */
+.board-details-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-scale-2); background: var(--color-separator-default); }
+.board-details-side { margin: 0; background: var(--color-bg-grouped); }
+.board-details-side-words { padding: var(--space-scale-14) var(--space-scale-20); font: var(--type-title3); letter-spacing: var(--type-title3-tracking); overflow-wrap: anywhere; }
+.board-details-side-caption { padding: var(--space-scale-8) var(--space-scale-12); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-primary); }
+.board-details-side-caption b { font-weight: var(--font-weight-semibold); margin-right: var(--space-scale-6); }
+.board-details-side-caption span { display: block; color: var(--color-label-secondary); }
+/* A card's pins under its picture (board.template.html:898-903). */
+.board-details-picture > img { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.board-details-picture .pin { touch-action: pan-x pan-y; }
+/* The card's predictions once shown: a box under the details, a bold line per agent and its reason under it
+   (board.template.html:844-847 .sh-call). */
+.board-details-call { margin-top: var(--space-scale-20); padding: var(--space-scale-12); border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.board-details-call b { display: block; font-weight: var(--font-weight-semibold); }
+.board-details-call span { display: block; }
+.board-details-call span + b { margin-top: var(--space-scale-10); }
+/* The card's media in its details for the kinds a picture block does not draw (board.template.html:823, :829-830):
+   the agent's HTML at its own width over height, the clip at its own shape up to the screen's height, the palette's
+   bands at a fixed height. */
+.board-details-html { width: 100%; aspect-ratio: var(--r, 1.6); }
+.board-details-html > iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.board-details-video { display: block; width: 100%; height: auto; max-height: var(--size-details-video); }
+.board-details-swatches { height: var(--size-details-swatches); }
+/* A summary precedes full-width expandable rows with edge-to-edge dividers. */
+.board-details-summary { margin: var(--space-scale-6) 0 0; font: var(--type-body); letter-spacing: var(--type-body-tracking); color: var(--color-label-secondary); text-wrap: pretty; overflow-wrap: anywhere; }
+.board-details-folds { margin: var(--space-scale-16) calc(-1 * var(--space-gutter)) 0; }
+[data-presentation="panel"] .board-details-folds { border-bottom: var(--size-hairline) solid var(--color-separator-default); }
+.board-details-fold { border-top: var(--size-hairline) solid var(--color-separator-default); }
+.board-details-fold-head { display: flex; align-items: center; gap: var(--space-scale-8); min-height: var(--size-tap-target); padding: var(--space-scale-8) var(--space-gutter); font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+.board-details-fold-head::-webkit-details-marker { display: none; }
+.board-details-fold-name { flex: 1 1 auto; min-width: 0; }
+.board-details-fold-count { flex: none; color: var(--color-label-secondary); font-weight: var(--font-weight-regular); font-variant-numeric: tabular-nums; }
+.board-details-chevron { flex: none; width: var(--space-scale-6); height: var(--space-scale-6); margin: 0 var(--space-scale-4) 0 var(--space-scale-2); border-right: var(--size-focus-ring) solid var(--color-label-secondary); border-bottom: var(--size-focus-ring) solid var(--color-label-secondary); transform: rotate(-45deg); }
+.board-details-fold[open] > .board-details-fold-head .board-details-chevron { transform: rotate(45deg); }
+.board-details-fold-body { padding: 0 var(--space-gutter) var(--space-scale-14); }
+.board-details-fold-body > .post-md { margin-top: 0; }
+.board-details-fold-body .board-details-quotes { margin-top: 0; }
+.board-details-rows-bare { margin: 0 calc(-1 * var(--space-gutter)); border-radius: 0; background: none; }
+.board-details-rows-bare .board-details-row { padding-inline: var(--space-gutter); }
+.board-details-rows-bare .board-details-row + .board-details-row::before { content: none; }
+.board-details-facts { margin-top: var(--space-scale-10); }
+/* Plain fact rows are tight. A row with a link keeps the 44 px row so its link's hit area (::before above) has room:
+   rows are positioned, so a tight Source row painted over the bottom of the View it live link (ui:layout, 121x28). */
+.board-details-facts .board-details-row:not(:has(.board-details-link)) { min-height: 0; padding-block: var(--space-scale-4); }
+.board-details-sub { margin: var(--space-scale-12) 0 var(--space-scale-4); font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+.board-details-sub:first-child { margin-top: 0; }
+.board-details-fold-head:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-fill); outline-offset: calc(-1 * var(--size-focus-ring)); }
+.board-details-summary > .post-md { margin-top: 0; }

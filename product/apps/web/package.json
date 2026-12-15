@@ -1,0 +1,33 @@
+{
+  "name": "@humanctl/web",
+  "private": true,
+  "type": "module",
+  "description": "The rebuilt humanctl page on the phone and the laptop: Vite and React, drawn only from @humanctl/ui. The server serves dist/.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --ignore-pattern 'dist/**'",
+    "test": "vite build && vitest run --config test/vitest.config.ts",
+    "slow": "vite build && node --disable-warning=ExperimentalWarning test/slow-board.ts"
+  },
+  "dependencies": {
+    "@humanctl/board": "*",
+    "@humanctl/ui": "*",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@humanctl/api": "*",
+    "@humanctl/cli": "*",
+    "@humanctl/db": "*",
+    "@humanctl/server": "*",
+    "@tailwindcss/vite": "4.3.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "5.2.0",
+    "playwright-core": "1.63.0",
+    "tailwindcss": "4.3.2",
+    "vite": "7.3.8"
+  }
+}

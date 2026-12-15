@@ -29,7 +29,7 @@
   --lh: 562.5;
 }
 /* Without scripts on a phone-width page, a rough fit until the stage measures itself. */
-@media (max-width: 660px) {
+@media (max-width: 1220px) {
   .stage {
     --lw: 900;
     --lh: 562.5;

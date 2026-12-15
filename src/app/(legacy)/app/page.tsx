@@ -315,7 +315,13 @@ export default async function WorkspacePage({
                   <span />
                 </div>
                 <div className="interrupt-artifact-frame">
-                  <div className="workspace-html" dangerouslySetInnerHTML={{ __html: selectedArtifact.content }} />
+                  <iframe
+                    className="workspace-html"
+                    title={selectedArtifact.title}
+                    sandbox=""
+                    referrerPolicy="no-referrer"
+                    srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">${selectedArtifact.content}`}
+                  />
                 </div>
               </div>
             </section>

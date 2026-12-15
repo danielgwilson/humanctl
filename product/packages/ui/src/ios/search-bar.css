@@ -1,0 +1,127 @@
+/* On phones, the button beside the tab bar expands into a search field. From 900 px, keep the field below the rail. */
+.search-bar {
+  z-index: var(--z-tab-bar);
+  right: var(--space-scale-16);
+  bottom: calc(var(--size-tab-bar-bottom) + env(safe-area-inset-bottom, 0px));
+  width: var(--size-tab-bar-height);
+  height: var(--size-tab-bar-height);
+  border-radius: var(--radius-capsule);
+  overflow: hidden;
+  transition: width var(--motion-duration-reveal) var(--motion-easing-standard), bottom var(--motion-duration-pop) var(--motion-easing-standard);
+}
+.search-bar-glyph {
+  position: absolute;
+  left: calc((var(--size-tab-bar-height) - var(--size-glyph)) / 2);
+  top: calc((var(--size-tab-bar-height) - var(--size-glyph)) / 2);
+  width: var(--size-glyph);
+  height: var(--size-glyph);
+  color: var(--color-label-primary);
+  pointer-events: none;
+  transition: color var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+.search-bar-glyph svg { width: 100%; height: 100%; }
+.search-bar-go {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  transition: transform var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+.search-bar-go:active { transform: scale(.94); }
+.search-bar-go:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: calc(-1 * var(--size-focus-ring)); }
+.search-bar-field {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-duration-fade) var(--motion-easing-ease-out), visibility 0s var(--motion-easing-linear) var(--motion-duration-fade);
+}
+.search-bar-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 calc(var(--size-tap-target) + var(--space-scale-6)) 0 calc(var(--size-tab-bar-height) - var(--space-scale-10));
+  border: 0;
+  outline: 0;
+  background: none;
+  border-radius: inherit;
+  appearance: none;
+}
+.search-bar-field input:focus-visible { outline: 0; }
+/* Reduced motion gives every element a short transition. If the input animates the visibility it
+   inherits from the label, it is still hidden when the opening tap calls focus(). */
+@media (prefers-reduced-motion: reduce) {
+  .search-bar-field input { transition-property: none; }
+}
+.search-bar-clear {
+  position: absolute;
+  right: var(--space-scale-6);
+  top: 50%;
+  width: var(--size-tap-target);
+  height: var(--size-tap-target);
+  margin-top: calc(var(--size-tap-target) / -2);
+  display: grid;
+  place-items: center;
+}
+.search-bar-clear i {
+  width: var(--size-glyph);
+  height: var(--size-glyph);
+  border-radius: var(--radius-capsule);
+  display: grid;
+  place-items: center;
+  background: var(--color-label-tertiary);
+  color: var(--color-bg-primary);
+}
+.search-bar-clear-glyph { width: var(--size-glyph-clear); height: var(--size-glyph-clear); }
+.search-bar-clear:focus-visible i { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-focus-ring); }
+.search-bar-hint { position: absolute; right: var(--space-scale-12); display: none; pointer-events: none; }
+.search-bar.is-open { width: calc(100vw - 102px); }
+.search-bar.is-open .search-bar-go { visibility: hidden; }
+.search-bar.is-open .search-bar-field { visibility: visible; opacity: 1; transition: opacity var(--motion-duration-press) var(--motion-easing-ease-out) var(--motion-delay-search-field); }
+.search-bar.is-open .search-bar-glyph { color: var(--color-label-secondary); }
+
+@variant max-wide {
+  .search-bar.absolute.is-open { width: calc(100% - 102px); }
+  /* The move before focus lands at once; the width still animates. */
+  :root.search-kb-now .search-bar { transition: width var(--motion-duration-reveal) var(--motion-easing-standard); }
+  /* The bar sits on the keyboard while it is up. */
+  .search-bar.fixed.is-open { bottom: max(calc(var(--size-tab-bar-bottom) + env(safe-area-inset-bottom, 0px)), calc(var(--search-kb, 0px) + 10px)); }
+}
+
+@variant wide {
+  .search-bar, .search-bar.is-open {
+    left: var(--space-scale-16);
+    right: auto;
+    top: calc(var(--space-search-rail-top) + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    width: var(--size-rail-width);
+    height: var(--size-tap-target);
+    border-radius: var(--radius-rail);
+    transition: none;
+  }
+  .search-bar-glyph {
+    left: var(--space-scale-14);
+    top: var(--space-scale-12);
+    width: var(--size-glyph-row);
+    height: var(--size-glyph-row);
+    color: var(--color-label-secondary);
+  }
+  .search-bar-go { display: none; }
+  .search-bar-field { visibility: visible; opacity: 1; }
+  .search-bar-field input {
+    padding: 0 calc(var(--size-tap-target) - 2px);
+    font: var(--type-subheadline);
+    letter-spacing: var(--type-subheadline-tracking);
+  }
+  .search-bar-field input:focus-visible { box-shadow: inset 0 0 0 var(--size-focus-ring) var(--color-tint-text); }
+  .search-bar-clear { right: 0; }
+  .search-bar-clear i { width: var(--size-glyph-row); height: var(--size-glyph-row); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-bar-clear:hover i { background: var(--color-label-secondary); }
+  .search-bar-hint { display: grid; }
+  .search-bar-field input:focus ~ .search-bar-hint, .search-bar-clear ~ .search-bar-hint { display: none; }
+}

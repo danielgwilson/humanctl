@@ -7,8 +7,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Which agents work with it?",
     a: (
       <>
-        Claude Code and Codex, with the skill and the hooks. Any other agent or script that can run a command can use the{" "}
-        <code>humanctl</code> command too.
+        Any agent or script that can run a shell command. The optional skill supports Claude Code and Codex. Try the included planner without a model or an account.
       </>
     ),
   },
@@ -16,31 +15,29 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "How does the agent hear my answer?",
     a: (
       <>
-        The agent waits with <code>humanctl feed follow</code>. Each answer, reply or vote comes back to it as one line of
-        JSON. A new session reads what it missed with <code>humanctl inbox</code>.
+        A waiting agent gets the choice and note together with <code>humanctl ask get ID --wait</code>. A new session can read missed replies with <code>humanctl inbox</code>.
       </>
     ),
   },
   {
     q: "Where does my data live?",
-    a: <>On the computer that runs the server, in one SQLite file and a folder of pictures. There is no humanctl cloud.</>,
+    a: <>On the computer that runs the server, in a SQLite database and attachments. Your browser may also keep recent items on the device.</>,
   },
   {
     q: "How does my phone reach the server?",
     a: (
       <>
-        Through a tunnel or a private network, with a sign-in page in front. Each computer that posts gets its own key. A
-        key can only do what you allowed.
+        Use ngrok or your own HTTPS proxy, then scan the private code from <code>humanctl open --phone</code>. The proxy can see traffic to your Feed. Follow the <Link href="/docs/self-hosting">phone guide</Link> to pair and revoke access.
       </>
     ),
   },
   {
     q: "Is there an iPhone app?",
-    a: <>Not yet. Your phone uses the server&apos;s web page. An iPhone app, with answers from the Lock Screen, comes later.</>,
+    a: <>Use the web app on your phone. You can add it to your Home Screen.</>,
   },
   {
     q: "Is there a hosted version?",
-    a: <>Not yet. A hosted version, so you don&apos;t have to run a server, comes later.</>,
+    a: <>You run humanctl on your own computer. This website is an interactive example with fictional data.</>,
   },
   {
     q: "How do you say the name?",

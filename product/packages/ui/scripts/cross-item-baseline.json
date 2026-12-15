@@ -1,0 +1,24 @@
+{
+  "blocks/answer-settle.css": {
+    "settled-answer": 2,
+    "button": 1
+  },
+  "blocks/board-shell.css": {
+    "nav-bar": 2
+  },
+  "blocks/run-handoff.css": {
+    "avatar-tile": 1
+  },
+  "blocks/reply-field.css": {
+    "text-field": 1
+  },
+  "blocks/feed-shell.css": {
+    "large-title": 1
+  },
+  "blocks/post-media.css": {
+    "grouped-list": 1
+  },
+  "blocks/swipe-tray.css": {
+    "post-card": 1
+  }
+}

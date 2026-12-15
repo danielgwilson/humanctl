@@ -1,0 +1,10 @@
+/* The tile's ground, one project hue each (lib/hub-tiles-page.ts:91, the page's --p-* set). */
+.tile-ground-blue { fill: var(--color-project-blue); }
+.tile-ground-indigo { fill: var(--color-project-indigo); }
+.tile-ground-purple { fill: var(--color-project-purple); }
+.tile-ground-pink { fill: var(--color-project-pink); }
+.tile-ground-orange { fill: var(--color-project-orange); }
+.tile-ground-teal { fill: var(--color-project-teal); }
+.tile-ground-brown { fill: var(--color-project-brown); }
+.tile-ground-gray { fill: var(--color-project-gray); }
+.tile-ground-tint { fill: var(--color-tint-fill); }

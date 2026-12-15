@@ -1,0 +1,14 @@
+/* The Hidden row on Taste and its panel (lib/hub-hidden-page.ts:78-93, lib/hub-hidden-panel-page.ts:35-49). */
+.hidden-row { grid-template-columns: var(--size-avatar) minmax(0, 1fr) var(--size-glyph-small) var(--size-glyph-mini); }
+/* The lock turns into the eye, and the chevron turns down, while hidden things show. */
+.hidden-switch { display: grid; }
+.hidden-switch > * { grid-area: 1 / 1; transition: opacity var(--motion-duration-control) var(--motion-easing-standard), transform var(--motion-duration-control) var(--motion-easing-standard); }
+.hidden-switch-on { opacity: 0; transform: scale(.6); }
+[data-open] > * > .hidden-row .hidden-switch-off { opacity: 0; transform: scale(.6); }
+[data-open] > * > .hidden-row .hidden-switch-on { opacity: 1; transform: none; }
+.hidden-chev { transition: transform var(--motion-duration-grow) var(--motion-easing-standard); }
+[data-open] > * > .hidden-row .hidden-chev { transform: rotate(90deg); }
+/* A row in the panel: what is hidden, in words, with Unhide. The hairline starts at the words. */
+.hidden-entry { position: relative; display: flex; align-items: center; gap: var(--space-scale-12); min-height: var(--size-hidden-entry); padding: var(--space-row-padding-y) 0 var(--space-row-padding-y) var(--space-scale-12); }
+.hidden-entry + .hidden-entry::before { content: ""; position: absolute; top: 0; left: var(--space-scale-12); right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+.hidden-entry-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }

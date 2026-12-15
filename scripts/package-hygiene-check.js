@@ -1,197 +1,97 @@
 #!/usr/bin/env node
-'use strict';
+'use strict'
 
-// Release boundary for the public repository and CLI-only npm package.
-// This checks the candidate worktree, then creates, extracts, installs, and
-// smokes the exact tarball npm would publish.
+// Check the archive that is about to ship, including the contents behind
+// npm's directory entries. A new shipped file requires a deliberate review.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
+const { DENIED_TEXT_PATTERNS, matchesPattern } = require('./leak-patterns.js')
+const pkg = require('../package.json')
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { execFileSync } = require('child_process');
-
-const ROOT = path.join(__dirname, '..');
-const EXPECTED_PACKAGE_FILES = [
+const declarations = [
   '.agents/skills/humanctl/SKILL.md',
   '.agents/skills/humanctl/agents/openai.yaml',
-  'dist/bin/humanctl.js',
+  'dist/bin/humanctl.mjs',
+  'dist/bin/humanctl-server.mjs',
+  'dist/bin/files.js',
   'dist/lib/commands.js',
   'dist/lib/pulse.js',
+  'dist/runtime',
+  'examples',
+  'docs/readme-banner.png',
   'README.md',
   'LICENSE',
-];
-const EXPECTED_PACKED_FILES = [
-  '.agents/skills/humanctl/SKILL.md',
-  '.agents/skills/humanctl/agents/openai.yaml',
-  'dist/bin/humanctl.js',
-  'dist/lib/commands.js',
-  'dist/lib/pulse.js',
-  'LICENSE',
-  'README.md',
-  'package.json',
-];
+]
+const expected = [
+  ...declarations.filter(p => p !== 'dist/runtime' && p !== 'examples'),
+  'package.json', 'examples/board.json', 'examples/demo.mjs', 'examples/work.mjs',
+  'dist/runtime/bin/cli.mjs', 'dist/runtime/bin/server.mjs', 'dist/runtime/schema.sql',
+  ...['apple-touch-icon.png', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'index.html', 'licenses.txt',
+    'manifest.webmanifest', 'assets/board-HASH.js', 'assets/index-HASH.js', 'assets/index-HASH.css']
+    .map(f => 'dist/runtime/web/' + f),
+].sort()
 
-// The denylist is shared with scripts/leak-scan.mjs (the commit-time and CI
-// gate); extend it in scripts/leak-patterns.js only, with split literals.
-const { DENIED_TEXT_PATTERNS } = require('./leak-patterns.js');
-
-function fail(message) {
-  console.error(`[package:check] FAIL: ${message}`);
-  process.exitCode = 1;
-}
-
-function nestedNpmEnv() {
-  const env = { ...process.env };
-  // `npm publish --dry-run` exports this config to lifecycle scripts. The
-  // package gate must still create and install its own temporary tarball.
-  delete env.npm_config_dry_run;
-  delete env.NPM_CONFIG_DRY_RUN;
-  return env;
-}
-
-function currentRepositoryFiles() {
-  const output = execFileSync(
-    'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-    { cwd: ROOT, encoding: 'utf8' },
-  );
-  return output.split('\0').filter((file) => file && fs.existsSync(path.join(ROOT, file)));
-}
-
-function isText(buffer) {
-  return !buffer.includes(0);
-}
-
-function scanDeniedText(files, scope, baseDir = ROOT) {
-  let checked = 0;
-  for (const file of files) {
-    const fullPath = path.join(baseDir, file);
-    const stat = fs.statSync(fullPath);
-    if (!stat.isFile()) continue;
-
-    const buffer = fs.readFileSync(fullPath);
-    if (!isText(buffer)) continue;
-    checked += 1;
-
-    const lines = buffer.toString('utf8').split('\n');
-    lines.forEach((line, index) => {
-      for (const pattern of DENIED_TEXT_PATTERNS) {
-        if (pattern.exclude === file) continue;
-        pattern.regex.lastIndex = 0;
-        if (pattern.regex.test(line)) {
-          fail(`${scope} contains a ${pattern.label}: ${file}:${index + 1}`);
-        }
-      }
-    });
-  }
-
-  if (checked === 0) fail(`${scope} scan checked zero text files`);
-  return checked;
-}
-
-function packPackage() {
-  const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const actualFiles = packageJson.files || [];
-  if (JSON.stringify(actualFiles) !== JSON.stringify(EXPECTED_PACKAGE_FILES)) {
-    fail(`package.json files must exactly equal ${JSON.stringify(EXPECTED_PACKAGE_FILES)}`);
-  }
-  if (Object.prototype.hasOwnProperty.call(packageJson, 'main')) {
-    fail('CLI-only package must not declare a main entry point');
-  }
-
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'humanctl-package-check-'));
-  let output;
-  try {
-    output = execFileSync(
-      'npm',
-      ['pack', '--json', '--ignore-scripts', '--pack-destination', tempDir],
-      { cwd: ROOT, env: nestedNpmEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    );
-  } catch (error) {
-    const detail = error.stderr ? String(error.stderr).trim() : error.message;
-    fs.rmSync(tempDir, { recursive: true, force: true });
-    throw new Error(`npm pack failed: ${detail}`);
-  }
-
-  const result = JSON.parse(output);
-  if (!Array.isArray(result) || result.length !== 1 || !Array.isArray(result[0].files)) {
-    throw new Error('npm pack returned an unexpected JSON manifest');
-  }
-  const manifest = result[0];
-  const tarballPath = path.join(tempDir, manifest.filename);
-  if (!fs.existsSync(tarballPath)) throw new Error(`npm pack did not create ${manifest.filename}`);
-
-  const packageRoot = path.join(tempDir, 'extracted', 'package');
-  fs.mkdirSync(path.dirname(packageRoot), { recursive: true });
-  execFileSync('tar', ['-xzf', tarballPath, '-C', path.dirname(packageRoot)]);
-  return { manifest, packageRoot, tarballPath, tempDir };
-}
-
-function smokeInstall(tarballPath, tempDir) {
-  const installDir = path.join(tempDir, 'install');
-  const homeDir = path.join(tempDir, 'home');
-  const workspaceDir = path.join(tempDir, 'workspace');
-  fs.mkdirSync(homeDir, { recursive: true });
-  fs.mkdirSync(workspaceDir, { recursive: true });
-
-  execFileSync(
-    'npm',
-    ['install', '--prefix', installDir, '--ignore-scripts', '--no-audit', '--no-fund', tarballPath],
-    { cwd: tempDir, env: nestedNpmEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-  );
-
-  const bin = path.join(installDir, 'node_modules', '.bin', 'humanctl');
-  const env = { ...process.env, HOME: homeDir };
-  const help = execFileSync(bin, ['--help'], { cwd: workspaceDir, env, encoding: 'utf8' });
-  if (!help.startsWith('humanctl\n\nUsage:')) throw new Error('installed CLI help smoke returned unexpected output');
-
-  execFileSync(bin, ['init', workspaceDir], { cwd: workspaceDir, env, encoding: 'utf8' });
-  const status = JSON.parse(
-    execFileSync(bin, ['status', workspaceDir, '--json'], { cwd: workspaceDir, env, encoding: 'utf8' }),
-  );
-  if (!status || typeof status !== 'object') throw new Error('installed CLI status smoke returned invalid JSON');
-
-  execFileSync(bin, ['note', '--level', 'fyi', 'package smoke'], {
-    cwd: workspaceDir,
-    env,
-    encoding: 'utf8',
-  });
-  if (!fs.existsSync(path.join(homeDir, '.humanctl', 'notes.jsonl'))) {
-    throw new Error('installed CLI note smoke did not write inside the isolated HOME');
-  }
-}
-
-function main() {
-  const repositoryFiles = currentRepositoryFiles();
-  const repositoryTextFiles = scanDeniedText(repositoryFiles, 'repository');
-  const packed = packPackage();
-  try {
-    const packedFiles = packed.manifest.files.map((entry) => entry.path).sort();
-    const expectedFiles = [...EXPECTED_PACKED_FILES].sort();
-    if (JSON.stringify(packedFiles) !== JSON.stringify(expectedFiles)) {
-      fail(
-        `npm package paths differ from the exact allowlist\n` +
-          `  expected: ${JSON.stringify(expectedFiles)}\n` +
-          `  actual:   ${JSON.stringify(packedFiles)}`,
-      );
+function checkArchive(tarball, dir) {
+  const list = flags => execFileSync('tar', [flags, tarball], { encoding: 'utf8' }).trimEnd().split('\n')
+  const raw = list('-tzf')
+  assert.ok(raw.every(name => name.startsWith('package/')), 'unexpected archive root')
+  assert.ok(list('-tvzf').every(line => line.startsWith('-')), 'archive includes a link or special file')
+  const names = raw.map(name => name.slice(8))
+  const normal = names.map(p => p.replace(/^(dist\/runtime\/web\/assets\/(?:board|index))-[\w-]{8}\.(js|css)$/, '$1-HASH.$2'))
+  assert.deepEqual(normal.sort(), expected, 'unexpected archive contents')
+  execFileSync('tar', ['-xzf', tarball, '-C', dir])
+  for (const file of names) {
+    const buf = fs.readFileSync(path.join(dir, 'package', file))
+    const original = fs.readFileSync(file)
+    if (!buf.equals(original)) throw new Error('archive differs from local build at ' + file)
+    if (file.endsWith('.png')) continue
+    assert.equal(buf.includes(0), false, 'unexpected binary ' + file)
+    const content = buf.toString('utf8')
+    for (const rule of DENIED_TEXT_PATTERNS) {
+      if (matchesPattern(rule, content)) throw new Error('archive contains ' + rule.label + ' at ' + file)
     }
+    if (/\.m?js$/.test(file)) execFileSync(process.execPath, ['--check', path.join(dir, 'package', file)])
+  }
+  return names.length
+}
 
-    const packageTextFiles = scanDeniedText(packedFiles, 'npm package', packed.packageRoot);
-    if (!process.exitCode) smokeInstall(packed.tarballPath, packed.tempDir);
-
-    if (process.exitCode) return;
-    console.log(
-      `[package:check] PASS: ${repositoryTextFiles} repository text files scanned; ` +
-        `${packedFiles.length} exact npm files; ${packageTextFiles} packed text files scanned; ` +
-        `clean install and CLI smoke passed; zero denied content; ${packed.manifest.integrity}`,
-    );
+async function main() {
+  const { checksum, clean, install, scratch } = await import('./kit-fixture.mjs')
+  process.chdir(path.join(__dirname, '..'))
+  assert.deepEqual(pkg.files, declarations)
+  assert.deepEqual(pkg.bin, { humanctl: 'dist/bin/humanctl.mjs', 'humanctl-server': 'dist/bin/humanctl-server.mjs' })
+  assert.ok(!pkg.main && !pkg.scripts.install && !pkg.scripts.postinstall && !pkg.scripts.preinstall)
+  execFileSync(process.execPath, ['scripts/leak-scan.mjs', '--repo'], { stdio: 'inherit' })
+  const dir = scratch('pack')
+  let kit
+  try {
+    let tarball = process.argv[2]
+    if (!tarball) {
+      const env = { ...process.env }
+      delete env.npm_config_dry_run
+      delete env.NPM_CONFIG_DRY_RUN
+      const pack = execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', dir], { env, encoding: 'utf8' })
+      tarball = path.join(dir, JSON.parse(pack)[0].filename)
+    }
+    const n = checkArchive(path.resolve(tarball), dir)
+    kit = install(tarball, dir)
+    assert.match(kit.command('--help'), /humanctl start/)
+    assert.equal(kit.json('version').version, pkg.version)
+    assert.match(kit.command('files', '--help'), /Usage:/)
+    kit.command('files', 'init', kit.cwd)
+    assert.ok(kit.json('files', 'status', kit.cwd))
+    kit.command('files', 'note', '--level', 'fyi', 'package smoke')
+    assert.ok(fs.existsSync(path.join(kit.home, '.humanctl/notes.jsonl')))
+    const s = await kit.start('--port', '0', '--name', 'Robin', '--machine', 'studio')
+    assert.equal((await fetch(s.listening + '/api/me')).status, 401)
+    assert.deepEqual(kit.json('feed', 'list').items, [])
+    assert.equal(kit.json('doctor').ok, true)
+    console.log(`Package passed. ${n} files checked byte for byte, installed in ${kit.ms} ms. Feed and file workspace smoke tests passed. SHA-256 ${checksum(tarball)}`)
   } finally {
-    fs.rmSync(packed.tempDir, { recursive: true, force: true });
+    await kit?.stop()
+    clean(dir)
   }
 }
-
-try {
-  main();
-} catch (error) {
-  fail(error instanceof Error ? error.message : String(error));
-}
+main().catch(error => { console.error(error.message); process.exitCode = 1 })

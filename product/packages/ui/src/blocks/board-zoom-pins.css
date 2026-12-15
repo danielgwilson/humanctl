@@ -1,0 +1,5 @@
+/* The press area over the viewer's picture: the whole picture box, so a hold anywhere on the picture drops a pin; a
+   hold on the black beside it does nothing (usePinHold only drops on the drawn picture). */
+.zoom-pins { position: absolute; inset: 0; z-index: var(--z-above); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.zoom-pins .pin-layer { pointer-events: none; }
+.zoom-pins .pin { pointer-events: auto; }

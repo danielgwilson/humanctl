@@ -1,0 +1,48 @@
+/* The context menu, sized like a macOS one: 13px rows, a hairline edge, a 4px inset, a filled highlight. */
+.ctx-trigger { display: contents; }
+.ctx-positioner { z-index: var(--z-menu); outline: 0; }
+.ctx-menu {
+  min-width: var(--size-ctx-menu);
+  max-width: min(92vw, var(--size-menu));
+  padding: var(--space-scale-4);
+  border-radius: var(--radius-ctx-menu);
+  overflow: hidden;
+  background: var(--color-material-glass-dense);
+  -webkit-backdrop-filter: var(--blur-menu);
+  backdrop-filter: var(--blur-menu);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  outline: 0;
+  /* Open is at once: no scale, no slide, no fade in. Close is a short fade. */
+  transition: opacity var(--motion-duration-ctx-out) var(--motion-easing-linear);
+}
+.ctx-menu[data-starting-style] { opacity: 1; }
+.ctx-menu[data-ending-style] { opacity: 0; }
+.ctx-menu-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-scale-16);
+  width: 100%;
+  min-height: var(--size-ctx-row);
+  padding: 0 var(--space-scale-10);
+  border-radius: var(--radius-ctx-row);
+  font: var(--type-footnote);
+  letter-spacing: var(--type-footnote-tracking);
+  text-align: left;
+  color: var(--color-label-primary);
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctx-menu-row:active, .ctx-menu-row[data-highlighted] { background: var(--color-tint-fill); color: var(--color-label-on-color); outline: 0; }
+.ctx-menu-row:focus-visible { outline: 0; }
+.ctx-menu-hint { color: var(--color-label-secondary); white-space: nowrap; }
+.ctx-menu-row:active .ctx-menu-hint, .ctx-menu-row[data-highlighted] .ctx-menu-hint { color: var(--color-label-on-media-secondary); }
+/* On touch the row keeps the 44 px hit area and the 15 px text of a phone list. */
+@media (pointer: coarse) {
+  .ctx-menu-row { min-height: var(--size-tap-target); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctx-menu { transition: none; }
+}

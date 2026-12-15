@@ -1,5 +1,7 @@
 # Agentic Control Layer Spec
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 Status: historical (proposed 2026-06-26; the desktop and notch phases below
 were never built in this repo)  
 Date: 2026-06-26

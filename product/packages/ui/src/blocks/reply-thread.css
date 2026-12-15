@@ -1,0 +1,22 @@
+/* Reply divider, agent messages and tinted user bubbles. */
+.reply-agent { display: grid; grid-template-columns: var(--size-avatar) minmax(0, 1fr); column-gap: var(--space-avatar-gap); }
+.reply-thread-rule {
+  margin: var(--space-thread-rule) var(--space-gutter) 0 var(--space-text-indent);
+  height: 1px;
+  transform: scaleY(.5);
+  background: var(--color-separator-default);
+}
+.reply-bubble {
+  max-width: 100%;
+  padding: var(--space-scale-8) var(--space-scale-14);
+  border-radius: var(--radius-card);
+  corner-shape: var(--radius-corner-shape);
+  background: var(--color-tint-fill);
+  color: var(--color-tint-on-text);
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.reply-bubble.is-pending { opacity: var(--number-opacity-pending); }
+
+.reply-bubble.is-selected { outline: var(--size-stroke-strong) solid var(--color-tint-text); outline-offset: var(--size-stroke-strong); }

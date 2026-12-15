@@ -1,0 +1,25 @@
+/* A Taste row: a board list row without the bar (lib/hub-taste-page.ts:15-26 .dk-row). */
+.taste-row {
+  display: grid;
+  grid-template-columns: var(--size-avatar) minmax(0, 1fr) var(--size-glyph-mini);
+  align-items: center;
+  column-gap: var(--space-avatar-gap);
+  min-height: var(--size-board-row);
+  padding: var(--space-scale-10) var(--space-row-inset);
+  color: var(--color-label-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+.taste-row:active { background: var(--color-fill-default); }
+.taste-row:focus-visible { outline: none; box-shadow: inset var(--size-stroke-strong) 0 0 var(--color-tint-text); background: var(--color-fill-default); }
+@media (hover: hover) and (pointer: fine) {
+  .taste-row { transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out); }
+  .taste-row:hover { background: var(--color-fill-hover); }
+}
+.taste-row-title, .taste-row-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.taste-row-one { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

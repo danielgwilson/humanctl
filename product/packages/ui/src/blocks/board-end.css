@@ -1,0 +1,112 @@
+/* The end screen (board.template.html:658-660, :728-734 .pd-end; the next round lib/hub-taste-host.ts:191-193). */
+.board-end {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: var(--space-scale-12) var(--space-gutter) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-scale-8);
+  padding-bottom: var(--space-scale-8);
+  scrollbar-width: none;
+}
+.board-end::-webkit-scrollbar { display: none; }
+.board-end > * { flex: none; }
+/* Use one column on phones. From 900 px, keep answers and predictions on the left with actions in
+   the same order on the right so the buttons stay visible alongside the grid. */
+.board-end-main, .board-end-side { display: contents; }
+.board-end-kicker { font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.board-end-heading { margin: 0; font: var(--type-large-title); letter-spacing: var(--type-large-title-tracking); }
+.board-end-text { margin: 0 0 var(--space-scale-12); color: var(--color-label-secondary); text-wrap: pretty; }
+.board-end-next { display: flex; flex-direction: column; margin-top: var(--space-end-next); padding-top: var(--space-end-next); border-top: var(--size-hairline) solid var(--color-separator-default); }
+@variant tablet { .board-end { width: var(--board-column); max-width: calc(100% - 2 * var(--space-gutter)); margin: var(--space-scale-16) auto 0; } }
+@variant wide {
+  .board-end { display: grid; width: max(calc(2 * var(--board-column) - var(--space-scale-24)), calc(var(--size-column) + 2 * var(--size-tap-target))); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-scale-24); align-items: start; align-content: start; }
+  .board-end-main, .board-end-side { display: flex; flex-direction: column; gap: var(--space-scale-8); min-width: 0; }
+  .board-end-next { margin-top: var(--space-scale-12); padding-top: var(--space-scale-12); }
+}
+/* Three figures, one color each (board.template.html:661-666). */
+.board-end-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-scale-8); margin: var(--space-scale-6) 0 var(--space-scale-2); }
+.board-end-stat { min-width: 0; padding: var(--space-scale-10) var(--space-scale-12); border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); white-space: nowrap; overflow: hidden; }
+.board-end-stat.is-tint { --c: var(--color-tint-text); }
+.board-end-stat.is-teal { --c: var(--color-system-teal); }
+.board-end-stat.is-label { --c: var(--color-label-primary); }
+.board-end-stat span { display: block; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--c); }
+.board-end-stat b { display: inline-block; font: var(--type-stat-figure); letter-spacing: var(--type-stat-figure-tracking); font-variant-numeric: tabular-nums; color: var(--c); }
+.board-end-stat i { margin-left: var(--space-snug); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); font-style: normal; color: var(--color-label-secondary); }
+/* The grid of answers and the words for its colors (board.template.html:667-680). */
+.board-end-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: var(--space-scale-4); margin: var(--space-scale-8) 0 0; }
+.board-end-grid.is-dense { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: var(--space-tight); }
+.board-end-grid i, .board-end-key i { position: relative; display: block; border-radius: var(--radius-mark); background: var(--c); }
+.board-end-grid i { aspect-ratio: 1; }
+.board-end-grid i.is-none, .board-end-key i.is-none { --c: var(--color-fill-default); }
+.board-end-grid i.is-far::after, .board-end-key i.is-far::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-end-dot); height: var(--size-end-dot); margin: calc(-.5 * var(--size-end-dot)) 0 0 calc(-.5 * var(--size-end-dot)); border-radius: var(--radius-capsule); background: var(--color-label-on-color); }
+.board-end-grid i.is-near::after, .board-end-key i.is-near::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-end-ring-mark); height: var(--size-end-ring-mark); margin: calc(-.5 * var(--size-end-ring-mark)) 0 0 calc(-.5 * var(--size-end-ring-mark)); border-radius: var(--radius-capsule); box-shadow: inset 0 0 0 var(--size-stroke-mark) var(--color-label-on-color); }
+.board-end-key { display: flex; flex-wrap: wrap; gap: var(--space-scale-4) var(--space-scale-14); margin: var(--space-scale-2) 0 var(--space-scale-4); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-end-key span { display: inline-flex; align-items: center; gap: var(--space-scale-6); }
+/* Keep the two prediction labels together when the key wraps. */
+.board-end-key .board-end-key-marks { display: flex; flex-wrap: wrap; gap: var(--space-scale-4) var(--space-scale-14); }
+.board-end-key-marks > span { white-space: nowrap; }
+.board-end-key i { width: var(--size-end-key); height: var(--size-end-key); border-radius: var(--radius-track); flex: none; }
+.board-end-key i.is-far, .board-end-key i.is-near { --c: var(--color-label-tertiary); }
+.board-end-key i.is-far::after { width: var(--space-scale-4); height: var(--space-scale-4); margin: calc(-.5 * var(--space-scale-4)) 0 0 calc(-.5 * var(--space-scale-4)); }
+.board-end-key i.is-near::after { width: var(--size-end-dot); height: var(--size-end-dot); margin: calc(-.5 * var(--size-end-dot)) 0 0 calc(-.5 * var(--size-end-dot)); }
+/* The predictions once shown (board.template.html:680-697). */
+.board-end-pred { margin-top: var(--space-scale-8); padding-top: var(--space-scale-14); border-top: var(--size-hairline) solid var(--color-separator-default); }
+.board-end-pred > small { display: block; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+.board-end-pred-heading { margin: var(--space-scale-2) 0 0; font: var(--type-title2-bold); letter-spacing: var(--type-title2-bold-tracking); font-variant-numeric: tabular-nums; }
+.board-end-pred-heading b { font-family: var(--font-family-rounded); }
+.board-end-pred > p { margin: var(--space-scale-2) 0 var(--space-scale-6); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-secondary); }
+.board-end-pred > p.board-end-ring-note { margin: var(--space-scale-10) 0 var(--space-scale-2); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); }
+.board-end-ring { display: flex; align-items: center; gap: var(--space-scale-14); padding: var(--space-scale-6) 0; }
+.board-end-ring svg { flex: none; width: var(--size-end-ring); height: var(--size-end-ring); transform: rotate(-90deg); }
+.board-end-ring circle { fill: none; stroke: var(--c); stroke-linecap: round; }
+.board-end-ring-track { opacity: .18; }
+.board-end-ring-x { flex: 1 1 auto; min-width: 0; }
+.board-end-ring-x b { display: block; font: var(--type-headline); letter-spacing: var(--type-headline-tracking); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-end-ring-x span { display: block; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.board-end-ring em { flex: none; font: var(--type-title2-bold); font-family: var(--font-family-rounded); font-style: normal; font-variant-numeric: tabular-nums; color: var(--c); }
+/* What leads to a button: a line, or a few of the cards one more pass brings back (board.template.html:685, :765). */
+.board-end-line { margin: var(--space-scale-8) 0 var(--space-scale-4); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); color: var(--color-label-secondary); }
+.board-end-pass-heading { margin: var(--space-scale-12) 0 calc(-1 * var(--space-scale-2)); }
+.board-end-rows { border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); overflow: hidden; }
+.board-end-row { position: relative; display: flex; align-items: center; gap: var(--space-scale-10); min-height: var(--size-tap-target); padding: var(--space-scale-10) var(--space-scale-12); font: var(--type-subheadline); letter-spacing: var(--type-subheadline-tracking); }
+.board-end-row + .board-end-row::before { content: ""; position: absolute; top: 0; left: var(--space-scale-12); right: 0; height: var(--size-hairline); background: var(--color-separator-default); }
+.board-end-row-n { flex: none; color: var(--color-label-secondary); font-variant-numeric: tabular-nums; }
+.board-end-row-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-end-row-a { flex: none; color: var(--c, var(--color-label-secondary)); }
+.board-end-row.is-more { color: var(--color-label-secondary); }
+/* Each run plays once (board.template.html:698-710). */
+.board-end.is-fill .board-end-stat { animation: board-end-rise var(--motion-duration-end-rise) var(--motion-easing-standard) both; animation-delay: calc(var(--i, 0) * var(--motion-stagger-end-stat)); }
+.board-end.is-fill .board-end-grid i { animation: board-end-fill var(--motion-duration-end-fill) var(--motion-easing-standard) both; animation-delay: calc(var(--motion-delay-end-fill) + var(--i, 0) * var(--per, 12ms)); }
+.board-end.is-rev { --d0: var(--motion-delay-end-reveal); }
+.board-end.is-rev.is-fill { --d0: var(--motion-delay-end-reveal-after-fill); }
+.board-end.is-rev .board-end-grid i.is-far::after, .board-end.is-rev .board-end-grid i.is-near::after { animation: board-end-dot var(--motion-duration-end-dot) var(--motion-easing-standard) both; animation-delay: calc(var(--d0) + var(--m, 0) * var(--motion-stagger-end-mark)); }
+.board-end.is-rev .board-end-pred { animation: board-end-rise var(--motion-duration-end-rise) var(--motion-easing-standard) both; animation-delay: var(--d0); }
+.board-end.is-rev .board-end-ring-arc { animation: board-end-arc var(--motion-duration-end-arc) var(--motion-easing-standard) both; animation-delay: calc(var(--d0) + var(--motion-delay-end-ring) + var(--i, 0) * var(--motion-stagger-end-ring)); }
+@keyframes board-end-rise { from { opacity: 0; transform: translateY(var(--space-scale-8)); } }
+@keyframes board-end-fill { 0% { background: var(--color-fill-default); transform: none; } 1% { background: var(--c); transform: scale(.72); } 100% { background: var(--c); transform: none; } }
+@keyframes board-end-dot { from { transform: scale(0); } }
+@keyframes board-end-arc { from { stroke-dashoffset: var(--from); } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .board-end * { animation: none !important; } }
+/* More than one predictor: a segment per agent in the predictions block (board.template.html:691-692 .pd-seg). */
+.board-end-agents { margin: var(--space-scale-8) 0 var(--space-scale-10); }
+/* A square's tip (lib/hub-end-host.ts:38-48 at the reference): dark in both themes, above the square; the square under
+   it outlined. A slide along a row moves it, and an up or down drag still scrolls the end screen. */
+.board-end-grid { touch-action: pan-y; }
+.board-end-grid i.is-tip { outline: var(--size-end-tip-outline) solid var(--color-label-primary); outline-offset: var(--size-end-tip-outline-gap); }
+.board-end-tip { position: fixed; z-index: var(--z-end-tip); left: 0; top: 0; transform: translate(var(--x), var(--y)); width: max-content; max-width: min(var(--size-end-tip), calc(100vw - 2 * var(--space-scale-12))); padding: var(--space-end-tip-top) var(--space-scale-12) var(--space-scale-10); border-radius: var(--radius-end-tip); background: var(--color-end-tip); border: var(--size-hairline) solid var(--color-end-tip-edge); color: var(--color-end-tip-ink); font: var(--type-end-tip); letter-spacing: var(--type-end-tip-tracking); box-shadow: var(--shadow-end-tip); pointer-events: none; }
+.board-end-tip small { display: block; font: var(--type-end-tip-head); letter-spacing: var(--type-end-tip-head-tracking); color: var(--color-end-tip-quiet); font-variant-numeric: tabular-nums; }
+.board-end-tip b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: var(--space-end-tip-title-top) 0 var(--space-scale-6); font: var(--type-end-tip-title); letter-spacing: var(--type-end-tip-title-tracking); }
+.board-end-tip span { display: flex; align-items: baseline; gap: var(--space-scale-6); }
+.board-end-tip span i { flex: none; width: var(--size-end-tip-dot); height: var(--size-end-tip-dot); border-radius: var(--radius-end-tip-dot); background: var(--c, var(--color-end-tip-none)); }
+.board-end-tip span em { font-style: normal; color: var(--color-end-tip-quiet); }
+/* Reserve space for the streak while loading. Fade it in on success or collapse the space and gap on failure. */
+.board-end-top { animation: board-end-top-in var(--motion-duration-fade) var(--motion-easing-ease-out); }
+.board-end-top-hold { display: grid; grid-template-rows: 1fr; visibility: hidden; transition: grid-template-rows var(--motion-duration-fade) var(--motion-easing-ease-out), margin-bottom var(--motion-duration-fade) var(--motion-easing-ease-out); }
+.board-end-top-hold > * { min-height: 0; overflow: hidden; }
+.board-end-top-hold.is-gone { grid-template-rows: 0fr; margin-bottom: calc(-1 * var(--space-scale-8)); }
+@keyframes board-end-top-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .board-end-top { animation: none; } .board-end-top-hold { transition: none; } }

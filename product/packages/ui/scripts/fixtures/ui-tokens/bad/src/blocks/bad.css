@@ -1,0 +1,17 @@
+/* A part stylesheet that writes values instead of tokens. */
+.bad {
+  color: #ff0000;
+  padding: 13px;
+  transition: opacity 200ms ease-out;
+  z-index: 3;
+  background: var(--nope);
+  border-color: var(--primary);
+  margin: 1.5rem;
+  height: 50vh;
+  font-size: 12pt;
+}
+@media (min-width: 900px) {
+  .bad { padding: 0; }
+}
+.bad [data-slot="button"] { width: 100%; }
+.bad [data-slot="avatar-tile"] { width: 0; }

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "card",
+    "type": "registry:block",
+    "layer": "blocks",
+    "title": "Card",
+    "description": "A card.",
+    "files": [
+      "blocks/card.tsx"
+    ],
+    "interactive": true
+  }
+]

@@ -16,9 +16,9 @@ export function GET(): Response {
   const body = [
     "# humanctl",
     "",
-    "> humanctl is a feed and boards for your agents. Claude Code, Codex and any script post results, questions and boards to one feed on the person's phone through the `humanctl` CLI. The person answers with a tap, a swipe, text or voice, and the agent hears the answer in about a second with `humanctl feed follow`, or at the start of its next session with `humanctl inbox`. The server runs on a machine the person owns.",
+    "> humanctl is a feed and boards for your agents. Claude Code, Codex and any script post results, questions and boards to one feed on the person's phone through the `humanctl` CLI. The person answers with a tap, a swipe, text or voice, and the agent reads the choice and condition with `humanctl ask get ID --wait --json`, or at the start of its next session with `humanctl inbox`. The server runs on a machine the person owns.",
     "",
-    "The server and the CLI these docs describe ship in the next npm release. npm has humanctl 0.20, the older CLI.",
+    "Use humanctl 0.21 with Node.js 24 or newer. Start locally with `humanctl start`. Existing 0.20 file workspaces use `humanctl files`.",
     "",
     ...[...groups].flatMap(([name, lines]) => [`## ${name || "Docs"}`, "", ...lines, ""]),
     "## Optional",

@@ -1,0 +1,19 @@
+/* The Tapback set (lib/hub-page.ts:193-197). */
+.tapback {
+  position: fixed;
+  z-index: var(--z-popover);
+  left: calc(var(--tap-x, 0) * 1px);
+  top: calc(var(--tap-y, 0) * 1px);
+  display: flex;
+  gap: var(--space-scale-2);
+  padding: var(--space-snug);
+  border-radius: var(--radius-tapback);
+  background: var(--color-material-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  transform-origin: 90% 100%;
+}
+.tapback[hidden] { display: none; }
+.tapback-pick { flex: none; width: var(--size-tap-target); height: var(--size-tap-target); border-radius: var(--radius-capsule); font-size: var(--size-tapback-emoji); line-height: var(--size-tap-target); }
+.tapback-pick[aria-pressed="true"] { background: var(--color-tint-pick); }

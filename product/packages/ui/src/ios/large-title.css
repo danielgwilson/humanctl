@@ -1,0 +1,5 @@
+/* What the feed is narrowed to, in the date line: the name in its project's or machine's color, mixed toward the
+   page's ink as the who line's are, with the machine's glyph (lib/hub-identity-page.ts:27-30, :65-66). */
+.title-narrow { font-weight: var(--font-weight-semibold); color: var(--color-label-primary); }
+.title-narrow[style] { color: color-mix(in srgb, var(--hue) calc(var(--number-project-text-mix) * 100%), var(--color-project-text-mix-target)); }
+.title-narrow > svg { display: inline-block; width: var(--size-glyph-mini); height: var(--size-glyph-mini); margin-right: var(--space-nudge); vertical-align: calc(-1 * var(--space-scale-2)); }

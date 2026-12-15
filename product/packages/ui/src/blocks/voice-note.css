@@ -1,0 +1,35 @@
+/* Use the surrounding reply bubble’s text color for the voice note. */
+.voice-note-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-voice-play);
+  height: var(--size-voice-play);
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  color: inherit;
+}
+/* 44 px to a finger where 34 and 24 are drawn. */
+.voice-note-play { position: relative; }
+.voice-note-play::after { content: ""; position: absolute; inset: calc((var(--size-tap-target) - var(--size-voice-play)) / -2); }
+.voice-note-wave::after { content: ""; position: absolute; inset: calc((var(--size-tap-target) - var(--space-scale-24)) / -2) 0; }
+.voice-note-wave {
+  position: relative;
+  flex: 0 1 var(--size-voice-wave);
+  min-width: var(--size-voice-wave-min);
+  height: var(--space-scale-24);
+  color: inherit;
+  cursor: pointer;
+}
+.voice-note-bars { display: block; width: 100%; height: var(--space-scale-24); fill: currentColor; }
+.voice-note-bars.is-rest { opacity: .42; }
+.voice-note-bars.is-played {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0);
+  transition: clip-path var(--motion-duration-voice-progress) var(--motion-easing-linear);
+}
+.voice-note-time { flex: none; min-width: var(--size-voice-time); text-align: right; opacity: .86; }
+.voice-note-none { opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) { .voice-note-bars.is-played { transition: none; } }

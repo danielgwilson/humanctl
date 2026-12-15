@@ -1,0 +1,20 @@
+/* The key list (lib/hub-settings-page.ts:194-200) and its key caps (kbd.tl-k, lib/hub-palette-page.ts:55). */
+.key-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-keys-column); padding: var(--space-scale-14) var(--space-gutter) var(--space-scale-12); }
+.key-group-title { margin: 0 0 var(--space-scale-6); }
+.key-group + .key-group .key-group-title { margin-top: var(--space-scale-12); }
+.key-group dl { margin: 0; }
+.key-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-scale-12); min-height: var(--size-key-row); }
+.key-caps { flex: none; display: flex; gap: var(--space-scale-4); margin: 0; }
+.key-cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-kbd);
+  height: var(--size-kbd);
+  padding: 0 var(--space-scale-6);
+  border-radius: var(--radius-small);
+  background: var(--color-fill-default);
+  color: var(--color-label-secondary);
+  font: var(--type-footnote-emphasized);
+  line-height: var(--size-kbd);
+  letter-spacing: 0;
+}

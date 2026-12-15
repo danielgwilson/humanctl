@@ -1,0 +1,350 @@
+// An open post sits above the feed with its blocks, reactions, replies and a fixed reply field.
+// On an ask, send the text as a note with a selected answer or as the answer itself. On other
+// posts, send it as a reply.
+
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { AnswerButtons } from '@humanctl/ui/blocks/answer-buttons';
+import { answerControl, AnswerStrip } from '@humanctl/ui/blocks/answer-strip';
+import { PostCard } from '@humanctl/ui/blocks/post-card';
+import { Reactions } from '@humanctl/ui/blocks/reactions';
+import { ReplyField } from '@humanctl/ui/blocks/reply-field';
+import { ReplyThread } from '@humanctl/ui/blocks/reply-thread';
+import { PostDetails } from '@humanctl/ui/blocks/post-details';
+import { NavBar } from '@humanctl/ui/ios/nav-bar';
+import { IconButton } from '@humanctl/ui/primitives/icon-button';
+import { PushScreen } from '@humanctl/ui/ios/push-screen';
+
+import { oneKey, openMenu, openTapback, react, setMark, usePanel } from '../lib/actions';
+import { postMenu, replyMenu } from '../lib/menus';
+import { ContextMenu } from '@humanctl/ui/primitives/context-menu';
+import { track } from '../lib/analytics';
+import { api, type PostView } from '../lib/api';
+import { currentOf, type UpdatePost } from '../lib/current-post';
+import { answerable, barTitle, choicesOf, detailsOf, feedPostOf, picturesAt, withChoicePrompt } from '../lib/posts';
+import { narrowFromPost, narrowKey } from '../lib/narrow';
+import { growClose, growClosed, growOpen } from '../lib/grow';
+import { back, go, openPage, parse, takeTapped } from '../lib/route';
+import { when } from '../lib/time';
+import { useHidden } from '../lib/hidden';
+import { openViewer } from '../lib/viewer';
+import { showToast } from '../lib/toast';
+import { HiddenEye, HiddenLink, HiddenPostRows } from './hidden';
+import { questionOf, useAnswer } from './use-answer';
+import { useVoiceReply, type VoiceTab } from './use-voice';
+import { readNow, readOnOpen, readStamped, setRead } from '../lib/archive';
+
+export interface PostScreenProps {
+  voice: VoiceTab;
+  canRecord: boolean;
+  post: PostView | undefined;
+  /** The address names a post. */
+  wanted: boolean;
+  /** The feed has loaded once, so a post missing from it is gone. */
+  loaded: boolean;
+  onUpdate: UpdatePost;
+}
+
+/**
+ * Mark a post read after three seconds of uninterrupted visibility. Automatic reads leave requests
+ * for attention open. They can still count toward Needs you until an explicit acknowledgement,
+ * answer, close or snooze. Mark as unread suspends automatic reads until the post closes.
+ */
+const READ_AFTER_MS = 3000;
+const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable);
+
+export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
+  // The last post shown stays drawn while the screen slides away.
+  const last = useRef<PostView | undefined>(undefined);
+  if (post) last.current = post;
+  // Remove a hidden post as soon as Hidden turns off, without waiting for the slide.
+  const hiddenNow = useHidden().on;
+  const hiddenLeft = !post && Boolean(last.current?.hidden) && !hiddenNow;
+  if (hiddenLeft) last.current = undefined;
+  // The close animation has finished. A Hide from Archived can leave before the old post gets its hidden flag.
+  if (!wanted && last.current?.archivedAt) last.current = undefined;
+  const p = post ?? last.current;
+  // Every edit starts a new draft, even if the words end up the same. A late answer
+  // can clear only the draft that went with it.
+  const [draft, setDraft] = useState({ text: '' });
+  const reply = draft.text;
+  const setReply = (text: string): void => setDraft({ text });
+  const finishAnswer = (saved: boolean): void => {
+    if (saved) setDraft((live) => live === draft ? { text: '' } : live);
+  };
+  const [pending, setPending] = useState<string | null>(null);
+  // Scroll to the end of the thread after sending a reply.
+  const [toEnd, setToEnd] = useState(0);
+  // The post marked unread here: the 3 seconds do not read it again until it is closed.
+  const [skipAuto, setSkipAuto] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { state: answering, choose, say } = useAnswer(onUpdate, true);
+  // For a direct link missing from the feed, distinguish a hidden item from a missing one.
+  const [lockedRead, setLocked] = useState(false);
+  // Show the lock message immediately when Hidden turns off.
+  const [wasHidden, setWasHidden] = useState(false);
+  useEffect(() => {
+    if (post) setWasHidden(Boolean(post.hidden));
+    else if (!wanted) setWasHidden(false);
+  }, [post, wanted]);
+  const locked = lockedRead || (wanted && !post && (wasHidden || hiddenLeft));
+  const open = wanted && (Boolean(post) || locked);
+
+  // The copy drawn for the closing animation never owns a recording.
+  const panel = usePanel();
+  const writing = busy || (!!p && answering(p).kind === 'sending');
+  const active = wanted && !locked && canRecord && !panel && (!post?.hidden || hiddenNow);
+  const voice = useVoiceReply(tab, active ? post : undefined, writing, !!reply.trim(), (fresh) => {
+    onUpdate(fresh);
+    setToEnd((n) => n + 1);
+  });
+  // A touch long press can open either menu without a native contextmenu event.
+  const menuChanged = (showing: boolean): void => { if (showing) tab.pause(); };
+
+  // Return to the feed if the post is missing after the feed loads.
+  useEffect(() => {
+    if (!wanted || !loaded || post) { setLocked(false); return undefined; }
+    let gone = false;
+    const at = parse(window.location.pathname);
+    const where = at.screen === 'feed' ? at.post : undefined;
+    void (async () => {
+      for (const kind of ['post', 'ask', 'note'] as const) {
+        if (!where) break;
+        const r = await api.item({ ...where, kind });
+        if (gone) return;
+        if (!r.ok && r.status === 403 && r.data && typeof r.data === 'object' && 'hidden' in r.data) { setLocked(true); return; }
+      }
+      if (!gone) go({ screen: 'feed' }, 'replace');
+    })();
+    return () => { gone = true; };
+  }, [wanted, loaded, post]);
+  // A new post clears the draft and focuses Back unless Reply already focused the input.
+  // Keep the draft while a hidden post shows its lock message so Show restores it.
+  const draftFor = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const owner = open ? (post?.key ?? (locked ? draftFor.current : undefined)) : undefined;
+    if (owner !== draftFor.current) setReply('');
+    draftFor.current = owner;
+    const typingHere = document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('[data-slot="push-screen"]');
+    if (open && !typingHere) document.querySelector<HTMLElement>('[data-slot="push-screen"] [data-slot="nav-bar"] button')?.focus({ preventScroll: true });
+  }, [open, post?.key]);
+  // Count links, reloads and history navigation as item_opened with from_link. The feed already
+  // counts taps on its rows.
+  useEffect(() => {
+    if (!open || !post || locked) return;
+    if (!takeTapped(post.key)) track('item_opened', { item_type: post.kind, harness: post.origin.harness || 'unknown', needs_you: post.needsYou, from_link: true });
+    // Once per post opened.
+  }, [open, post?.key]);
+
+  // Tapping a feed row expands it into a post. Back reverses the animation (lib/grow.ts).
+  // Run before paint so the first frame is clipped to the row and closing releases retained frames.
+  const screen = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (open && p) growOpen(screen.current, p.key);
+    else if (!open) growClosed();
+  }, [open, p?.key]);
+  const close = (): void => {
+    tab.closing = true;
+    tab.leave?.();
+    growClose(screen.current, p?.key, () => back({ screen: 'feed' }));
+  };
+  const asks = p ? answerable(p) : false;
+  const choices = p ? choicesOf(p) : undefined;
+  // Back leaves the old question on screen while it shrinks. Its buttons
+  // can already be invisible before the route changes. Neither a tap nor
+  // a number key should answer the question we just left.
+  const pick = (id: string): void => {
+    if (!open || !post || tab.closing) return;
+    void choose(post, id, reply.trim() || undefined).then(finishAnswer);
+  };
+
+  const send = async (): Promise<void> => {
+    if (!p) return;
+    const text = reply.trim();
+    if (!text) return;
+    if (asks) {
+      finishAnswer(await say(p, text));
+      return;
+    } else {
+      setBusy(true);
+      setPending(text);
+      setReply('');
+      setToEnd((n) => n + 1);
+      const r = await api.reply(p, text);
+      if (r.ok) {
+        // A refresh can show this exact reply before Send finishes. The same words can be sent twice.
+        const { reply } = r.data;
+        const now = currentOf(p);
+        const samePost = (x: PostView): boolean => x.createdAt === p.createdAt;
+        const saved = (x: PostView): boolean => x.replies.some((row) => row.replyId === reply.replyId);
+        if (samePost(now)) {
+          // As before, use the current post, including a Hide or unhide that landed during Send.
+          const confirmed = saved(now) ? now : { ...now, replies: [...now.replies, reply] };
+          // A copy that already has this reply may also have later ones. An older copy needs the
+          // question and answer together. The archive marks still cover any newer Hide.
+          onUpdate(confirmed, (x) => !samePost(x) || saved(x) ? x : confirmed);
+        }
+        track('reply_sent', { item_type: p.kind, chars: text.length });
+        setToEnd((n) => n + 1);
+      } else {
+        // Restore the draft and explain the failure in a toast.
+        setReply(text);
+        showToast(`Not sent: ${r.error}`);
+      }
+      setPending(null);
+    }
+    setBusy(false);
+  };
+  /** Read or unread by hand (the S key, the menu): unread holds the 3 seconds off until the post is closed. */
+  const toggleRead = (): void => {
+    if (!p) return;
+    const read = readNow(p);
+    if (read) setSkipAuto(p.key);
+    void setRead(p, !read, 'toggle', onUpdate, 'key');
+  };
+
+  // The 3 seconds, for every kind of post. The timer starts again from zero each time the page comes back into view.
+  const autoKey = open && p && !locked && !readStamped(p) && skipAuto !== p.key ? p.key : null;
+  const fire = useRef<() => void>(() => undefined);
+  fire.current = () => {
+    if (p && p.key === autoKey && document.visibilityState === 'visible') readOnOpen(p, onUpdate);
+  };
+  useEffect(() => {
+    if (!autoKey) return undefined;
+    let timer = 0;
+    const arm = (): void => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === 'visible') timer = window.setTimeout(() => fire.current(), READ_AFTER_MS);
+    };
+    arm();
+    document.addEventListener('visibilitychange', arm);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', arm);
+    };
+  }, [autoKey]);
+  // Closing the post ends the Mark unread hold.
+  useEffect(() => {
+    if (!open) setSkipAuto(null);
+  }, [open]);
+
+  // Outside text fields, digits 1 to 9 answer, S toggles read status and Escape closes the post.
+  useEffect(() => {
+    if (!open || !p) return undefined;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Disable post shortcuts while Settings is open.
+      if (parse(window.location.pathname).screen === 'settings') return;
+      if (typing(e.target)) {
+        if (e.key === 'Escape') (e.target as HTMLElement).blur();
+        return;
+      }
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      const n = Number(e.key);
+      const opt = choices && asks && n >= 1 ? choices.options[n - 1] : undefined;
+      if (opt) { e.preventDefault(); pick(opt.id); return; }
+      // Apply B, P, Z, C and R to the open post.
+      const screen = document.querySelector('[data-slot="push-screen"][aria-hidden="false"]');
+      const lead = fp?.blocks[0]?.type === 'text' ? fp.blocks[0].text : '';
+      if (oneKey(e.key, p, onUpdate, screen, fp?.title ?? '', lead)) { e.preventDefault(); return; }
+      if (e.key === 's' || e.key === 'S') { e.preventDefault(); toggleRead(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const fp = p ? feedPostOf(p, new Date(), 'open') : undefined;
+  return (
+    <PushScreen
+      ref={screen}
+      pressTarget={(target) => {
+        // A reply can become an answer, and an option can keep its id but change meaning.
+        const hit = answerControl(target);
+        if (!hit || !p) return null;
+        if (hit.recording) return { control: hit.control, meaning: JSON.stringify([p.key, tab.epoch, voice.recorder?.state, hit.control.matches(':disabled')]) };
+        const meaning = asks ? JSON.stringify([p.key, questionOf(p), p.title, p.summary, p.body, p.blocks]) : p.key;
+        return { control: hit.control, meaning };
+      }}
+      slide={false}
+      open={open}
+      {...(p ? { scrollKey: p.key } : {})}
+      toEnd={toEnd}
+      bar={
+        <NavBar
+          title={p && !locked ? barTitle(p) : ''}
+          back={{ label: 'Feed', onClick: close }}
+          hairline
+          // Show Save, the eye when Hidden is on, then the post menu.
+          actions={
+            p && !locked ? (
+              <>
+                <IconButton variant="bar" glyph={p.savedAt ? 'bookmarkOn' : 'bookmark'} label={p.savedAt ? 'Saved. Remove from Saved' : 'Save'} pressed={Boolean(p.savedAt)} onClick={() => void setMark(p, 'saved', !p.savedAt, onUpdate)} />
+                <HiddenEye bar openHidden={Boolean(p.hidden)} />
+                <IconButton variant="bar" glyph="moreRing" label="More actions" menu onClick={(a) => openMenu(p, a)} />
+              </>
+            ) : (
+              <HiddenEye bar openHidden={locked} />
+            )
+          }
+        />
+      }
+      footer={
+        p && fp && !locked ? (
+          <AnswerStrip choices={Boolean(choices && asks)}>
+            {choices && asks ? (
+              <AnswerButtons
+                block={choices}
+                inStrip
+                sending={answering(p).kind === 'sending'}
+                onChoose={pick}
+              />
+            ) : null}
+            {voice.notice}
+            <ReplyField
+              value={reply}
+              onChange={setReply}
+              onSend={() => void send()}
+              placeholder={`Reply to ${fp.author.agent}`}
+              busy={writing}
+              {...(voice.recorder ? { recorder: voice.recorder } : {})}
+            />
+          </AnswerStrip>
+        ) : undefined
+      }
+    >
+      {locked ? <HiddenLink what="post" /> : null}
+      {p && fp && !locked ? (
+        <>
+          <ContextMenu label="Post actions" onOpenChange={menuChanged} items={postMenu(p, onUpdate, fp.title, fp.blocks[0]?.type === 'text' ? fp.blocks[0].text : '')}>
+          <PostCard
+            post={withChoicePrompt(fp, 'open')}
+            variant="open"
+            onOpenPage={openPage}
+            onOpenImage={(url, _i, from) => {
+              const at = picturesAt(p, fp, url);
+              if (at) openViewer(at.items, at.index, from);
+            }}
+            // Following the author, machine or project closes the post and shows the filtered feed at the top.
+            onNarrow={(by) => narrowFromPost({ by, v: narrowKey(p, by) }, close)}
+            footer={
+              <>
+                <PostDetails rows={detailsOf(p)} />
+                <HiddenPostRows post={p} onLeave={close} />
+              </>
+            }
+          />
+          </ContextMenu>
+          <Reactions variant="thread" reactions={p.reactions ?? []} onReact={(emoji) => void react(p, emoji, onUpdate)} onAddReaction={(a) => openTapback(p, a)} />
+          <ReplyThread
+            author={fp.author}
+            onMenuOpenChange={menuChanged}
+            replies={p.replies.map((r) => {
+              const note = voice.noteFor(r);
+              return { id: r.replyId, menu: replyMenu(r.text), from: r.from, ...(r.name ? { name: r.name } : {}), text: r.text, ...(note ? { voice: note } : {}), time: { label: when(r.at), iso: r.at } };
+            })}
+            {...(pending ? { sending: pending } : {})}
+          />
+        </>
+      ) : null}
+    </PushScreen>
+  );
+}

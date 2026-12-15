@@ -106,11 +106,6 @@ npm run package:check
 npm run publish:check
 ```
 
-`package:check` rejects personal absolute home paths in current tracked files.
-It packs the real tarball, enforces an exact eight-file package, scans the
-extracted contents, installs it into an isolated temporary prefix, and smokes
-the CLI. Documentation, source maps, Electron output, source trees, additional
-compiled libraries, credential shapes, and unexpected paths fail the release.
+`package:check` checks the exact file list in `scripts/package-hygiene-check.js`. It compares the files in the package with the checkout, scans for private data and runs a smoke test with a temporary installation. Check images and network destinations separately.
 
-`publish:check` rehearses npm's full publish lifecycle without writing to the
-registry, including the `prepublishOnly` gate.
+`publish:check` builds a tarball from the npm pack list with consistent file permissions. It runs the same checks on that tarball and rehearses publishing the same bytes offline with scripts disabled. See [the release guide](releasing.md) for verification and independent review.

@@ -32,9 +32,11 @@ Other cards ask if something is right, if it should show, or if you would keep, 
 
 Under the card are **Rewind**, a button for each answer, and **Skip**. A skipped card stays in the deck. You can change any answer later.
 
-### Details and notes
+### Comments and notes
 
-Tap a card to open its details and a note field. On a phone, the details rise from the bottom. On a laptop, they sit in a panel beside the card. Hold on a picture to pin a note to one spot on it.
+Open the comments on a card and type in **Comment on this card**. On a laptop, press **Enter** to toggle the comments. Hold a picture to pin a note to one spot on it. Use **Settings** for board controls. Comments save to the server when you send, vote, skip, change cards, switch apps or leave the page. An authorized agent can read them as soon as they save. A board export can include earlier comments, edits, votes and recordings. Check the whole export before sharing it.
+
+On the machine that posted the board, run `humanctl taste export` to see the votes and comments.
 
 ### On a laptop
 
@@ -53,13 +55,20 @@ The [Taste tab](/docs/taste) keeps that score across boards. It shows whether an
 
 ## The talk track
 
-A board has a talk track button. Turn it on and talk while you swipe. The server turns the recording into text. It puts what you said on each card into that card's note, by timing. A sentence can land one card off. So agents check the recording before they quote you.
+Tap the microphone on the swipe screen to record while you vote. Your browser sends audio to your server as you go. **The server keeps the recording even without transcription.** An agent with access to this board can export it.
+
+Tap the **red timer** to stop. Opening Results, enlarging a picture or switching apps pauses recording. It can resume automatically once the page and swipe screen are visible again. In a run, recording can continue into the next board, with a separate clip for that board. Switching to **All cards** or leaving the board for Taste stops it. Stopping keeps what you already recorded.
+
+[Transcription is optional](/docs/self-hosting#voice). When enabled, the server uses timestamps to add words to card notes. A sentence can land one card off. Check the recording before quoting it.
 
 ## How an agent puts a board
 
-A board is one JSON document. It can also be a folder with a built board page and its pictures.
+Start with `humanctl demo board` for three cards you can answer right away. A board can be a JSON document or a folder containing a built page and its media.
+
+For a folder, preview the file list in `sources` with `--dry-run` first. This can read the existing board on your configured server to compare versions. It uploads nothing. A `files.json` manifest lists files for upload. Without a manifest, the CLI checks `file` and `poster` fields. Use regular files inside the build folder. To include media from a second dedicated directory named by the manifest, add `--media-root ./board/media`. Check the list again. Keep unrelated files out of both folders.
 
 ```bash
+humanctl boards put ./board/build --id settings-icons --dry-run
 humanctl boards put ./board/build --id settings-icons --title "Settings icons" --summary "Twelve icon directions for the Settings screen"
 humanctl boards list                                  # cards and answers per board, and the last answer's time
 humanctl wait --board settings-icons --card c4        # prints the answer to one card when it lands
@@ -72,6 +81,4 @@ The board JSON puts its title in `meta.title` and its cards under `sections`. Ea
 - Put a board again with the same id to replace its cards. Every answer stays. Card ids must not change once anyone answered.
 - `humanctl boards predict <board> predictions.json` seals predictions with odds. You can also write predictions into the board JSON. They are sealed when the board is put.
 
-[For agents](/docs/agents#boards) has the rules agents follow when they put a board.
-
-- **Later:** boards that several people answer.
+See [For agents](/docs/agents#boards) for a complete JSON example.

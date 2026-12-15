@@ -1,0 +1,33 @@
+/* The recording strip in the reply row (lib/hub-voice-page.ts:31-44 .vx). */
+.voice-recorder {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: var(--size-tap-target);
+  align-items: center;
+  gap: var(--space-scale-10);
+  padding: 0 var(--space-scale-14) 0 var(--space-scale-16);
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-grouped);
+}
+.voice-recorder-bin {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-recording-bin);
+  height: var(--size-recording-bin);
+  margin-left: calc(var(--space-scale-10) * -1);
+  border-radius: var(--radius-capsule);
+  color: var(--color-system-red);
+}
+/* 44 px to a finger where 36 are drawn. */
+.voice-recorder-bin::after { content: ""; position: absolute; inset: calc((var(--size-tap-target) - var(--size-recording-bin)) / -2); }
+.voice-recorder-dot { flex: none; width: var(--size-recording-dot); height: var(--size-recording-dot); border-radius: var(--radius-capsule); background: var(--color-label-tertiary); }
+.voice-recorder-dot.is-live { background: var(--color-system-red); animation: voice-recorder-pulse var(--motion-duration-record-pulse) var(--motion-easing-ease-in-out) infinite; }
+.voice-recorder-clock { flex: none; min-width: var(--size-recording-clock); }
+.voice-recorder-level { display: flex; flex: 1; min-width: 0; width: 0; height: var(--size-recording-wave-h); align-items: center; justify-content: flex-end; gap: var(--space-recording-bar-gap); overflow: hidden; color: var(--color-label-secondary); }
+.voice-recorder-level i { flex: none; width: var(--size-recording-bar); height: max(var(--size-recording-bar), calc(var(--l, 0) * var(--size-recording-wave-h))); border-radius: var(--radius-capsule); background: currentColor; }
+
+@keyframes voice-recorder-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .voice-recorder-dot.is-live { animation: none; } }

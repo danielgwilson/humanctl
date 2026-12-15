@@ -1,0 +1,113 @@
+/* The picture and page viewer (lib/hub-viewer-page.ts:21-44), a set as its pager (lib/hub-shots-page.ts:86-98)
+   and the copy of a thumbnail that flies into it (lib/hub-zoom-page.ts:22-26). */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-bg-primary);
+  transform: translateY(100%);
+  visibility: hidden;
+  touch-action: none;
+}
+/* The slide is transition-push and transition-push-open (motion.css), as a pushed screen's. */
+.viewer.is-open { transform: none; visibility: visible; }
+.viewer.is-zoom, .viewer.is-zoom.is-open { transition: none; }
+.viewer.is-drag { transform: translateY(calc(var(--viewer-drag, 0) * 1px)); transition: none; }
+.viewer.is-drag .viewer-frame { pointer-events: none; }
+.viewer.is-flying .viewer-body { visibility: hidden; }
+.viewer.is-contained { position: absolute; }
+
+.viewer-bar {
+  position: relative;
+  z-index: var(--z-above);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  height: calc(var(--size-nav-bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--space-scale-8) 0;
+  background: var(--color-bg-primary);
+  touch-action: none;
+}
+.viewer-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 100%; background: var(--color-separator-default); pointer-events: none; }
+.viewer-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.viewer-done { justify-self: start; height: var(--size-tap-target); padding: 0 var(--space-scale-8); color: var(--color-tint-text); }
+.viewer-share { justify-self: end; width: var(--size-tap-target); height: var(--size-tap-target); display: grid; place-items: center; color: var(--color-tint-text); }
+.viewer-body { position: relative; min-height: 0; overflow: hidden; touch-action: auto; }
+.viewer-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--color-viewer-page); }
+
+/* A picture: a black ground, the bar dimmed over it. */
+.viewer.is-image { background: var(--color-bg-media); }
+.viewer.is-image .viewer-bar { background: var(--color-media-shade); color: var(--color-label-on-color); -webkit-backdrop-filter: var(--blur-viewer-bar); backdrop-filter: var(--blur-viewer-bar); }
+.viewer.is-image .viewer-bar::after { display: none; }
+.viewer.is-image .viewer-done, .viewer.is-image .viewer-share { color: var(--color-label-on-color); }
+.viewer-img { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+
+/* A set: the body is the scroller, each picture one page. */
+.viewer.is-set .viewer-body { display: flex; gap: var(--space-scale-24); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x pinch-zoom; }
+.viewer.is-set .viewer-img { flex: none; scroll-snap-align: center; scroll-snap-stop: always; touch-action: pan-x pinch-zoom; }
+.viewer-dots {
+  position: absolute;
+  z-index: var(--z-above);
+  left: 50%;
+  bottom: calc(var(--space-scale-12) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-media-dot-gap);
+  height: var(--size-viewer-dots);
+  padding: 0 var(--space-viewer-dots-x);
+  border-radius: var(--radius-viewer-dots);
+  background: var(--color-viewer-dots);
+  -webkit-backdrop-filter: var(--blur-viewer-dots);
+  backdrop-filter: var(--blur-viewer-dots);
+  pointer-events: none;
+}
+.viewer-dot { flex: none; width: var(--space-scale-6); height: var(--space-scale-6); border-radius: var(--radius-capsule); background: var(--color-viewer-dot); }
+.viewer-dot.is-on { background: var(--color-label-on-color); }
+/* Chevrons on a laptop only (lib/hub-shots-page.ts:72-83, :96-98). */
+.viewer-nav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .viewer-nav {
+    position: absolute;
+    z-index: var(--z-above);
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: var(--size-viewer-nav);
+    height: var(--size-viewer-nav);
+    margin-top: calc(var(--size-viewer-nav) / -2);
+    border-radius: var(--radius-capsule);
+    color: var(--color-label-on-color);
+    background: var(--color-viewer-nav);
+    box-shadow: inset 0 0 0 var(--size-hairline) var(--color-viewer-nav-edge);
+    transition: opacity var(--motion-duration-fade) var(--motion-easing-ease-out), transform var(--motion-duration-fade) var(--motion-easing-ease-out);
+  }
+  .viewer-nav.is-prev { left: var(--space-scale-16); }
+  .viewer-nav.is-next { right: var(--space-scale-16); }
+  .viewer-nav:hover { transform: scale(var(--number-viewer-nav-hover-scale)); }
+  .viewer-nav:active { transform: scale(var(--number-viewer-nav-press-scale)); }
+  .viewer-nav:disabled, .viewer-nav[data-disabled] { opacity: 0; pointer-events: none; }
+}
+
+/* The copy of a thumbnail on its way into the viewer and back (lib/hub-zoom-page.ts:25). */
+.viewer-ghost {
+  position: fixed;
+  z-index: var(--z-zoom);
+  display: block;
+  margin: 0;
+  left: calc(var(--ghost-left, 0) * 1px);
+  top: calc(var(--ghost-top, 0) * 1px);
+  width: calc(var(--ghost-width, 0) * 1px);
+  height: calc(var(--ghost-height, 0) * 1px);
+  object-fit: cover;
+  object-position: 50% 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* An attached page on the open post: its live thumbnail over its row (lib/hub-viewer-page.ts:21-24). */
+.page-preview { display: block; position: relative; height: var(--size-page-preview); overflow: hidden; background: var(--color-viewer-page); }
+.page-preview-frame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }

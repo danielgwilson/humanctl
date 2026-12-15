@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { POSTS, RADAR_REPLY, type DemoPost } from "@/components/app-ui/demo";
 import { G } from "@/components/app-ui/icons";
@@ -114,6 +115,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
 
   const [stage, setStage] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
+  const [limited, setLimited] = useState(false);
   const [settled, setSettled] = useState(false);
   const [view, setView] = useState<View>("feed");
   const [opened, setOpened] = useState(false);
@@ -211,7 +213,20 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
   const label = OPTIONS.find((o) => o.id === choice)?.label ?? "";
   const need = 6 + (shown >= 2 && !settled ? 1 : 0);
   const posts = 193 + Math.min(shown, 2);
-  const settledLine = `You chose ${label}`;
+  const condition = "Only the first 5 testers";
+  const settledLine = `You chose ${label}${limited ? " · " + condition : ""}`;
+  const replyAction = !settled ? (
+    <button
+      type="button"
+      className={s.condition}
+      aria-pressed={limited}
+      onClick={() => { if (!busy.current) setLimited((v) => !v); }}
+    >
+      <G name="bubble" className="a-ic" />
+      {limited ? condition : "Add condition"}
+      {limited ? <span aria-hidden="true">×</span> : null}
+    </button>
+  ) : undefined;
 
   const ask = settled ? (
     <div className={reduced ? undefined : s.settledIn}>
@@ -239,7 +254,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
       ref={region}
       className={`a-phone ${s.phone}`}
       role="region"
-      aria-label="A working copy of the humanctl app with invented demo data. Answer the question on it."
+      aria-label="Interactive preview with a sample condition and simulated replies. No work is sent."
       tabIndex={-1}
     >
       <div ref={screen} className={`a-screen a-app ${s.screen}`}>
@@ -253,7 +268,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
           <div className="a-feed">
             {shown >= 2 ? (
               <Arrive animate={!reduced && stage >= 2}>
-                <Post post={RADAR} blocks={ask} dotGone={settled} replies={replied ? 1 : 0} />
+                <Post post={RADAR} blocks={ask} replyAction={replyAction} dotGone={settled} replies={replied ? 1 : 0} />
               </Arrive>
             ) : null}
             {shown >= 1 ? (
@@ -295,17 +310,18 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
                         <b>Claude Code</b>
                         <time>Just now</time>
                       </div>
-                      <p>{RADAR_REPLY[choice]}</p>
+                      <p>{limited
+                        ? choice === "ship"
+                          ? "I’ll send build 214 to the first 5 testers tonight at 9 PM. The other 35 will wait."
+                          : "I’ll wait until Monday at 9 AM and send build 214 to the first 5 testers only."
+                        : RADAR_REPLY[choice]}</p>
                     </div>
                   </div>
                 ) : null}
               </div>
             </div>
-            <div className="a-reply-row" aria-hidden="true">
-              <span className="a-fld">Reply to Claude Code</span>
-              <span className="a-mic">
-                <G name="mic" />
-              </span>
+            <div className="a-reply-row">
+              <Link className={s.realFeed} href="/docs/quickstart">Add your own condition in a local Feed <G name="chev" /></Link>
             </div>
           </div>
         ) : null}

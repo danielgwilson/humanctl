@@ -1,0 +1,8 @@
+:root {
+  --background: var(--color-bg-primary);
+  --primary: var(--color-label-primary);
+}
+@theme inline reference {
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+}

@@ -1,0 +1,2 @@
+/* User reactions have a ring and a 20% accent fill. */
+.reaction-mine { background: var(--color-tint-chip); box-shadow: inset 0 0 0 1px var(--color-tint-chip-edge); }

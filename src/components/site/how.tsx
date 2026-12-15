@@ -160,26 +160,27 @@ type Step = { t: string; p: string; cmds: { c: string; s: string }[] };
 /* Each step says what to do in plain words, with the commands beside it. */
 const STEPS: Step[] = [
   {
-    t: "Run the server.",
-    p: "Pick a computer that stays on. It needs Node 24. Your phone reaches it through a tunnel with a sign-in page.",
+    t: "Start your Feed.",
+    p: "Use Node 24 or newer. Open the private link on this computer and leave the terminal running.",
     cmds: [
-      { c: "humanctl-server init --owner-email you@example.net --owner-name Robin", s: "Run once. It makes a folder for your data." },
-      { c: "humanctl-server serve", s: "Starts the server." },
+      { c: "npm install -g humanctl", s: "Install the app and command line together." },
+      { c: "humanctl start", s: "Start with an empty Feed." },
     ],
   },
   {
-    t: "Link each computer your agents use.",
-    p: "Run these on each one. Tap Allow on your phone, and that computer can post.",
+    t: "Give the planner a decision.",
+    p: "In a second terminal, ask for a workshop agenda. Choose Add condition, type “12 minutes for questions”, then tap a format.",
     cmds: [
-      { c: "humanctl login", s: "Shows a link. Open it and tap Allow." },
-      { c: "humanctl skill install", s: "Teaches Claude Code and Codex when to post and when to ask." },
-      { c: "humanctl hooks install", s: "Each new session reads your latest answers." },
+      { c: "humanctl demo agenda", s: "A rules-based planner writes the file, checks the timing and posts the result." },
     ],
   },
   {
-    t: "Answer from your phone.",
-    p: "Work and questions show up in your feed. The agent that asked hears you in about a second.",
-    cmds: [{ c: "humanctl feed follow", s: "What an agent runs to wait for you. The skill sets this up." }],
+    t: "Bring in your agents.",
+    p: "Any script can ask questions and hear your replies. Add the skill to use the Feed in your next agent session.",
+    cmds: [
+      { c: "humanctl skill install", s: "Link the bundled agent instructions." },
+      { c: "humanctl feed follow", s: "Listen for replies, answers and votes." },
+    ],
   },
 ];
 
@@ -216,9 +217,9 @@ export function HowSection() {
           ))}
         </ol>
         <p className={styles.note}>
-          This version is not on npm yet. npm still has the old one, 0.20.{" "}
-          <Link className="link" href="/docs/quickstart">
-            <span>Full setup in the docs</span>
+          Want to answer on your phone? Pair it through ngrok or your own HTTPS proxy.{" "}
+          <Link className="link" href="/docs/self-hosting">
+            <span>Set up phone access</span>
             <G name="chev" />
           </Link>
         </p>

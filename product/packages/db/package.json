@@ -1,0 +1,18 @@
+{
+  "name": "@humanctl/db",
+  "private": true,
+  "type": "module",
+  "description": "SQLite store for the rebuilt humanctl: schema.sql, the event log, the projector, the import of today's store, backups.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./guard": "./src/guard.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@humanctl/board": "*"
+  }
+}

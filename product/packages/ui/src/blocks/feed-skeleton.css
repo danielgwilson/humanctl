@@ -1,0 +1,19 @@
+/* The feed before it has loaded (lib/hub-load-page.ts:56-71). */
+.feed-skeleton { animation: feed-skeleton-in var(--motion-duration-fade) var(--motion-easing-ease-out) var(--motion-duration-press) backwards; }
+@keyframes feed-skeleton-in { from { opacity: 0; } }
+.feed-skeleton-row { position: relative; display: grid; grid-template-columns: var(--size-avatar) minmax(0, 1fr); column-gap: var(--space-avatar-gap); padding: var(--space-post-top) var(--space-gutter) var(--space-skeleton-bottom); }
+.feed-skeleton-row + .feed-skeleton-row::before { content: ""; position: absolute; top: 0; left: var(--space-text-indent); right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+.feed-skeleton i {
+  display: block;
+  border-radius: var(--radius-skeleton);
+  background: linear-gradient(100deg, transparent 40%, var(--color-skeleton-highlight) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat, var(--color-fill-default);
+  animation: feed-skeleton-sweep var(--motion-duration-skeleton) var(--motion-easing-linear) infinite;
+}
+@keyframes feed-skeleton-sweep { to { background-position: -50% 0, 0 0; } }
+.feed-skeleton .feed-skeleton-tile { width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-avatar); corner-shape: var(--radius-corner-shape); }
+.feed-skeleton .feed-skeleton-a { width: 44%; height: var(--size-skeleton-line); margin-top: var(--space-scale-4); }
+.feed-skeleton .feed-skeleton-b { width: 82%; height: var(--size-skeleton-title); margin-top: var(--space-scale-10); }
+.feed-skeleton .feed-skeleton-c { height: var(--size-skeleton-line); margin-top: var(--space-scale-12); }
+.feed-skeleton .feed-skeleton-d { width: 64%; height: var(--size-skeleton-line); margin-top: var(--space-skeleton-last); }
+.feed-skeleton .feed-skeleton-m { aspect-ratio: 16 / 10; margin-top: var(--space-scale-14); border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); }
+@media (prefers-reduced-motion: reduce) { .feed-skeleton i { animation: none; } }

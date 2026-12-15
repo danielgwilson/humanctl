@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { G } from "@/components/app-ui/icons";
-import { GITHUB_URL } from "@/components/site/nav";
 import { HeroStage } from "./hero-stage";
 import s from "./hero.module.css";
 
@@ -10,7 +9,7 @@ import s from "./hero.module.css";
  * and the phone are client parts in hero-stage.tsx.
  */
 
-/** Real syntax from the lab CLI (apps/cli/src/commands/ask.ts, post-flags.ts, feed.ts). */
+/** Syntax from the bundled CLI (apps/cli/src/commands/ask.ts, post-flags.ts, feed.ts). */
 const COMMANDS: { say: string; lines: string[] }[] = [
   {
     say: "Post your work, with proof that it works.",
@@ -19,24 +18,24 @@ const COMMANDS: { say: string; lines: string[] }[] = [
   {
     say: "Ask a question. Give choices and say which one you would pick.",
     lines: [
-      'humanctl ask create --title "Ship the radar fix tonight?" \\',
-      '  --prompt "Build 214 is ready for testers." --recommended ship \\',
+      'humanctl ask create --id radar --title "Ship the radar fix tonight?" \\',
+      '  --prompt "Build 214 is ready for testers." --recommended ship --reason "Tests pass" \\',
       '  --option "ship|Ship tonight" --option "monday|Wait for Monday"',
     ],
   },
   {
-    say: "Hear the answer about a second after your human taps.",
-    lines: ["humanctl feed follow"],
+    say: "Wait for the choice and any conditions.",
+    lines: ["humanctl ask get radar --wait --json"],
   },
 ];
 
 function Actions() {
   return (
     <div className={s.actions}>
-      <a className="btn" href={GITHUB_URL}>
-        <G name="github" />
-        View on GitHub
-      </a>
+      <Link className="btn" href="/docs/quickstart">
+        Try it locally
+        <G name="chev" />
+      </Link>
       <Link className="link" href="/docs">
         <span>Read the docs</span>
         <G name="chev" />
@@ -80,7 +79,7 @@ function AgentCommands() {
         ))}
       </ol>
       <p className={s.llms}>
-        Set yourself up from here: <a href="/llms.txt">/llms.txt</a>
+        Read the agent guide at <a href="/llms.txt">/llms.txt</a>
       </p>
     </div>
   );

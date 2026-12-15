@@ -1,0 +1,80 @@
+/* Motion in CSS: today's recurring transitions and keyframes as named utilities, so a part says what moves and
+   this file says how. Durations and curves are tokens (tokens.css); this is the only place outside tokens/ that
+   combines them. */
+
+/* A press: buttons shrink a little and dim (lib/hub-page.ts:174-175). */
+@utility transition-press {
+  transition: transform var(--motion-duration-press) var(--motion-easing-ease-out), opacity var(--motion-duration-press) var(--motion-easing-ease-out);
+}
+/* A hover tint on a row or a control (lib/hub-page.ts:270). */
+@utility transition-hover {
+  transition: background-color var(--motion-duration-hover) var(--motion-easing-ease-out), color var(--motion-duration-hover) var(--motion-easing-ease-out);
+}
+/* A round control that scales on press, as the header buttons do (lib/hub-appearance-page.ts:172). */
+@utility transition-control {
+  transition: transform var(--motion-duration-control) var(--motion-easing-standard), background-color var(--motion-duration-control) var(--motion-easing-standard), color var(--motion-duration-control) var(--motion-easing-standard);
+}
+/* A pushed screen slides over the one under it (lib/hub-page.ts:241-242). Tailwind's translate-x-* sets the
+   `translate` property, so both it and `transform` slide. */
+@utility transition-push {
+  transition: transform var(--motion-duration-push) var(--motion-easing-standard), translate var(--motion-duration-push) var(--motion-easing-standard), visibility 0s linear var(--motion-duration-push);
+}
+@utility transition-push-open {
+  transition: transform var(--motion-duration-push) var(--motion-easing-standard), translate var(--motion-duration-push) var(--motion-easing-standard);
+}
+/* A screen opened by keyboard fades in and out in place. */
+@utility transition-push-fade {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out), visibility 0s linear var(--motion-duration-fast);
+}
+@utility transition-push-fade-open {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+/* The post menu opens with a scale from its button, and the Tapback picker with it (lib/hub-tools-page.ts:100-101). */
+@utility transition-menu {
+  transition: transform var(--motion-duration-pop) var(--motion-easing-standard), opacity var(--motion-duration-fade) var(--motion-easing-ease-out), visibility 0s linear var(--motion-duration-pop);
+}
+@utility transition-menu-open {
+  transition: transform var(--motion-duration-pop) var(--motion-easing-standard), opacity var(--motion-duration-fade) var(--motion-easing-ease-out);
+}
+/* Opacity alone, for a nav bar item press (board.template.html:476-479). */
+@utility transition-fade {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+/* The board's progress bar and the answer buttons under the card (board.template.html:482, :608). */
+@utility transition-board {
+  transition: transform var(--motion-duration-push) var(--motion-easing-board);
+}
+@utility transition-board-control {
+  transition: transform var(--motion-duration-control) var(--motion-easing-ease-out), background-color var(--motion-duration-hover) var(--motion-easing-linear), color var(--motion-duration-hover) var(--motion-easing-linear), opacity var(--motion-duration-hover) var(--motion-easing-linear);
+}
+/* The answer wash and badge on a held card fade in and out (board.template.html:567, :573). */
+@utility transition-wash {
+  transition: opacity var(--motion-duration-fade) var(--motion-easing-ease-out);
+}
+
+/* A new post slides down into the feed (lib/hub-page.ts:124-125). */
+@keyframes hc-arrive { from { transform: translateY(calc(-1 * var(--space-arrive-drop))); opacity: 0; } }
+@utility animate-arrive { animation: hc-arrive var(--motion-duration-push-board) var(--motion-easing-standard) both; }
+/* The feed settles in after a tap narrows or widens it (lib/hub-identity-page.ts:67-68). */
+@keyframes hc-settle { from { opacity: 0; transform: translateY(var(--space-settle-rise)); } }
+@utility animate-settle { animation: hc-settle var(--motion-duration-settle) var(--motion-easing-standard) both; }
+/* Pulse the attention dot three times over 4.5 seconds. Resume at the previous position after a redraw. */
+@keyframes hc-dot-ring { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(2.9); opacity: 0; } }
+@utility animate-dot-ring { animation: hc-dot-ring calc(var(--motion-duration-dot-ring) / 3) var(--motion-easing-ease-out) calc(var(--ring-ago, 0) * -1ms) 3 both; }
+/* New rows a tap on the pill let in fade their highlight after a rest (lib/hub-arrive-page.ts:22, :59). */
+@keyframes hc-lit { from { background-color: var(--color-tint-lit); } to { background-color: transparent; } }
+@utility animate-lit { animation: hc-lit var(--motion-duration-lit) var(--motion-easing-ease-out) calc(var(--motion-delay-lit) - var(--lit-ago, 0) * 1ms) backwards; }
+/* The answer badge fills at the commit line (board.template.html:589-590). */
+@keyframes hc-pop { from { transform: scale(.82); } }
+@utility animate-pop { animation: hc-pop var(--motion-duration-medium) var(--motion-easing-ease-out); }
+/* The running segment of a progress block (lib/hub-page.ts:167-168). */
+@keyframes hc-run { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+@utility animate-run { animation: hc-run var(--motion-duration-skeleton) var(--motion-easing-ease-in-out) infinite; }
+
+/* The light page after two stops in a row: no animation, no transition, no blur (lib/hub-diag-page.ts:105). */
+:root[data-light] *, :root[data-light] *::before, :root[data-light] *::after { animation: none !important; transition: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Reduced motion: today's page stops every animation and makes transitions instant (lib/hub-page.ts:315). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}

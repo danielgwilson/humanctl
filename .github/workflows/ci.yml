@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,45 +13,73 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
-  secret-scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: bash scripts/secret-scan.sh
-      - run: node scripts/leak-scan.mjs --selftest
-      - run: node scripts/leak-scan.mjs --repo
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  HUMANCTL_CHROME: /usr/bin/google-chrome
 
+jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: echo "HUMANCTL_NODE22=$(command -v node)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            product/package-lock.json
+      - run: npm install -g npm@11.12.1
+      - run: npm ci
+      - run: npm run app:install
+      - run: npm run check
+      - run: npm run legacy:test
+      - run: npm run build:lib
+      - run: npm run publish:check
+      - run: npm run upgrade:check -- output/humanctl-*.tgz
+      - run: npm run kit:test -- output/humanctl-*.tgz
+      - run: npm run privacy:check -- output/humanctl-*.tgz
+      - run: |
+          if ! test -x /usr/sbin/nginx; then
+            sudo apt-get update
+            sudo apt-get install -y nginx-core
+          fi
+          npm run phone:check -- output/humanctl-*.tgz
+      - run: npm run build && npm run site:check
+      - run: git diff --exit-code
+
+  product:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        suite: [core, web, ui]
+    env:
+      UI_TABS: '2'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: ${{ matrix.node }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build:lib
-      # Proves the npm artifact is CLI-only and scans both the repository and
-      # package contents for personal home paths and credential shapes.
-      - run: npm run package:check
-      - run: npm run publish:check
-      - run: for f in dist/lib/*.js dist/bin/humanctl.js; do node --check "$f"; done
-      - run: npm run pulse:selftest
-      - run: npm run reader:selftest
-      - run: npm run commands:selftest
-      # Pure parser + orchestration for the Claude quota read (lib/claude-quota.ts).
-      # Zero process spawns by construction: every case replays captured stdout
-      # through an injected runner, so CI never invokes the `claude` CLI.
-      - run: npm run quota:selftest
-      # lib/span.ts's daily span-of-control counts (codex/claude split, notes
-      # by level, missing-source-is-null contract) and the span.jsonl upsert.
-      # Empties PATH for its own process so it never spawns a real `gh`.
-      - run: npm run span:selftest
-      - run: npm run build
+          cache-dependency-path: product/package-lock.json
+      - run: npm run app:install
+      - if: matrix.suite == 'core'
+        run: npm --prefix product test -w @humanctl/api -w @humanctl/db -w @humanctl/board -w @humanctl/server -w @humanctl/cli
+      - if: matrix.suite == 'web'
+        run: npm --prefix product test -w @humanctl/web
+      - if: matrix.suite == 'ui'
+        run: |
+          npm --prefix product run ui:selftest -w @humanctl/ui
+          npm --prefix product test -w @humanctl/ui

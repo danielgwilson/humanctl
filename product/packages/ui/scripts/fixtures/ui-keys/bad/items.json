@@ -1,0 +1,5 @@
+[
+  { "name": "button", "type": "registry:ui", "layer": "primitives", "title": "Button", "description": "b", "files": ["primitives/button.tsx"], "interactive": true },
+  { "name": "badge", "type": "registry:ui", "layer": "ios", "title": "Badge", "description": "b", "files": ["ios/badge.tsx"] },
+  { "name": "field", "type": "registry:ui", "layer": "primitives", "title": "Field", "description": "f", "files": ["primitives/field.tsx"], "interactive": true }
+]

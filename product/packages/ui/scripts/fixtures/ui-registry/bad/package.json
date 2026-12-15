@@ -1,0 +1,10 @@
+{
+  "name": "@humanctl/ui-fixture",
+  "private": true,
+  "exports": {
+    "./blocks/*": "./src/blocks/*.tsx",
+    "./gone": "./src/gone.tsx"
+  },
+  "dependencies": {},
+  "peerDependencies": { "react": "19.2.4" }
+}

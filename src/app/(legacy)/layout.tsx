@@ -16,9 +16,9 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "humanctl | A control plane for the human bottleneck.",
+  title: "File workspace | humanctl",
   description:
-    "humanctl helps agents surface context, ask better questions, collect answers, and resume work without getting stuck on humans."
+    "Local file workspace for earlier humanctl releases."
 };
 
 const themeInitScript = `

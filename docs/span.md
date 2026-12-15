@@ -1,5 +1,7 @@
 # `humanctl span`
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 Daily span-of-control instrumentation. The north-star metric for `humanctl` is
 how many agents one human can run with real oversight. That claim needs a
 denominator and a trend before any tool-vs-product decision, so `span` counts

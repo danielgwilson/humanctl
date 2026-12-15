@@ -1,0 +1,37 @@
+/* Pins over a picture (board.template.html:881-903). The layer takes no touch; a marker does. .is-on is the pin
+   whose note is open, .is-up the one in the hand: its ring is wider than a fingertip, so the spot shows round it. */
+.pin-layer { position: absolute; z-index: var(--z-pin-layer); pointer-events: none; }
+.pin {
+  position: absolute;
+  z-index: var(--z-above);
+  width: var(--size-pin);
+  height: var(--size-pin);
+  margin: calc(-.5 * var(--size-pin)) 0 0 calc(-.5 * var(--size-pin));
+  border-radius: var(--radius-capsule);
+  display: grid;
+  place-items: center;
+  background: var(--color-pin);
+  color: var(--color-label-on-color);
+  font: var(--type-badge);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  box-shadow: var(--shadow-pin);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+.pin[hidden] { display: none; }
+.pin::before { content: ""; position: absolute; inset: calc(-.5 * var(--size-pin)); border-radius: var(--radius-capsule); }
+.pin.is-on { z-index: var(--z-board-next); transform: scale(1.3); box-shadow: var(--shadow-pin-on); }
+.pin.is-up { z-index: var(--z-board-top); transform: scale(1.3); }
+.pin.is-up::after { content: ""; position: absolute; inset: calc(-1 * var(--size-pin)); border-radius: var(--radius-capsule); background: var(--color-pin-halo); box-shadow: var(--shadow-pin-halo); }
+.pin:focus-visible { outline: var(--size-stroke-strong) solid var(--color-label-on-color); outline-offset: var(--size-stroke-strong); }
+/* The hidden switch iOS ticks when it flips (board.template.html:3215-3221). */
+.pin-haptic { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+img.is-placing, .zoom-pins.is-placing { cursor: crosshair !important; }

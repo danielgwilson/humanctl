@@ -1,0 +1,6 @@
+[
+  { "name": "tokens", "type": "registry:theme", "layer": "tokens", "title": "Tokens", "description": "t", "files": ["tokens/values.ts"] },
+  { "name": "cn", "type": "registry:lib", "layer": "lib", "title": "cn", "description": "c", "files": ["lib/cn.ts", "lib/spring.ts"] },
+  { "name": "tile", "type": "registry:ui", "layer": "ios", "title": "Tile", "description": "t", "files": ["ios/tile.tsx"] },
+  { "name": "post", "type": "registry:block", "layer": "blocks", "title": "Post", "description": "p", "files": ["blocks/post.tsx"] }
+]

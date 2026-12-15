@@ -1,0 +1,21 @@
+/* Reuse the feed’s shimmer and 200 ms fade-in for board placeholders (feed-skeleton.css). */
+.board-skeleton { animation: board-skeleton-in var(--motion-duration-fade) var(--motion-easing-ease-out) var(--motion-duration-press) backwards; }
+@keyframes board-skeleton-in { from { opacity: 0; } }
+.board-skeleton i {
+  display: block;
+  border-radius: var(--radius-skeleton);
+  background: linear-gradient(100deg, transparent 40%, var(--color-skeleton-highlight) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat, var(--color-fill-default);
+  animation: board-skeleton-sweep var(--motion-duration-skeleton) var(--motion-easing-linear) infinite;
+}
+@keyframes board-skeleton-sweep { to { background-position: -50% 0, 0 0; } }
+.board-skeleton-row { position: relative; display: grid; grid-template-columns: var(--size-avatar) minmax(0, 1fr); align-items: center; column-gap: var(--space-avatar-gap); min-height: var(--size-board-row); padding: var(--space-scale-10) var(--space-row-inset); }
+.board-skeleton-row + .board-skeleton-row::before { content: ""; position: absolute; top: 0; left: calc(var(--space-row-inset) + var(--size-avatar) + var(--space-avatar-gap)); right: 0; height: 1px; transform: scaleY(.5); transform-origin: 0 0; background: var(--color-separator-default); }
+.board-skeleton .board-skeleton-tile { width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-avatar); corner-shape: var(--radius-corner-shape); }
+.board-skeleton .board-skeleton-a { width: 62%; height: var(--size-skeleton-title); }
+.board-skeleton .board-skeleton-b { width: 44%; height: var(--size-skeleton-line); margin-top: var(--space-skeleton-last); }
+/* The card: the stage's own box (.swipe-card's inset, radius and fill), a picture area, two lines. */
+.board-skeleton-card { position: absolute; inset: 0 0 var(--space-scale-14); display: flex; flex-direction: column; padding: var(--space-scale-12); border-radius: var(--radius-card); corner-shape: var(--radius-corner-shape); overflow: hidden; background: var(--color-bg-grouped); }
+.board-skeleton .board-skeleton-picture { flex: 1 1 auto; min-height: 0; border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); }
+.board-skeleton .board-skeleton-c { flex: none; width: 70%; height: var(--size-skeleton-title); margin-top: var(--space-scale-14); }
+.board-skeleton .board-skeleton-d { flex: none; width: 46%; height: var(--size-skeleton-line); margin: var(--space-skeleton-last) 0 var(--space-scale-8); }
+@media (prefers-reduced-motion: reduce) { .board-skeleton i { animation: none; } }

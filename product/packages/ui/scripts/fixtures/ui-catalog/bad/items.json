@@ -1,0 +1,23 @@
+[
+  {
+    "name": "card",
+    "type": "registry:block",
+    "layer": "blocks",
+    "title": "Card",
+    "description": "A card.",
+    "files": [
+      "blocks/card.tsx"
+    ],
+    "interactive": true
+  },
+  {
+    "name": "tile",
+    "type": "registry:ui",
+    "layer": "ios",
+    "title": "Tile",
+    "description": "No entry.",
+    "files": [
+      "ios/tile.tsx"
+    ]
+  }
+]

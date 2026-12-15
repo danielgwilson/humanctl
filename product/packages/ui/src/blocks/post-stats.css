@@ -1,0 +1,28 @@
+/* The stats grid and its hairlines (lib/hub-blocks-page.ts:37-43). */
+.post-stats { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); row-gap: var(--space-scale-20); }
+.post-stat + .post-stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-scale-2);
+  bottom: var(--space-scale-2);
+  width: 1px;
+  transform: scaleX(.5);
+  transform-origin: 0 0;
+  background: var(--color-separator-default);
+}
+.post-stats[data-cols="2"][data-of="4"] > .post-stat:nth-child(odd)::before,
+.post-stats[data-cols="1"] > .post-stat::before { display: none; }
+.post-stats[data-cols="2"][data-of="4"] > .post-stat:nth-child(n+3)::after,
+.post-stats[data-cols="1"] > .post-stat + .post-stat::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--space-scale-10));
+  left: var(--space-scale-12);
+  right: 0;
+  height: 1px;
+  transform: scaleY(.5);
+  transform-origin: 0 0;
+  background: var(--color-separator-default);
+}
+.post-stats[data-cols="2"][data-of="4"] > .post-stat:nth-child(4)::after { left: 0; }

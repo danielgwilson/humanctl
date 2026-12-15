@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 
 export type Escalation = "log" | "nudge" | "ask" | "block";
 export type RenderType = "html" | "markdown" | "image" | "diff" | "file" | "gallery" | "form" | "stream";
@@ -101,22 +103,40 @@ export type WorkspaceEvent = {
   payload?: Record<string, unknown>;
 };
 
-const WORKSPACE_ROOT = process.env.HUMANCTL_WORKSPACE_ROOT
-  ? path.resolve(process.env.HUMANCTL_WORKSPACE_ROOT)
-  : path.join(process.cwd(), ".humanctl");
+const WORKSPACE_ROOT = process.env.HUMANCTL_WORKSPACE_ROOT || "";
+
+// Only the explicit local development launcher can read a file workspace.
+// This guard runs on actions too, even when no page request came first.
+async function requireWorkspace() {
+  if (process.env.NODE_ENV !== "development" || process.env.HUMANCTL_FILE_UI !== "1" || !path.isAbsolute(WORKSPACE_ROOT)) notFound();
+  const h = await headers();
+  const host = h.get("host") || "";
+  if (!/^(?:127\.0\.0\.1|localhost):\d+$/.test(host)) notFound();
+  if (h.get("origin") && h.get("origin") !== `http://${host}`) notFound();
+}
+
+async function checkPath(file: string) {
+  const root = await fs.realpath(WORKSPACE_ROOT);
+  const rel = path.relative(WORKSPACE_ROOT, file);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) notFound();
+  const real = await fs.realpath(file);
+  if (!real.startsWith(root + path.sep) || real !== path.join(root, rel)) notFound();
+}
 
 async function readJson<T>(filePath: string): Promise<T> {
+  await checkPath(filePath);
   return JSON.parse(await fs.readFile(filePath, "utf8")) as T;
 }
 
 async function writeJson(filePath: string, value: unknown) {
-  const tempPath = `${filePath}.${process.pid}.tmp`;
+  const tempPath = `${filePath}.${randomUUID()}.tmp`;
   await fs.writeFile(tempPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
   await fs.rename(tempPath, filePath);
 }
 
 async function safeReadFile(filePath: string) {
   try {
+    await checkPath(filePath);
     return await fs.readFile(filePath, "utf8");
   } catch {
     return "";
@@ -125,6 +145,7 @@ async function safeReadFile(filePath: string) {
 
 async function safeReadDir(dirPath: string) {
   try {
+    await checkPath(dirPath);
     return await fs.readdir(dirPath);
   } catch {
     return [];
@@ -194,6 +215,7 @@ function artifactRank(artifact: ArtifactManifest) {
 }
 
 export async function readWorkspace() {
+  await requireWorkspace();
   const workspace = await readJson<WorkspaceManifest>(path.join(WORKSPACE_ROOT, "manifest.json"));
 
   const askIds = await safeReadDir(path.join(WORKSPACE_ROOT, "asks"));
@@ -272,9 +294,12 @@ export async function answerAsk({
   choiceId?: string;
   note?: string;
 }) {
+  await requireWorkspace();
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(askId)) notFound();
   const manifestPath = askManifestPath(askId);
   const manifest = await readJson<AskManifest>(manifestPath);
 
+  if (choiceId && choiceId !== CUSTOM_NOTE_CHOICE_ID && !manifest.response.options.some(o => o.id === choiceId)) notFound();
   if (manifest.response.type !== "single-select") {
     throw new Error(`Ask ${askId} is not answerable.`);
   }
@@ -314,5 +339,6 @@ export async function answerAsk({
     }
   };
 
+  await checkPath(eventsPath);
   await fs.appendFile(eventsPath, `${JSON.stringify(event)}\n`, "utf8");
 }

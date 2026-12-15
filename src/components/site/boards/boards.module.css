@@ -46,6 +46,7 @@
 /* Each item's heading, lines and window share rows with the other item, so the windows line up. */
 .item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-row: span 3;
   grid-template-rows: subgrid;
   align-content: start;

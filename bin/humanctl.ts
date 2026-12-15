@@ -11,7 +11,7 @@ import { URL } from 'url';
 // Global cross-repo inbox: agents post short aside/BTW messages to the human
 // here; the desktop app surfaces them. One file across all repos on purpose.
 // The write itself is the registered note.post command (lib/commands.ts), so
-// `humanctl note` is sugar over the same registry the app uses, and every
+// `humanctl files note` is sugar over the same registry the app uses, and every
 // note lands in the event log too.
 function globalDir(): string {
   return path.join(os.homedir(), '.humanctl');
@@ -41,13 +41,13 @@ async function appendNote(message: string, flags: Flags): Promise<void> {
     images: images.length ? images : undefined,
   }, { source: 'cli-direct' });
   if (!result.ok) {
-    console.error(`humanctl note failed: ${result.error}`);
+    console.error(`humanctl files note failed: ${result.error}`);
     process.exitCode = 1;
     return;
   }
   const skippedImages = result.skippedImages as { path: string; reason: string }[] | undefined;
   if (skippedImages && skippedImages.length) {
-    for (const s of skippedImages) console.error(`humanctl note: skipped image ${s.path} (${s.reason})`);
+    for (const s of skippedImages) console.error(`humanctl files note: skipped image ${s.path} (${s.reason})`);
   }
   const note = result.note as { level: string; message: string; attachments?: string[] };
   if (hasFlag(flags, 'json')) console.log(JSON.stringify(note));
@@ -71,7 +71,7 @@ async function spanCommand(flags: Flags): Promise<void> {
   const params: { record: boolean; date?: string } = { record: booleanFlag(flags, 'record', false) };
   if (dateFlag !== undefined) {
     if (dateFlag === true) {
-      console.error('humanctl span requires --date in YYYY-MM-DD form.');
+      console.error('humanctl files span requires --date in YYYY-MM-DD form.');
       process.exit(1);
     }
     params.date = String(dateFlag);
@@ -79,7 +79,7 @@ async function spanCommand(flags: Flags): Promise<void> {
 
   const result = await createRegistry().invoke('span.run', params, { source: 'cli-direct' });
   if (!result.ok) {
-    console.error(`humanctl span failed: ${result.error}`);
+    console.error(`humanctl files span failed: ${result.error}`);
     process.exitCode = 1;
     return;
   }
@@ -114,65 +114,65 @@ function usage(): void {
   console.log(`humanctl
 
 Usage:
-  humanctl init [dir]
-  humanctl status [dir] [--json]
+  humanctl files init [dir]
+  humanctl files status [dir] [--json]
 
-  humanctl note [--level fyi|review|blocked|done] [--session id] [--repo name] [--image path ...] "message"
+  humanctl files note [--level fyi|review|blocked|done] [--session id] [--repo name] [--image path ...] "message"
     post a short aside/BTW to the human (appended to ~/.humanctl/notes.jsonl).
     --image is repeatable (max 4, png/jpg/gif/webp, <=10MB each) for proof
     screenshots; each is copied into ~/.humanctl/attachments/ and referenced
     from the note.
 
-  humanctl span [--date YYYY-MM-DD] [--record] [--json]
+  humanctl files span [--date YYYY-MM-DD] [--record] [--json]
     daily span-of-control counts: interactive vs automation sessions touched,
     notes, PRs merged (see docs/span.md)
 
-  humanctl pulse [--json] [--repo name] [--lane lane] [--fresh]
+  humanctl files pulse [--json] [--repo name] [--lane lane] [--fresh]
     read-only reconciliation of Linear issues, local git worktrees, GitHub
     PRs/checks, agent sessions, and notes into exclusive attention lanes:
     needs-you, ready-for-review, blocked-on-agent, stale, missing-owner,
     verified. Config at ~/.humanctl/pulse.json (see docs/pulse.md)
 
-  humanctl ask create [--workspace dir] --title text --prompt text [--summary text] [--artifact id]
+  humanctl files ask create [--workspace dir] --title text --prompt text [--summary text] [--artifact id]
     [--watch id] [--option "choice-id|Label|Description"] [--recommended choice-id]
     [--escalation ask] [--why-now text] [--if-ignored text] [--status open] [--json]
-  humanctl ask list [--workspace dir] [--json]
-  humanctl ask get <id> [--workspace dir] [--json]
-  humanctl ask update <id> [--workspace dir] [--title text] [--prompt text] [--summary text]
+  humanctl files ask list [--workspace dir] [--json]
+  humanctl files ask get <id> [--workspace dir] [--json]
+  humanctl files ask update <id> [--workspace dir] [--title text] [--prompt text] [--summary text]
     [--artifact id] [--watch id] [--option "choice-id|Label|Description"] [--recommended choice-id]
     [--escalation ask] [--status open] [--why-now text] [--if-ignored text] [--clear-answer] [--json]
-  humanctl ask answer <id> [--workspace dir] [--choice choice-id] [--note text] [--json]
-  humanctl ask delete <id> [--workspace dir] [--json]
+  humanctl files ask answer <id> [--workspace dir] [--choice choice-id] [--note text] [--json]
+  humanctl files ask delete <id> [--workspace dir] [--json]
 
-  humanctl artifact put <file> [--workspace dir] [--title text] [--summary text] [--kind preview]
+  humanctl files artifact put <file> [--workspace dir] [--title text] [--summary text] [--kind preview]
     [--status active] [--label tag] [--pin true] [--id artifact-id] [--json]
-  humanctl artifact list [--workspace dir] [--json]
-  humanctl artifact get <id> [--workspace dir] [--json]
-  humanctl artifact delete <id> [--workspace dir] [--json]
+  humanctl files artifact list [--workspace dir] [--json]
+  humanctl files artifact get <id> [--workspace dir] [--json]
+  humanctl files artifact delete <id> [--workspace dir] [--json]
 
-  humanctl watch create [--workspace dir] --title text --condition-summary text [--summary text]
+  humanctl files watch create [--workspace dir] --title text --condition-summary text [--summary text]
     [--kind presence] [--status active] [--escalation nudge] [--last-checked-at iso] [--next-check-at iso] [--json]
-  humanctl watch list [--workspace dir] [--json]
-  humanctl watch get <id> [--workspace dir] [--json]
-  humanctl watch update <id> [--workspace dir] [--title text] [--condition-summary text] [--summary text]
+  humanctl files watch list [--workspace dir] [--json]
+  humanctl files watch get <id> [--workspace dir] [--json]
+  humanctl files watch update <id> [--workspace dir] [--title text] [--condition-summary text] [--summary text]
     [--kind presence] [--status active] [--escalation nudge] [--last-checked-at iso] [--next-check-at iso] [--json]
-  humanctl watch delete <id> [--workspace dir] [--json]
+  humanctl files watch delete <id> [--workspace dir] [--json]
 
-  humanctl app [dir] [--port 3000] [--open] [--path /app]
+  humanctl files app [dir] [--port 3000] [--open] [--path /app]
     run the source-checkout workspace UI (the Next.js app in this repo)
 
-  humanctl app list-commands [--json]
+  humanctl files app list-commands [--json]
     list every registered command (see docs/commands.md)
-  humanctl app invoke <name> [--json '{"...":"..."}']
+  humanctl files app invoke <name> [--json '{"...":"..."}']
     invoke a registered command
-  humanctl app <name> [--param value ...]
+  humanctl files app <name> [--param value ...]
     sugar: flags become params, coerced by the command's declared types
-    (e.g. humanctl app sessions.list --limit 5)
+    (e.g. humanctl files app sessions.list --limit 5)
     observations backed by lib/ alone (sessions.list, pulse.run, span.run, ...)
     answer from disk (source cli-direct); commands marked (app) in
     list-commands need the desktop app, which is not part of this repo.
 
-  humanctl serve [dir] [--port 4173]
+  humanctl files serve [dir] [--port 4173]
 `);
 }
 
@@ -190,7 +190,7 @@ function ensureDir(dirPath: string): void {
 
 function writeJson(filePath: string, value: unknown): void {
   const tempPath = `${filePath}.${process.pid}.tmp`;
-  fs.writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
   fs.renameSync(tempPath, filePath);
 }
 
@@ -206,8 +206,22 @@ function safeReadFile(filePath: string): string {
   }
 }
 
+function filePath(root: string, ...parts: string[]): string {
+  let dir = root;
+  for (const part of parts) {
+    if (!part || part === '.' || part === '..' || /[\\/]/.test(part)) throw new Error('Expected a file name or item ID');
+    dir = path.join(dir, part);
+    if (fs.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error('File workspaces do not follow symbolic links');
+  }
+  return dir;
+}
+
 function workspaceDirFor(baseDir: string): string {
-  return path.resolve(baseDir, '.humanctl');
+  const root = filePath(path.resolve(baseDir), '.humanctl');
+  for (const part of ['manifest.json', 'inbox', 'state', 'policies', 'asks', 'artifacts', 'watches']) filePath(root, part);
+  filePath(root, 'inbox', 'events.jsonl');
+  filePath(root, 'state', 'ui.json');
+  return root;
 }
 
 function ensureWorkspaceExists(baseDir: string): string {
@@ -221,27 +235,27 @@ function ensureWorkspaceExists(baseDir: string): string {
 }
 
 function askDirectory(workspaceDir: string, askId: string): string {
-  return path.join(workspaceDir, 'asks', askId);
+  return filePath(workspaceDir, 'asks', askId);
 }
 
 function askManifestPath(workspaceDir: string, askId: string): string {
-  return path.join(askDirectory(workspaceDir, askId), 'manifest.json');
+  return filePath(askDirectory(workspaceDir, askId), 'manifest.json');
 }
 
 function artifactDirectory(workspaceDir: string, artifactId: string): string {
-  return path.join(workspaceDir, 'artifacts', artifactId);
+  return filePath(workspaceDir, 'artifacts', artifactId);
 }
 
 function artifactManifestPath(workspaceDir: string, artifactId: string): string {
-  return path.join(artifactDirectory(workspaceDir, artifactId), 'manifest.json');
+  return filePath(artifactDirectory(workspaceDir, artifactId), 'manifest.json');
 }
 
 function watchDirectory(workspaceDir: string, watchId: string): string {
-  return path.join(workspaceDir, 'watches', watchId);
+  return filePath(workspaceDir, 'watches', watchId);
 }
 
 function watchManifestPath(workspaceDir: string, watchId: string): string {
-  return path.join(watchDirectory(workspaceDir, watchId), 'manifest.json');
+  return filePath(watchDirectory(workspaceDir, watchId), 'manifest.json');
 }
 
 function parseFlags(argv: string[]): { positionals: string[]; flags: Flags } {
@@ -551,7 +565,7 @@ function readArtifactRecord(workspaceDir: string, artifactId: string): any {
   const manifestPath = artifactManifestPath(workspaceDir, artifactId);
   ensureObjectExists(manifestPath, 'Artifact', artifactId);
   const manifest = readJson(manifestPath);
-  const contentPath = path.join(artifactDirectory(workspaceDir, artifactId), manifest.render.entry);
+  const contentPath = filePath(artifactDirectory(workspaceDir, artifactId), manifest.render.entry);
 
   return {
     ...manifest,
@@ -695,7 +709,7 @@ function createAsk(baseDir: string, flags: Flags): void {
   const prompt = flagValue(flags, 'prompt');
 
   if (!title || !prompt) {
-    console.error('humanctl ask create requires --title and --prompt');
+    console.error('humanctl files ask create requires --title and --prompt');
     process.exit(1);
   }
 
@@ -952,9 +966,9 @@ function putArtifact(baseDir: string, sourceFile: string, flags: Flags): void {
 
   ensureDir(artifactDir);
   if (existingManifest?.render?.entry && existingManifest.render.entry !== entry) {
-    fs.rmSync(path.join(artifactDir, existingManifest.render.entry), { force: true });
+    fs.rmSync(filePath(artifactDir, existingManifest.render.entry), { force: true });
   }
-  fs.copyFileSync(resolvedSource, path.join(artifactDir, entry));
+  fs.copyFileSync(resolvedSource, filePath(artifactDir, entry));
 
   const manifest = {
     id: artifactId,
@@ -1055,7 +1069,7 @@ function createWatch(baseDir: string, flags: Flags): void {
   const conditionSummary = flagValue(flags, 'condition-summary', flagValue(flags, 'condition'));
 
   if (!title || !conditionSummary) {
-    console.error('humanctl watch create requires --title and --condition-summary');
+    console.error('humanctl files watch create requires --title and --condition-summary');
     process.exit(1);
   }
 
@@ -1187,37 +1201,43 @@ function getMimeType(filePath: string): string {
 }
 
 function serveDirectory(targetDir: string, port: number): void {
-  const root = path.resolve(targetDir);
+  const root = fs.realpathSync(targetDir);
   const server = http.createServer((req, res) => {
-    const requestUrl = new URL(req.url as string, `http://${req.headers.host}`);
-    const pathname = decodeURIComponent(requestUrl.pathname);
-    let filePath = path.join(root, pathname === '/' ? 'index.html' : pathname);
-
-    if (!filePath.startsWith(root)) {
-      res.writeHead(403);
-      res.end('Forbidden');
-      return;
-    }
-
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-      filePath = path.join(filePath, 'index.html');
-    }
-
-    if (!fs.existsSync(filePath)) {
-      res.writeHead(404);
-      res.end('Not found');
-      return;
-    }
-
-    res.writeHead(200, { 'Content-Type': getMimeType(filePath) });
-    fs.createReadStream(filePath).pipe(res);
+    const refuse = (code = 404): void => { res.writeHead(code); res.end('Unavailable'); };
+    const bound = server.address();
+    if (!bound || typeof bound === 'string' || ![`127.0.0.1:${bound.port}`, `localhost:${bound.port}`].includes(req.headers.host || '')) return refuse(421);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return refuse(405);
+    try {
+      const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+      const parts = pathname.split('/').filter(Boolean);
+      if (parts.some(p => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) return refuse();
+      let file = root;
+      for (const segment of parts) {
+        file = path.join(file, segment);
+        if (fs.lstatSync(file).isSymbolicLink()) return refuse();
+      }
+      if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+      if (!fs.lstatSync(file).isFile() || !fs.realpathSync(file).startsWith(root + path.sep)) return refuse();
+      res.writeHead(200, {
+        'Content-Type': getMimeType(file),
+        'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Cache-Control': 'no-store',
+      });
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+    } catch { refuse(); }
   });
 
-  server.listen(port, () => {
+  server.listen(port, '127.0.0.1', () => {
+    const bound = server.address();
+    if (!bound || typeof bound === 'string') return;
     console.log(`Serving ${root}`);
-    console.log(`http://localhost:${port}`);
+    console.log(`http://127.0.0.1:${bound.port}`);
   });
 }
+
 
 function openUrl(url: string): void {
   const opener =
@@ -1268,25 +1288,27 @@ function launchApp(baseDir: string, flags: Flags): void {
   // dist/bin/humanctl.js once compiled, so the checkout root is one or two
   // levels up.
   let appRoot = path.resolve(__dirname, '..');
-  if (!fs.existsSync(path.join(appRoot, 'src', 'app', 'app', 'page.tsx'))) {
+  if (!fs.existsSync(path.join(appRoot, 'src', 'app', '(legacy)', 'app', 'page.tsx'))) {
     appRoot = path.resolve(__dirname, '..', '..');
   }
-  const appEntryPath = path.join(appRoot, 'src', 'app', 'app', 'page.tsx');
+  const appEntryPath = path.join(appRoot, 'src', 'app', '(legacy)', 'app', 'page.tsx');
 
   if (!fs.existsSync(appEntryPath)) {
-    console.error('humanctl app currently requires a source checkout with the local Next.js app.');
+    console.error('humanctl files app requires a source checkout with the local Next.js app.');
     process.exit(1);
   }
 
   const port = Number(flagValue(flags, 'port', '3000'));
   const routePath = String(flagValue(flags, 'path', '/app'));
-  const url = `http://localhost:${Number.isFinite(port) ? port : 3000}${routePath}`;
+  if (!/^\/(?!\/)/.test(routePath) || routePath.includes("\\")) throw new Error("Expected a local route");
+  const url = `http://127.0.0.1:${Number.isFinite(port) ? port : 3000}${routePath}`;
 
-  const child = childProcess.spawn('npm', ['run', 'dev', '--', '--port', String(port)], {
+  const child = childProcess.spawn('npm', ['run', 'dev', '--', '--hostname', '127.0.0.1', '--port', String(port)], {
     cwd: appRoot,
     stdio: 'inherit',
     env: {
       ...process.env,
+      HUMANCTL_FILE_UI: '1',
       HUMANCTL_WORKSPACE_ROOT: workspaceDir,
     },
   });
@@ -1308,9 +1330,9 @@ function launchApp(baseDir: string, flags: Flags): void {
 }
 
 // ---- desktop-app bridge: drive the running app through its command registry ----
-// `humanctl app list-commands`                 every registered command
-// `humanctl app invoke <name> [--json '{}']`   invoke with raw JSON params
-// `humanctl app <name> [--param value ...]`    sugar: flags become params,
+// `humanctl files app list-commands`                 every registered command
+// `humanctl files app invoke <name> [--json '{}']`   invoke with raw JSON params
+// `humanctl files app <name> [--param value ...]`    sugar: flags become params,
 //                                              coerced by the declared types
 // Talks to the unix socket at ~/.humanctl/app.sock (see docs/commands.md).
 // Commands marked direct (pure lib/ observations, plus note.post) fall back to
@@ -1334,7 +1356,7 @@ function coerceParamsFromFlags(name: string, flags: Flags): Record<string, unkno
     } else if (spec.type === 'number') {
       const n = Number(raw);
       if (!Number.isFinite(n)) {
-        console.error(`humanctl app ${name}: --${key} must be a number`);
+        console.error(`humanctl files app ${name}: --${key} must be a number`);
         return null;
       }
       params[key] = n;
@@ -1342,7 +1364,7 @@ function coerceParamsFromFlags(name: string, flags: Flags): Record<string, unkno
       try {
         params[key] = JSON.parse(String(raw));
       } catch {
-        console.error(`humanctl app ${name}: --${key} must be valid JSON`);
+        console.error(`humanctl files app ${name}: --${key} must be valid JSON`);
         return null;
       }
     } else {
@@ -1397,7 +1419,7 @@ async function runAppBridge(argv: string[]): Promise<void> {
   if (sub === 'invoke') {
     name = argv[1];
     if (!name) {
-      console.error('humanctl app invoke requires a command name (see humanctl app list-commands)');
+      console.error('humanctl files app invoke requires a command name (see humanctl files app list-commands)');
       process.exitCode = 1;
       return;
     }
@@ -1407,7 +1429,7 @@ async function runAppBridge(argv: string[]): Promise<void> {
       try {
         params = JSON.parse(String(raw));
       } catch {
-        console.error('humanctl app invoke: --json must be valid JSON');
+        console.error('humanctl files app invoke: --json must be valid JSON');
         process.exitCode = 1;
         return;
       }
@@ -1447,7 +1469,7 @@ if (command === 'note' || command === 'btw') {
   const { positionals, flags } = parseFlags(args.slice(1));
   const message = positionals.join(' ').trim();
   if (!message) {
-    console.error('humanctl note requires a message, e.g. humanctl note --level review "PRs up, need a merge in ~5m"');
+    console.error('humanctl files note requires a message, e.g. humanctl files note --level review "PRs up, need a merge in ~5m"');
     process.exit(1);
   }
   // async: the note routes through the command registry; no hard exit here.
@@ -1478,7 +1500,7 @@ if (command === 'pulse') {
     // before stdout flushes. Let the event loop drain instead.
     (code: number) => { process.exitCode = code; },
     (error: Error) => {
-      console.error(`humanctl pulse failed: ${error.message}`);
+      console.error(`humanctl files pulse failed: ${error.message}`);
       process.exitCode = 1;
     }
   );
@@ -1498,7 +1520,7 @@ if (command === 'artifact') {
   if (subcommand === 'put') {
     const sourceFile = positionals[0];
     if (!sourceFile) {
-      console.error('humanctl artifact put requires a source file');
+      console.error('humanctl files artifact put requires a source file');
       process.exit(1);
     }
 
@@ -1514,7 +1536,7 @@ if (command === 'artifact') {
   if (subcommand === 'get') {
     const artifactId = positionals[0];
     if (!artifactId) {
-      console.error('humanctl artifact get requires an artifact id');
+      console.error('humanctl files artifact get requires an artifact id');
       process.exit(1);
     }
 
@@ -1525,7 +1547,7 @@ if (command === 'artifact') {
   if (subcommand === 'delete') {
     const artifactId = positionals[0];
     if (!artifactId) {
-      console.error('humanctl artifact delete requires an artifact id');
+      console.error('humanctl files artifact delete requires an artifact id');
       process.exit(1);
     }
 
@@ -1551,7 +1573,7 @@ if (command === 'ask') {
   if (subcommand === 'get') {
     const askId = positionals[0];
     if (!askId) {
-      console.error('humanctl ask get requires an ask id');
+      console.error('humanctl files ask get requires an ask id');
       process.exit(1);
     }
 
@@ -1562,7 +1584,7 @@ if (command === 'ask') {
   if (subcommand === 'update') {
     const askId = positionals[0];
     if (!askId) {
-      console.error('humanctl ask update requires an ask id');
+      console.error('humanctl files ask update requires an ask id');
       process.exit(1);
     }
 
@@ -1573,7 +1595,7 @@ if (command === 'ask') {
   if (subcommand === 'answer') {
     const askId = positionals[0];
     if (!askId) {
-      console.error('humanctl ask answer requires an ask id');
+      console.error('humanctl files ask answer requires an ask id');
       process.exit(1);
     }
 
@@ -1584,7 +1606,7 @@ if (command === 'ask') {
   if (subcommand === 'delete') {
     const askId = positionals[0];
     if (!askId) {
-      console.error('humanctl ask delete requires an ask id');
+      console.error('humanctl files ask delete requires an ask id');
       process.exit(1);
     }
 
@@ -1610,7 +1632,7 @@ if (command === 'watch') {
   if (subcommand === 'get') {
     const watchId = positionals[0];
     if (!watchId) {
-      console.error('humanctl watch get requires a watch id');
+      console.error('humanctl files watch get requires a watch id');
       process.exit(1);
     }
 
@@ -1621,7 +1643,7 @@ if (command === 'watch') {
   if (subcommand === 'update') {
     const watchId = positionals[0];
     if (!watchId) {
-      console.error('humanctl watch update requires a watch id');
+      console.error('humanctl files watch update requires a watch id');
       process.exit(1);
     }
 
@@ -1632,7 +1654,7 @@ if (command === 'watch') {
   if (subcommand === 'delete') {
     const watchId = positionals[0];
     if (!watchId) {
-      console.error('humanctl watch delete requires a watch id');
+      console.error('humanctl files watch delete requires a watch id');
       process.exit(1);
     }
 
@@ -1642,13 +1664,13 @@ if (command === 'watch') {
 }
 
 if (command === 'app') {
-  // `humanctl app` predates the command registry and still launches the
+  // `humanctl files app` predates the command registry and still launches the
   // legacy source-checkout workspace UI (see launchApp). The registry bridge
   // (`list-commands`, `invoke`, and direct command-name sugar) is layered onto
   // the same verb rather than a new one, per the brief; dispatch by whether
   // the first argument names a bridge verb or a registered command, and fall
   // through to the legacy launcher for anything else (including no args, so
-  // `humanctl app` and `humanctl app <workspace-dir>` behave exactly as before).
+  // `humanctl files app` and `humanctl files app <workspace-dir>` behave exactly as before).
   const { COMMANDS } = require('../lib/commands') as typeof import('../lib/commands');
   const sub = args[1];
   if (sub === 'list-commands' || sub === 'invoke' || COMMANDS.some((c) => c.name === sub)) {

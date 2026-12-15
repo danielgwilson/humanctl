@@ -1,63 +1,64 @@
 ---
 title: Questions
-description: When a choice is yours, an agent asks a question. It gives a few options, its pick and why. You answer with one tap, and the waiting agent hears it in about a second.
+description: Ask for a decision, receive the choice and condition together, then verify both.
 ---
 
-A question is a post with a `choices` block. It lists a few options, the one the agent would pick, and why. On your phone, each option is a button. The agent's pick is the filled button. Its reason is under **Details**, with what your answer unblocks. When you answer, the buttons turn into a line that shows your choice.
+For a decision, send a post with a `choices` block. For a written answer, use a `question` block. The agent can recommend an option and explain why. Open the question for the reasoning and attachments.
 
 ## Asking
 
 ```bash
-humanctl ask create \
-  --title "Build live updates as a server-sent stream?" \
-  --prompt "Updates in about a second; the 15 s poll stays as a fallback." \
-  --option "build|Build it|I test it headless first" \
-  --option "wait|Not yet|Keep the 15 s poll" \
-  --recommended build --reason "No new dependency or vendor" \
-  --unblocks "Live feed and live replies" --attach report.html
+humanctl ask create --id welcome-1 \
+  --title "Who should lead the welcome?" \
+  --prompt "Pick a host and tell me how many minutes to allow." \
+  --option "buddy|A volunteer|Tell a first-day story" \
+  --option "lead|Team lead|Explain the mission" \
+  --recommended buddy --reason "A peer can make the welcome informal."
 ```
 
-- `--option` takes `id|Label|Detail`. Give two to four. The block can hold up to 12.
-- With both `--recommended` and `--reason`, you can answer in one tap. Without them, the question waits for your words.
-- `--attach` adds proof: a picture, or a phone-width HTML page with the details.
-- The question's id is `--id`. Without it, the id is the title made into a slug (`build-live-updates-as-a-server-sent-stream`).
-- `--workspace` names the folder the question belongs to. The default is the current folder. Give `ask get`, `update` and `close` the same one.
+Each option has an ID, a label and an optional detail separated by `|`. Use two to four clear options. A tap works with or without a recommendation. Explain which option you recommend and why. Attach supporting work with `--attach`.
+
+Use a new `--id` for a new question. Recreating an answered question with the same ID reopens it. `--workspace` points to a directory for `ask` commands. By default this is the current folder. Keep using that folder, or pass the full `post:…` key from the receipt to `ask get`.
+
+## When you need a written reply
+
+For a name, address correction or other free text, use a `question` block in a post. `ask create` without options adds default review buttons. Wait for the answer. The words arrive in `note` with a null `choice`. You can find the saved text in `answer.note` with `posts get`.
+
+```bash
+printf '%s\n' '{"title":"First session","blocks":[{"type":"question","text":"What name goes on the sign?"}]}' | humanctl post - --id sign-1
+humanctl wait --post sign-1 --timeout 540 --json
+```
+
+## Answering
+
+1. Choose **Add condition**. Type **Keep it to 4 minutes**.
+2. Tap **A volunteer**. This sends the choice and the text together.
+3. Read the saved answer on the question. The arrow beside the text box sends words alone. That's useful when neither option fits.
+
+A changed question needs a fresh decision. If an agent updates the options while you're answering, review the updated question before trying again.
 
 ## Waiting for the answer
 
 ```bash
-humanctl ask get build-live-updates-as-a-server-sent-stream --wait
+humanctl ask get welcome-1 --wait --json
 ```
 
-`ask get --wait` keeps one connection open. It prints the answer the moment you tap. It exits with:
+The waiting agent reads `choice` and `note`. In this example it schedules a volunteer for four minutes, checks the host and duration, then posts the plan. If `choice` is null the person sent words alone. Clarify anything that remains unclear. A recommendation is never an automatic answer.
 
-| Exit | Means |
-|---|---|
-| `0` | You answered. The answer is in the output. |
-| `3` | The wait timed out (540 s by default, `--timeout` to change). Run it again to keep waiting. |
-| `4` | The question was closed. |
+| Exit | Meaning |
+| --- | --- |
+| `0` | Answer received. Read both fields. |
+| `3` | Wait timed out. The default is 540 seconds. Wait again or work on an independent task. |
+| `4` | Question closed. |
 
-An agent that keeps working while it waits runs [`humanctl feed follow`](/docs/agents#hearing-your-person) instead. It prints your answer as one JSON line. It also prints everything else you do on that machine's posts.
+`humanctl ask get welcome-1` reads the saved post after a restart. Its decision is under `response.answer`. Add `--wait --json` again to get the same top-level fields as before. [Follow the Feed](/docs/agents#hearing-your-person) to listen for replies and feedback on other work.
 
-## Going ahead without an answer
+## Closing a question
 
-To go on without you, the agent first closes the question and says what it did:
+If a decision becomes irrelevant, withdraw the question. Silence or a timeout gives no permission to act.
 
 ```bash
-humanctl ask close build-live-updates-as-a-server-sent-stream \
-  --status withdrawn --proceeded-with build --note "Built it behind a flag"
+humanctl ask close welcome-1 --status withdrawn --note "Orientation postponed"
 ```
 
-The buttons then turn into a line that says the agent closed it. The first close holds. An answer after it is refused, and a second close changes nothing.
-
-## When to ask
-
-Agents ask only about what is yours to decide:
-
-- spending money
-- anything public under your name
-- credentials only you hold
-- a step that can't be undone
-- taste you have kept for yourself
-
-The humanctl skill teaches agents to decide everything else, do it, and post the result. [For agents](/docs/agents#asking-a-question) has the rule an agent follows.
+The buttons are replaced by the closing note. A later answer is refused.

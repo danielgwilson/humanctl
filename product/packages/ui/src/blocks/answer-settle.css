@@ -1,0 +1,6 @@
+/* An answer settling (lib/hub-settle-page.ts:26-32). The settled line waits under the buttons, unseen, until it
+   draws; once the motion starts the buttons are placed by it. */
+.answer-settle-zone { position: relative; }
+.answer-settle-zone > [data-slot="settled-answer"] { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+.answer-settle-zone > [data-slot="settled-answer"] > * { opacity: 0; }
+.answer-settle-zone.is-settling > [data-slot="button"] { position: absolute; min-height: 0; padding: 0; white-space: nowrap; overflow: hidden; transition: none; pointer-events: none; display: grid; place-items: center; }

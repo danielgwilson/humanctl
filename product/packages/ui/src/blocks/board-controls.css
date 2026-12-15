@@ -1,0 +1,81 @@
+/* Under the card (board.template.html:593-631; key caps lib/hub-taste-host.ts:198-206). */
+.board-controls { flex: none; display: flex; flex-direction: column; }
+.board-controls-last {
+  height: var(--size-board-controls-last);
+  margin: var(--space-scale-2) var(--space-gutter) 0;
+  text-align: center;
+  font: var(--type-footnote);
+  letter-spacing: var(--type-footnote-tracking);
+  color: var(--color-label-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-controls-last[data-tone] { color: var(--c); }
+/* Its action, Retry on a vote not saved (today's #pd-retry, board.template.html:1025): a word in the tint after the
+   line's text. */
+.board-controls-action { margin-left: var(--space-scale-6); font: inherit; font-weight: var(--font-weight-semibold); color: var(--color-tint-text); }
+/* A new line rises in (board.template.html:594, pd-last). */
+.board-controls-last.is-in { animation: board-last-in var(--motion-duration-medium) var(--motion-easing-ease-out); }
+@keyframes board-last-in { from { opacity: 0; transform: translateY(var(--space-snug)); } }
+@media (prefers-reduced-motion: reduce) { .board-controls-last.is-in { animation: none; } }
+/* The answers' directions in the line, for a card with no room for the hint (board.template.html:639-642). */
+.board-controls-last.is-dirs b { margin: 0 var(--space-scale-6); font-weight: var(--font-weight-semibold); color: var(--c); }
+.board-controls-row, .board-controls-legend { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); justify-items: center; margin: 0 var(--space-gutter); }
+.board-controls-row { height: var(--size-board-control-large); align-items: center; margin-top: var(--space-scale-4); }
+.board-controls-legend { align-items: start; min-height: var(--size-board-controls-last); margin-top: var(--space-scale-2); margin-bottom: var(--space-scale-12); font: var(--type-caption); letter-spacing: var(--type-caption-tracking); color: var(--color-label-secondary); text-align: center; }
+.board-controls-legend span { max-width: 100%; overflow-wrap: anywhere; }
+.board-control {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-grouped);
+  color: var(--color-label-secondary);
+}
+.board-control[data-dir] { color: var(--c); }
+.board-control:active:not(:disabled) { transform: scale(.9); }
+.board-control:disabled { opacity: var(--number-opacity-disabled-round); }
+.board-control.is-small { width: var(--size-board-control); height: var(--size-board-control); }
+.board-control.is-large { width: var(--size-board-control-large); height: var(--size-board-control-large); }
+.board-control.is-small .board-control-glyph { width: var(--size-glyph); height: var(--size-glyph); }
+.board-control.is-large .board-control-glyph { width: var(--size-board-glyph-large); height: var(--size-board-glyph-large); }
+.board-control.is-small .answer-letter { font-size: var(--size-answer-letter-small); }
+.board-control.is-large .answer-letter { font-size: var(--size-answer-letter-large); }
+.board-controls.is-four .board-control.is-small { width: var(--size-tap-target); height: var(--size-tap-target); }
+/* Leave a gap beside Rewind and Skip even on a narrow phone. Adjacent centers are one column
+   apart, so the sum of the two radii and the gap must fit inside that column. */
+.board-controls.is-four .board-control.is-large {
+  width: clamp(var(--size-tap-target), 200% - var(--size-tap-target) - 2 * var(--space-scale-4), var(--size-board-control-four));
+  height: auto;
+  aspect-ratio: 1;
+}
+.board-controls.is-four .board-control.is-large .board-control-glyph { width: var(--size-board-glyph-four); height: var(--size-board-glyph-four); }
+/* A held card: its control fills in its color as the card nears the line; the rest fade (board.template.html:629-631). */
+.board-controls:not([data-drag=""]) .board-control { opacity: calc(1 - var(--dp) * .55); }
+.board-controls .board-control[data-on] { opacity: 1; background: color-mix(in srgb, var(--c) calc(var(--dp) * 100%), var(--color-bg-grouped)); transform: scale(calc(1 + var(--dp) * .08)); }
+.board-controls .board-control[data-armed] { color: var(--color-label-on-color); }
+/* The round is over: the answers, Skip and the words hide in place; Rewind stays (board.template.html:628). */
+.board-controls[data-ended] .board-control[data-dir], .board-controls[data-ended] .board-control[data-skip], .board-controls[data-ended] .board-controls-legend { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .board-controls-legend span::before {
+    content: attr(data-key);
+    display: block;
+    width: var(--size-glyph);
+    height: var(--size-key-cap);
+    margin: 0 auto var(--space-scale-4);
+    border-radius: var(--radius-small);
+    background: var(--color-fill-default);
+    color: var(--color-label-secondary);
+    font: var(--type-badge);
+    line-height: var(--size-key-cap);
+    letter-spacing: var(--type-badge-tracking);
+    text-align: center;
+  }
+  /* On a card that already holds an answer the answers' caps hide in place (lib/hub-taste-host.ts:201). */
+  .board-controls-legend span[data-key=""]::before { visibility: hidden; }
+}
+@variant tablet {
+  .board-controls { width: var(--board-column-start); max-width: calc(100% - 2 * var(--space-gutter)); margin: 0 auto; }
+  .board-controls-last, .board-controls-row, .board-controls-legend { margin-left: 0; margin-right: 0; }
+}

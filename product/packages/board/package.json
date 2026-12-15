@@ -1,0 +1,33 @@
+{
+  "name": "@humanctl/board",
+  "private": true,
+  "type": "module",
+  "description": "Boards from board JSON: the judges and their answers, the card order, each card's face, and the board's votes, notes and sync. Every pixel comes from @humanctl/ui.",
+  "exports": {
+    "./storage": "./src/storage.ts",
+    "./spec": "./src/spec.ts",
+    "./faces": "./src/faces.ts",
+    "./views": "./src/views.ts",
+    "./use-board": "./src/use-board.ts",
+    "./end": "./src/end.ts",
+    "./score": "./src/score.ts",
+    "./trend": "./src/trend.ts",
+    "./days": "./src/days.ts",
+    "./profile": "./src/profile.ts",
+    "./run": "./src/run.ts",
+    "./grid": "./src/grid.ts",
+    "./hue": "./src/hue.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@humanctl/ui": "*",
+    "react": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18"
+  }
+}

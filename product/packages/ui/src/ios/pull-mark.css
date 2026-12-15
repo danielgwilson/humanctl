@@ -1,0 +1,31 @@
+/* Pull to refresh: the dial of the app icon (lib/hub-refresh-page.ts:22-46). */
+.pull-mark {
+  --dial: var(--color-pull-dial);
+  position: fixed;
+  z-index: var(--z-refresh);
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-scale-10));
+  left: 50%;
+  width: var(--size-pull-mark);
+  height: var(--size-pull-mark);
+  margin-left: calc(var(--size-pull-mark) / -2);
+  color: var(--color-label-secondary);
+  pointer-events: none;
+  opacity: min(1, calc(var(--pull-p, 0) * 1.4));
+  transform: translateY(calc(var(--pull-y, 0) * .32 * 1px)) scale(calc(.6 + var(--pull-p, 0) * .4));
+}
+.pull-mark svg { display: block; width: var(--size-pull-mark); height: var(--size-pull-mark); overflow: visible; }
+.pull-mark-knob { fill: var(--color-control-ground); fill-opacity: 0; transition: fill-opacity var(--motion-duration-pull-fill) var(--motion-easing-ease-out); }
+.pull-mark-ring, .pull-mark-tick { stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; transition: stroke var(--motion-duration-pull-fill) var(--motion-easing-ease-out); }
+.pull-mark-ring { stroke-dashoffset: calc(1 - min(1, var(--pull-p, 0) * 1.18)); }
+/* The tick at three o'clock closes the ring over the last part of the pull. */
+.pull-mark-tick { stroke-dashoffset: calc(1 - clamp(0, (var(--pull-p, 0) - .84) * 6.25, 1)); }
+.pull-mark.is-spin, .pull-mark.is-out { color: var(--dial); }
+:root[data-pull-mark="accent"] .pull-mark { --dial: var(--color-tint-text); }
+:root[data-pull-mark="accent"] .pull-mark-knob { fill: var(--color-fill-default); }
+.pull-mark.is-spin .pull-mark-knob, .pull-mark.is-out .pull-mark-knob { fill-opacity: 1; }
+.pull-mark.is-spin :is(.pull-mark-ring, .pull-mark-tick), .pull-mark.is-out :is(.pull-mark-ring, .pull-mark-tick) { stroke-dashoffset: 0; }
+.pull-mark.is-spin { opacity: 1; transform: translateY(var(--space-pull-spin)); transition: transform var(--motion-duration-medium) var(--motion-easing-standard); }
+.pull-mark.is-spin svg { animation: pull-mark-pulse var(--motion-duration-pull-pulse) var(--motion-easing-ease-in-out) infinite; }
+.pull-mark.is-out { opacity: 0; transform: translateY(0) scale(.6); transition: opacity var(--motion-duration-press) var(--motion-easing-ease-out), transform var(--motion-duration-control) var(--motion-easing-ease-out); }
+@keyframes pull-mark-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .7; } }
+@variant wide { .pull-mark { left: calc(var(--size-rail-offset) + (100vw - var(--size-rail-offset)) / 2); } }

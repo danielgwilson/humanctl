@@ -1,0 +1,13 @@
+/* Widths that come from the value (lib/hub-page.ts:164-170, board.template.html:481-482). */
+.progress-segments { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.progress-meter { transform: scaleX(var(--p)); }
+.progress-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-track);
+  background: var(--color-tint-text);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+  transition: transform var(--motion-duration-push) var(--motion-easing-board);
+}

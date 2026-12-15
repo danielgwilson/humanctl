@@ -1,0 +1,13 @@
+/* The prediction after an answer (board.template.html:713-721). It sits in a zero-height row over the top of the
+   stage, in the board's column. */
+.board-slip-at { position: relative; z-index: var(--z-card-info); flex: none; width: var(--board-column); max-width: calc(100% - 2 * var(--space-gutter)); height: 0; margin: 0 auto; }
+.board-slip { position: absolute; left: var(--space-scale-10); right: var(--space-scale-10); top: var(--space-scale-10); padding: var(--space-scale-10) var(--space-scale-14) var(--space-list-row-padding-y); border-radius: var(--radius-slip); pointer-events: none;
+  background: color-mix(in srgb, var(--color-bg-sheet) 86%, transparent); -webkit-backdrop-filter: var(--blur-slip); backdrop-filter: var(--blur-slip);
+  box-shadow: var(--shadow-slip), inset 0 0 0 var(--size-hairline) var(--color-separator-default); opacity: 0; transform: perspective(var(--size-slip-perspective)) rotateX(-72deg); transform-origin: 50% 0;
+  transition: opacity var(--motion-duration-slip-out) var(--motion-easing-accelerate), transform var(--motion-duration-slip-out) var(--motion-easing-accelerate); }
+.board-slip.is-on { opacity: 1; transform: none; transition: transform var(--motion-duration-slip-in) var(--motion-easing-board), opacity var(--motion-duration-slip-fade) var(--motion-easing-linear); }
+.board-slip-l1 { display: flex; align-items: baseline; gap: var(--space-snug); font: var(--type-subheadline-emphasized); letter-spacing: var(--type-subheadline-emphasized-tracking); color: var(--color-label-primary); }
+.board-slip-l1 b { font-weight: 600; color: var(--c, var(--color-label-secondary)); }
+.board-slip-l1 em { margin-left: auto; padding-left: var(--space-scale-10); white-space: nowrap; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); font-style: normal; color: var(--color-label-secondary); }
+.board-slip-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--space-scale-2); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+@media (prefers-reduced-motion: reduce) { .board-slip, .board-slip.is-on { transform: none; transition: opacity var(--motion-duration-slip-fade) var(--motion-easing-linear); } }

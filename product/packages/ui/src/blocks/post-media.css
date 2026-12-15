@@ -1,0 +1,76 @@
+/* One picture (lib/hub-page.ts:145-148) and a set (lib/hub-shots-page.ts:51-74). */
+.media-shot { display: block; width: 100%; object-fit: cover; object-position: 50% 0; background: var(--color-fill-default); }
+.media-set { --cap: var(--size-media-set-cap); --h: min(calc(100cqw / var(--ar, 1.6)), var(--cap)); container-type: inline-size; }
+.media-set.is-open { --cap: min(60dvh, var(--size-media-set-cap-open)); }
+.media-set.is-pages { --cap: var(--size-media-set-cap-pages); }
+.media-set-track {
+  position: relative;
+  display: flex;
+  gap: var(--space-scale-8);
+  height: var(--h);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-control);
+}
+.media-set-page { flex: none; height: var(--h); width: min(100cqw, calc(var(--h) * var(--a, 1.6))); display: grid; place-items: center; scroll-snap-align: center; }
+.media-set-shot {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: var(--a, 1.6);
+  border-radius: var(--radius-control);
+  corner-shape: var(--radius-corner-shape);
+  object-fit: cover;
+  background: var(--color-fill-default);
+  outline: var(--size-hairline) solid var(--color-separator-default);
+  outline-offset: calc(-1 * var(--size-hairline));
+}
+.media-set.is-pages .media-set-track { gap: 0; outline: var(--size-hairline) solid var(--color-separator-default); outline-offset: calc(-1 * var(--size-hairline)); }
+.media-set.is-pages .media-set-page { display: block; width: 100cqw; scroll-snap-stop: always; }
+.media-set.is-pages .media-set-shot { height: 100%; max-height: none; aspect-ratio: auto; object-position: 50% 0; border-radius: 0; outline: 0; background: none; }
+.media-set-dots { display: flex; justify-content: center; align-items: center; gap: var(--space-media-dot-gap); height: var(--size-glyph); }
+.media-set-dot { position: relative; flex: none; width: var(--space-scale-6); height: var(--space-scale-6); padding: 0; border-radius: var(--radius-capsule); background: var(--color-label-tertiary); }
+.media-set-dot.is-on { background: var(--color-label-primary); }
+/* A dot's hit area is today's 13 x 22: half the gap to each side, the row's height (lib/hub-shots-page.ts:70). */
+.media-set-dot::before { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-8)) calc(var(--space-media-dot-gap) / -2); }
+@media (pointer: coarse) { .media-set-dots { pointer-events: none; } }
+/* A box right under a set sits closer to it (lib/hub-shots-page.ts:67). */
+.media-set + [data-slot="grouped-list"] { margin-top: var(--space-scale-8); }
+/* The set's chevrons, on a laptop only (lib/hub-shots-page.ts:72-83). */
+.media-set-frame { position: relative; }
+.media-set-nav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .media-set-nav {
+    position: absolute;
+    z-index: var(--z-above);
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: var(--size-set-nav);
+    height: var(--size-set-nav);
+    margin-top: calc(var(--size-set-nav) / -2);
+    border-radius: var(--radius-capsule);
+    color: var(--color-label-primary);
+    background: var(--color-material-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    backdrop-filter: var(--blur-glass);
+    box-shadow: var(--shadow-set-nav), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+    opacity: 0;
+    transition: opacity var(--motion-duration-fade) var(--motion-easing-ease-out), transform var(--motion-duration-fade) var(--motion-easing-ease-out);
+  }
+  .media-set-nav.is-prev { left: var(--space-scale-8); }
+  .media-set-nav.is-next { right: var(--space-scale-8); }
+  .media-set:hover .media-set-nav, .media-set:focus-within .media-set-nav { opacity: 1; }
+  .media-set-nav:hover { transform: scale(var(--number-viewer-nav-hover-scale)); }
+  .media-set-nav:active { transform: scale(var(--number-viewer-nav-press-scale)); }
+  .media-set .media-set-nav:disabled { opacity: 0; pointer-events: none; }
+}
+/* Every picture in view (lib/hub-shots-page.ts:56-57, :61, :83). */
+.media-set.is-fit .media-set-track { justify-content: safe center; }
+.media-set.is-fit .media-set-dots { display: none; }
+.media-set.is-fit .media-set-nav { display: none; }
+/* Show the picture’s cached colors while it loads. Each page in a set clips its own preview. */
+.media-shot.is-blur, .media-set-shot.is-blur { background-size: cover; background-position: 50% 0; background-repeat: no-repeat; }
+.media-set-page.is-blur-clip { overflow: hidden; border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); }

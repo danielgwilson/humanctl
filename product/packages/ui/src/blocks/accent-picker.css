@@ -1,0 +1,61 @@
+/* The accent swatches and the color well (lib/hub-settings-page.ts:145-158). */
+.accent-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0 var(--space-scale-8) var(--space-scale-10); }
+.accent-swatch { position: relative; height: var(--size-swatch-cell); display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.accent-swatch i {
+  width: var(--size-accent-swatch);
+  height: var(--size-accent-swatch);
+  border-radius: var(--radius-capsule);
+  background: var(--sw);
+  box-shadow: var(--shadow-swatch-edge);
+  transition: transform var(--motion-duration-medium) var(--motion-easing-standard);
+}
+.accent-swatch::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size-swatch-ring);
+  height: var(--size-swatch-ring);
+  margin: calc(var(--size-swatch-ring) / -2) 0 0 calc(var(--size-swatch-ring) / -2);
+  border-radius: var(--radius-capsule);
+  box-shadow: inset 0 0 0 var(--size-ring-selected) var(--sw-ring, var(--sw));
+  opacity: 0;
+  transform: scale(.8);
+  transition: transform var(--motion-duration-medium) var(--motion-easing-standard), opacity var(--motion-duration-tick) var(--motion-easing-ease-out);
+}
+.accent-swatch[aria-checked="true"]::before { opacity: 1; transform: none; }
+.accent-swatch[aria-checked="true"] i { transform: scale(.87); }
+.accent-swatch:active i { transform: scale(.78); }
+.accent-swatch:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: calc(-1 * var(--size-focus-ring)); border-radius: var(--radius-popover); }
+/* Each swatch shows the system color, its dark-mode value on the dark page. */
+.accent-swatch-red { --sw: var(--color-system-red); }
+.accent-swatch-orange { --sw: var(--color-system-orange); }
+.accent-swatch-yellow { --sw: var(--color-system-yellow); }
+.accent-swatch-teal { --sw: var(--color-system-teal); }
+.accent-swatch-cyan { --sw: var(--color-system-cyan); }
+.accent-swatch-blue { --sw: var(--color-system-blue); }
+.accent-swatch-indigo { --sw: var(--color-system-indigo); }
+.accent-swatch-purple { --sw: var(--color-system-purple); }
+.accent-swatch-pink { --sw: var(--color-system-pink); }
+.accent-swatch-brown { --sw: var(--color-system-brown); }
+.accent-swatch-graphite { --sw: var(--color-system-graphite); }
+/* A spectrum ring surrounds the selected color in the well. */
+.accent-well { --sw-ring: var(--color-tint-text); cursor: pointer; }
+.accent-well i { position: relative; background: var(--image-accent-well); }
+.accent-well i::after {
+  content: "";
+  position: absolute;
+  inset: var(--space-swatch-well);
+  border-radius: var(--radius-capsule);
+  background: var(--pick, var(--color-bg-grouped));
+  box-shadow: 0 0 0 var(--size-ring-radio) var(--color-bg-grouped);
+}
+.accent-well input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.accent-well:has(input:focus-visible) { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: calc(-1 * var(--size-focus-ring)); border-radius: var(--radius-popover); }
+@media (hover: hover) and (pointer: fine) {
+  .accent-swatch:hover i { transform: scale(1.08); }
+  .accent-swatch[aria-checked="true"]:hover i { transform: scale(.87); }
+}
+@variant tablet {
+  .accent-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}

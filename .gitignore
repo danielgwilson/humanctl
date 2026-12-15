@@ -8,8 +8,9 @@ dist
 *.tgz
 .firecrawl
 .notes
-.humanctl/state
-.humanctl/inbox/events.jsonl
+.humanctl/
+humanctl-agenda-*/
+humanctl-slugs-*/
 .claude/
 
 # Private, per-operator scratch: goals, specs, and personal-ontology mapping
@@ -19,3 +20,12 @@ private/
 # Exported personal snapshots never belong in this public repo.
 *.snapshot.json
 vault-snapshot.json
+
+# Local builds, browser output and operator data
+*.tsbuildinfo
+product/packages/ui/shots/
+product/packages/ui/.shots-new/
+product/apps/web/test-results/
+.env
+.env.*
+*.sqlite*

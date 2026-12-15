@@ -1,0 +1,29 @@
+/* The new-post pill (lib/hub-arrive-page.ts:20-33). */
+.new-pill {
+  position: fixed;
+  z-index: var(--z-new-pill);
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-new-pill-top));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-snug);
+  height: var(--size-new-pill);
+  padding: 0 var(--space-new-pill-x) 0 var(--space-new-pill-start);
+  border-radius: var(--radius-capsule);
+  white-space: nowrap;
+  color: var(--color-tint-text);
+  background: var(--color-material-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass), inset 0 0 0 var(--size-hairline) var(--color-material-glass-edge);
+  transform: translate(-50%, calc(-1 * var(--space-new-pill-rise)));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--motion-duration-press) var(--motion-easing-accelerate), opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+/* 36 px tall; its tap area is 48 (lib/hub-arrive-page.ts:28). */
+.new-pill::after { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-6)) calc(-1 * var(--space-scale-4)); }
+.new-pill.is-on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; transition: transform var(--motion-duration-reveal) var(--motion-easing-standard), opacity var(--motion-duration-hover) var(--motion-easing-linear); }
+.new-pill.is-contained { position: absolute; top: var(--space-new-pill-top); }
+@variant wide { .new-pill { left: calc(var(--size-rail-offset) + (100vw - var(--size-rail-offset)) / 2); } }
+@media (hover: hover) and (pointer: fine) { .new-pill:hover { filter: brightness(.96); } }

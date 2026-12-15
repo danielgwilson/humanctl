@@ -1,0 +1,9 @@
+/* Place the instructions at the bottom so the entire picture stays available for placing a pin. */
+.placing-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-popover); max-width: var(--size-pin-note-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-scale-12); padding: var(--space-scale-8) var(--space-scale-14) calc(var(--space-scale-8) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg-sheet); border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: var(--shadow-pin-note); }
+.placing-bar-cancel { flex: none; min-height: var(--size-tap-target); padding-inline: var(--space-scale-6); }
+.placing-bar-click, .placing-bar-kbd { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .placing-bar-tap { display: none; }
+  .placing-bar-click { display: inline; }
+  .placing-bar-kbd { display: inline-block; margin-left: var(--space-scale-8); padding: 0 var(--space-scale-6); border-radius: var(--radius-kbd); background: var(--color-fill-default); color: var(--color-label-secondary); font: var(--type-footnote-emphasized); }
+}

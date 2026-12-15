@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { DENIED_TEXT_PATTERNS } = require('./leak-patterns.js');
+const { DENIED_TEXT_PATTERNS, matchesPattern, reservedIdentifier } = require('./leak-patterns.js');
 
 const BINARY_EXTENSIONS = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.icns',
@@ -32,8 +32,7 @@ function matchLine(line, file) {
   const hits = [];
   for (const pattern of DENIED_TEXT_PATTERNS) {
     if (pattern.exclude === file) continue;
-    pattern.regex.lastIndex = 0;
-    if (pattern.regex.test(line)) hits.push(pattern.label);
+    if (matchesPattern(pattern, line)) hits.push(pattern.label);
   }
   return hits;
 }
@@ -50,7 +49,7 @@ function report(findings, mode) {
   }
   console.error(`[leak-scan] ${mode}: ${findings.length} denied line(s):`);
   for (const f of findings.slice(0, 40)) {
-    console.error(`  ${f.file}:${f.line} [${f.labels.join(', ')}] ${f.text.slice(0, 120)}`);
+    console.error(`  ${f.file}:${f.line} [${f.labels.join(', ')}]`);
   }
   if (findings.length > 40) console.error(`  ... and ${findings.length - 40} more`);
   console.error(
@@ -121,6 +120,12 @@ function selftest() {
   // file never contains a denied literal.
   const home = '/' + 'Users/' + 'someone' + '/repo/file.ts';
   const positives = [
+    ['hc' + 't_' + 'a'.repeat(48), 'agent token'],
+    ['/op' + 'en#' + 'b'.repeat(64), 'private one-time link'],
+    ['host.example.t' + 's.net', 'private network hostname'],
+    ['sample.ngr' + 'ok-free.dev', 'personal tunnel hostname'],
+    ['custom.ngr' + 'ok.app', 'personal tunnel hostname'],
+    ['ph' + 'c_' + 'z'.repeat(32), 'analytics project token'],
     [home, 'macOS absolute home path'],
     ['see /' + 'Users/' + 'someone' + ' for notes', 'macOS absolute home path'],
     ['C:\\' + 'Users\\' + 'someone\\repo', 'Windows absolute home path'],
@@ -128,11 +133,6 @@ function selftest() {
     ['~/' + 'local_git' + '/x', 'repository-local home shortcut'],
     ['cd ~/' + 'local_git' + ' && npm test', 'repository-local home shortcut'],
     ['~/' + 'codex' + '/brain', 'repository-local home shortcut'],
-    ['legion' + '.' + 'health', 'owner employer domain'],
-    ['Legion' + ' Health', 'owner employer name'],
-    ['daniel@' + 'danielgwilson' + '.com', 'owner personal domain'],
-    ['the ' + 'north' + 'star' + ' repo', 'owner product or vendor name'],
-    ['from the Pla' + 'ud recorder', 'recorder vendor name'],
     ['gh' + 'p_' + 'a'.repeat(36), 'GitHub token shape'],
     ['sk-' + 'ant-' + 'a'.repeat(24), 'Anthropic key shape'],
     ['sk_' + 'live_' + 'a'.repeat(20), 'Stripe live key shape'],
@@ -142,17 +142,19 @@ function selftest() {
   const negatives = [
     '/' + 'home/dev/workspace/file.ts',
     'github.com/danielgwilson/humanctl',
-    'the audience applauded loudly',
-    'plaudits were given',
     'Users of the app can resume sessions',
     'a normal line of code',
-    // The new name patterns must not fire on ordinary English or the bare
-    // employer word without its second token.
-    'a legion of agents finished the run',
-    'the north star metric guides the roadmap',
-    'a telco vendor integration',
+    'the audience applauded loudly',
   ];
   let failures = 0;
+  const { hash } = require('node:crypto');
+  const fixtures = ['rosebud', 'sample.sample', 'sample signal', 'sample-loop-notebook', 'sample-notebook', 'sampleproject.org'];
+  const fingerprints = new Set(fixtures.map(w => hash('sha256', w, 'base64')));
+  for (const example of ['rOseBud', 'path/sample.sample/file', 'Sample   Signal', 'Before sample signal', ...fixtures.slice(3)]) {
+    if (!reservedIdentifier(example, fingerprints)) failures++;
+  }
+  if (reservedIdentifier('rosebuds', fingerprints) || reservedIdentifier('a normal phrase', fingerprints)) failures++;
+  if (failures) console.error('[leak-scan] reserved identifier selftest failed');
   for (const [text, expected] of positives) {
     const labels = matchLine(text, 'synthetic.txt');
     if (!labels.includes(expected)) {

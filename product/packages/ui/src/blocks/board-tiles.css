@@ -1,0 +1,25 @@
+/* Board tiles in the Taste grid. */
+.board-tiles-label { margin: var(--space-section-label-top) calc(var(--space-gutter) + var(--space-row-inset)) 0; font: var(--type-footnote-emphasized); letter-spacing: var(--type-footnote-emphasized-tracking); color: var(--color-label-secondary); }
+/* A button centers what it holds when the row is taller, so each tile sits at the top of its row. */
+.board-tile { display: block; align-self: start; color: var(--color-label-primary); -webkit-tap-highlight-color: transparent; }
+.board-tile-face { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-control); corner-shape: var(--radius-corner-shape); background: var(--color-bg-grouped); }
+.board-tile:active .board-tile-face { filter: brightness(.92); }
+/* The keyboard's ring goes round the whole tile, the picture and its words. */
+.board-tile:focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-focus-ring); border-radius: var(--radius-control); }
+.board-tile-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Arrange up to four pictures in a two-by-two grid. Leave empty cells gray. */
+.board-tile-quad { position: absolute; inset: 0; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: var(--space-board-tile-quad); }
+.board-tile-quad > * { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--color-fill-default); }
+.board-tile-quad > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Without pictures, center the board icon on gray at 44% of the tile width. */
+.board-tile-icon { position: absolute; inset: 0; display: grid; place-items: center; }
+.board-tile-icon > svg { width: var(--size-board-tile-icon); height: auto; }
+.board-tile-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+/* The words under the title: each piece wraps whole, and a dot goes before each one. The dot before a piece that
+   starts a line sits in the negative margin and is clipped, so a wrapped line starts with the day and no line ends
+   in a dot. */
+.board-tile-line { display: block; margin-top: var(--space-board-tile-line); overflow: hidden; }
+.board-tile-words { display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--size-board-tile-dot)); }
+.board-tile-word { white-space: nowrap; }
+.board-tile-word::before { content: "·" / ""; display: inline-block; width: var(--size-board-tile-dot); text-align: center; }
+@media (hover: hover) and (pointer: fine) { .board-tile:hover .board-tile-face { filter: brightness(.96); } }

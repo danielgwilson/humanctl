@@ -1,80 +1,15 @@
-# AGENTS.md
+# Work in humanctl
 
-Operator notes for agents working in this repo. Start with `README.md` for what
-`humanctl` is; this file covers how to move around and how to test.
+Read [README.md](README.md) as a new user, then [CONTRIBUTING.md](CONTRIBUTING.md). Work on the component that owns the behavior and add a regression test.
 
-This repo is the CLI, its file formats, and the humanctl.com site. It is
-stable and low-activity. The desktop app that used to live here was removed
-after 0.20.0; comments in `lib/` that mention `electron/main.ts`, the renderer, or
-the desktop describe that app and are kept as context.
+- The Feed is the default in every working directory. The CLI and server entry points in `bin/*.mjs` load the built app. See [product/README.md](product/README.md) for the workspaces and [the UI registry](product/packages/ui/AGENTS.md) before changing UI.
+- The npm skill in `.agents/skills/humanctl` teaches agents how to ask, keep working, read both parts of the answer and post evidence. The hosting source is `docs/hosting.md`. Run `npm run guides:write` after editing either.
+- `src/app` and `content/docs` are the public site. Keep it independent of the user’s Feed, old workspaces and agent accounts. All public examples and captures must use invented work.
+- `humanctl files` is the previous file workspace CLI. Keep durable mutations, process launches and cross-session observations for this mode registered in `lib/commands.ts`. Read [docs/commands.md](docs/commands.md). The TypeScript source is `bin/humanctl.ts`. Files mode writes a local event log in `~/.humanctl/events.jsonl`. Never run history readers against a personal home during a test.
+- `npm ci` installs the repository hook. `npm run app:install` installs the second lockfile. `npm run check` runs the static checks and example tests. Use the focused checks in the contributor guide, including `npm run kit:test` on the archive for end-to-end changes.
 
-## Layout
+## Public repository rules
 
-- `bin/humanctl.ts` is the CLI, compiled to `dist/bin/humanctl.js` (the
-  package's `bin` entry: `npm i -g humanctl` ships compiled JS, never runtime
-  TypeScript).
-- `lib/` holds strict TypeScript modules (`tsconfig.backend.json`), compiled
-  by tsup to `dist/lib/*.js`: `commands.ts` is the command registry (see
-  below and `docs/commands.md`), `sessions.ts` the read-only cross-harness
-  session reader (Codex + Claude Code logs), `pricing.ts` its pricing table,
-  `pulse.ts` the read-only reconciliation engine behind `humanctl pulse` (see
-  `docs/pulse.md`), `span.ts` the span-of-control counter behind
-  `humanctl span` (see `docs/span.md`), `claude-quota.ts` the Claude
-  subscription-quota read, and `summary-budget.ts` the AI-summary dollar
-  budget. `*.selftest.ts` files run directly via `tsx`.
-- `src/` is the humanctl.com site (Next.js), deployed from `main`. `.humanctl/`
-  is the sample workspace it renders.
-- `.agents/skills/humanctl/` is the agent skill shipped in the npm package.
-- `scripts/` holds the hygiene gates: `secret-scan.sh`, `leak-scan.mjs` with
-  its denylist `leak-patterns.js`, the commit hook, and
-  `package-hygiene-check.js`.
+Real session data, secrets, access links, personal absolute paths, private operating notes, logs, cookies, recordings and local settings do not belong in tracked files or release artifacts. Do not use em dashes in any file. See [docs/repo-hygiene.md](docs/repo-hygiene.md). Use temporary homes, loopback ports and synthetic inputs. Never ask for or publish someone’s database to explain a bug.
 
-## Command registry
-
-Every mutation of durable state, every process spawn, and every cross-session
-observation is a registered command, declared once in `lib/commands.ts` and
-logged as one event line in `~/.humanctl/events.jsonl`. Commands marked
-`direct` run in-process from the CLI (`humanctl note`, `pulse`, `span`, and
-`humanctl app <name>`). App-only commands stay declared and return an honest
-"needs the desktop app" error. Register a command in `lib/commands.ts` before
-wiring anything to it. See `docs/commands.md`.
-
-## Testing
-
-Toolchain is Node-ecosystem only, on the repo's Node (`.nvmrc`: 24). CI
-(`.github/workflows/ci.yml`) requires all of these, plus `node --check` on
-every compiled `dist/` file:
-
-    bash scripts/secret-scan.sh # credential shapes
-    npm run leak:scan           # the public-repo denylist
-    npm run lint                # Next site
-    npm run typecheck           # tsc over lib/ and bin/
-    npm run build:lib           # tsup compile to dist/
-    npm run publish:check       # npm publish dry run
-    npm run pulse:selftest      # reconciler against synthetic fixtures
-    npm run reader:selftest     # timeline paging + cursor math incl. rotation
-    npm run commands:selftest   # registry, event log, socket round-trip
-    npm run quota:selftest      # /usage parser, zero process spawns
-    npm run span:selftest       # daily counts + span.jsonl upsert
-    npm run package:check       # CLI-only npm artifact + tarball smoke
-    npm run build               # Next site + CLI
-
-Every selftest that touches `~/.humanctl` runs inside a temp dir pointed at by
-`process.env.HOME`, so none of them read or write real data. Print the real
-recent-session table with `npm run sessions:table`.
-
-## Hygiene
-
-This repo is public. Real session data, secrets, tokens, personal absolute
-paths, and private operating notes are not allowed in tracked files or
-release artifacts. Do not use em dashes in any file. See
-`docs/repo-hygiene.md`.
-
-Leaks are blocked at commit time: `npm install` arms the tracked pre-commit
-hook (`scripts/git-hooks/pre-commit`), which runs
-`node scripts/leak-scan.mjs --staged` against one shared denylist
-(`scripts/leak-patterns.js`). The same list backs `npm run package:check` and
-the CI secret-scan job. Extend patterns only in `scripts/leak-patterns.js`,
-with split string literals so the guard never matches its own source, and
-keep `npm run leak:selftest` passing. If the hook blocks your commit, the
-content is the problem; never bypass it with --no-verify.
+`scripts/git-hooks/pre-commit` runs `node scripts/leak-scan.mjs --staged`. Keep denylist patterns in `scripts/leak-patterns.js`, using split literals so the guard cannot flag its own source. Update `npm run leak:selftest` with each pattern. Fix findings at the source. Never bypass the hook. Inspect pictures and archives separately. Keep the source and the exact reviewed archive together for a release.

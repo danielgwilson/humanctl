@@ -1,0 +1,20 @@
+/* The page reset and body type, as today's page sets them (lib/hub-page.ts:87-98).
+   Tailwind's preflight is not used: this is the reset the approved look was drawn on. */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* overscroll-behavior-y keeps the browser's own pull to reload out of the feed's (lib/hub-page.ts:88). */
+  html { background: var(--color-bg-primary); -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
+  body {
+    background: var(--color-bg-primary);
+    color: var(--color-label-primary);
+    font: var(--type-body);
+    letter-spacing: var(--type-body-tracking);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; letter-spacing: inherit; }
+  a { color: var(--color-tint-text); text-decoration: none; }
+  input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  img, svg, video { display: block; }
+  :focus-visible { outline: var(--size-focus-ring) solid var(--color-tint-text); outline-offset: var(--size-focus-ring); }
+}

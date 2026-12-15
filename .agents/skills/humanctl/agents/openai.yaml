@@ -1,7 +1,7 @@
 interface:
   display_name: "humanctl"
-  short_description: "CRUD the local humanctl workspace via the CLI."
-  default_prompt: "Use $humanctl to inspect or update the local humanctl workspace with semantic CLI commands."
+  short_description: "Ask for decisions and share results in the Feed."
+  default_prompt: "Use $humanctl to check for replies, ask for a decision if needed, and post the checked result."
 
 policy:
   allow_implicit_invocation: true

@@ -1,5 +1,7 @@
 # `humanctl` as a Control Layer
 
+> Historical context for the file workspace. In 0.21 use the `humanctl files` prefix for 0.20 commands. See [the upgrade guide](upgrading.md) and [the current Feed](../README.md).
+
 ## Why this doc exists
 
 The chief-of-staff / executive-office analogy is useful, but it is still only an analogy.

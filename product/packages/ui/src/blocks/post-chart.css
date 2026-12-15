@@ -1,0 +1,58 @@
+/* The chart (lib/hub-blocks-page.ts:21-36). */
+.post-chart { --gap: var(--space-snug); padding: var(--space-scale-12) var(--space-scale-12) var(--space-scale-10); touch-action: pan-y; }
+.post-chart-plot { position: relative; height: var(--size-chart-plot); margin: var(--space-chart-top) var(--space-chart-end) 0 0; }
+.post-chart-line {
+  position: absolute;
+  left: 0;
+  right: calc(-1 * var(--space-chart-end));
+  bottom: calc(var(--size-chart-plot) * var(--f));
+  height: 1px;
+  transform: scaleY(.5);
+  transform-origin: 0 100%;
+  background: var(--color-separator-default);
+}
+.post-chart-tick {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-nudge);
+  font: var(--type-footnote);
+  letter-spacing: var(--type-footnote-tracking);
+  line-height: var(--size-chart-tick-line);
+  font-style: normal;
+  color: var(--color-label-secondary);
+  transform: scaleY(2);
+  transform-origin: 100% 100%;
+  font-variant-numeric: tabular-nums;
+}
+.post-chart-bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); column-gap: var(--gap); align-items: end; }
+.post-chart-bar { display: block; height: calc(var(--size-chart-plot) * var(--f)); min-height: 1px; margin-bottom: calc(var(--size-chart-plot) * var(--b, 0)); border-radius: var(--radius-mark) var(--radius-mark) 1px 1px; background: var(--color-fill-track); }
+/* Negative bars extend below zero and have a rounded lower end. */
+.post-chart-bar.is-down { border-radius: 1px 1px var(--radius-mark) var(--radius-mark); }
+.post-chart-bar.is-on { background: var(--color-tint-text); }
+.post-chart-call {
+  position: absolute;
+  right: 0;
+  top: calc(-1 * var(--space-chart-call));
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-scale-6);
+  padding: var(--space-tight) var(--space-scale-10);
+  border-radius: var(--radius-control);
+  background: var(--color-fill-default);
+  white-space: nowrap;
+}
+.post-chart-rule {
+  position: absolute;
+  top: calc(-1 * var(--space-scale-10));
+  left: calc(100% - (100% - (var(--n) - 1) * var(--gap)) / var(--n) / 2);
+  width: 1px;
+  height: calc(var(--size-chart-plot) * (1 - var(--f)) + var(--space-scale-10));
+  background: var(--color-tint-text);
+  opacity: .9;
+}
+.post-chart-axis { display: grid; grid-template-columns: repeat(var(--n), 1fr); column-gap: var(--gap); margin: var(--space-scale-6) var(--space-chart-end) 0 0; white-space: nowrap; }
+/* Scrubbing (lib/hub-blocks-page.ts:24, :96-101): the unit gives way, and off the latest bar the call-out and the rule
+   move over the bar under the finger. */
+.post-chart.is-scrub .post-chart-unit { opacity: 0; }
+.post-chart-call.is-moved { right: auto; left: calc(var(--call-x, 0) * 1px); }
+.post-chart-rule.is-moved { left: calc(var(--rule-x, 0) * 1px); }

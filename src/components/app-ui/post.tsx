@@ -161,12 +161,13 @@ type PostProps = {
   /** Replaces the post's own blocks, for interactive questions. */
   blocks?: ReactNode;
   dotGone?: boolean;
+  replyAction?: ReactNode;
   replies?: number;
   className?: string;
 };
 
 /** One feed row, drawn as the app draws it. */
-export function Post({ post, blocks, dotGone, replies, className }: PostProps) {
+export function Post({ post, blocks, dotGone, replyAction, replies, className }: PostProps) {
   const n = replies ?? post.replies;
   return (
     <article className={["a-post", className].filter(Boolean).join(" ")} data-id={post.id}>
@@ -176,12 +177,12 @@ export function Post({ post, blocks, dotGone, replies, className }: PostProps) {
         <p className="a-ttl">{post.title}</p>
         {post.body ? <p className="a-bd">{post.body}</p> : null}
         {blocks ?? post.blocks?.map((b, i) => <BlockView key={i} block={b} />)}
-        <div className="a-foot" aria-hidden="true">
-          <span className={`a-rp${n ? " a-has" : ""}`}>
+        <div className="a-foot" aria-hidden={replyAction ? undefined : true}>
+          {replyAction ?? <span className={`a-rp${n ? " a-has" : ""}`}>
             <G name="bubble" className="a-ic" />
             {n ? `${n} ${n === 1 ? "reply" : "replies"}` : "Reply"}
-          </span>
-          <span className="a-icons">
+          </span>}
+          <span className="a-icons" aria-hidden="true">
             <G name="smile" className="a-ic" />
             <G name="bookmark" className="a-ic" />
           </span>

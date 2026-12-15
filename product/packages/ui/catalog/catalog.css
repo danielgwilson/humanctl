@@ -1,0 +1,60 @@
+@reference "../src/styles.css";
+/* Fonts for the shots: the faces Chrome draws the catalog with on Linux, vendored (catalog/fonts/README.md).
+   A Mac reaches SF Pro and SF Mono first and never loads them. */
+@font-face { font-family: "Inter Variable"; src: url("./fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Menlo"; src: url("./fonts/DejaVuSansMono.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Menlo"; src: url("./fonts/DejaVuSansMono-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: block; }
+/* Declared after Inter with the same weight range, so the two are one family split by unicode-range and the
+   emoji face is tried first for these codepoints. With a narrower weight it would win regular text and drop
+   it to the system sans. */
+@font-face { font-family: "Inter Variable"; src: url("./fonts/NotoColorEmoji-subset.ttf") format("truetype"); font-weight: 100 900; font-style: normal; unicode-range: U+2764, U+FE0F, U+1F44D, U+1F44E, U+1F602, U+203C, U+2753; font-display: block; }
+/* The catalog's own page chrome. It reads the same tokens as the parts. */
+.cat-item { max-width: 960px; margin: 0 auto; padding: var(--space-scale-24) var(--space-gutter) var(--space-scale-32); }
+.cat-crumb { font: var(--type-footnote); color: var(--color-label-secondary); }
+.cat-h1 { font: var(--type-large-title); letter-spacing: var(--type-large-title-tracking); }
+.cat-h2 { margin-top: var(--space-scale-24); font: var(--type-title3); letter-spacing: var(--type-title3-tracking); }
+.cat-summary { margin-top: var(--space-scale-6); color: var(--color-label-secondary); }
+.cat-code { margin-top: var(--space-scale-8); padding: var(--space-scale-12); border-radius: var(--radius-control); background: var(--color-bg-grouped); font: var(--type-mono); overflow-x: auto; white-space: pre-wrap; }
+.cat-props > div { padding: var(--space-scale-8) 0; border-bottom: var(--size-hairline) solid var(--color-separator-default); }
+.cat-props dt { font: var(--type-subheadline-emphasized); }
+.cat-props dt span { font: var(--type-mono); color: var(--color-label-secondary); }
+.cat-props dd { font: var(--type-subheadline); color: var(--color-label-secondary); }
+.cat-ref, .cat-list { margin-top: var(--space-scale-8); list-style: none; font: var(--type-subheadline); }
+.cat-list li { display: flex; gap: var(--space-scale-12); padding: var(--space-scale-6) 0; }
+.cat-list li span { color: var(--color-label-secondary); }
+.cat-state { margin-top: var(--space-scale-16); }
+.cat-state-title { font: var(--type-subheadline-emphasized); color: var(--color-label-secondary); margin-bottom: var(--space-scale-6); }
+.cat-frame { position: relative; background: var(--color-bg-primary); }
+.cat-frame:not(.is-solo) { border: var(--size-hairline) solid var(--color-separator-default); border-radius: var(--radius-control); overflow: hidden; }
+.cat-frame-inline { display: flow-root; padding: var(--space-gutter); }
+.cat-frame-inline.is-solo { display: inline-block; }
+.cat-frame-column { display: flow-root; }
+@variant wide { .cat-frame-column { width: var(--size-column); } }
+.cat-frame-screen { height: 100vh; overflow: hidden; contain: layout paint; }
+.cat-frame-screen.is-solo { contain: none; }
+.cat-missing { padding: var(--space-gutter); }
+.cat-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-scale-8); }
+.cat-swatch { display: flex; align-items: center; gap: var(--space-scale-8); font: var(--type-footnote); }
+.cat-swatch i { flex: none; width: var(--size-tap-target); height: var(--size-tap-target); border-radius: var(--radius-control); box-shadow: inset 0 0 0 var(--size-hairline) var(--color-separator-default); }
+.cat-radii { display: flex; flex-wrap: wrap; gap: var(--space-scale-12); }
+.cat-radius { display: grid; place-items: center; width: 96px; height: 64px; background: var(--color-bg-grouped); font: var(--type-caption); }
+.cat-motion { display: grid; gap: var(--space-scale-12); }
+.cat-motion-go { justify-self: start; padding: var(--space-scale-6) var(--space-scale-12); border-radius: var(--radius-control); background: var(--color-fill-default); color: var(--color-tint-text); }
+.cat-motion-row { display: flex; align-items: center; gap: var(--space-scale-12); font: var(--type-footnote); }
+.cat-motion-row span { width: 260px; }
+.cat-motion-dot { width: 24px; height: 24px; border-radius: var(--radius-capsule); background: var(--color-tint-fill); }
+.cat-motion-list { font: var(--type-footnote); }
+.cat-motion-list div { display: flex; gap: var(--space-scale-12); }
+.cat-motion-list dt { width: 260px; font-family: var(--font-family-mono); }
+.cat-motion-list dd { color: var(--color-label-secondary); }
+.cat-glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-scale-12); }
+.cat-glyph { display: flex; flex-direction: column; align-items: center; gap: var(--space-scale-6); font: var(--type-caption); color: var(--color-label-secondary); }
+.cat-board-box { position: relative; display: flex; flex-direction: column; width: 440px; max-width: 100%; height: 640px; background: var(--color-bg-primary); }
+.cat-state:has(> .is-solo) { margin: 0; }
+/* A solo inline frame shrinks to its content, so the grids get a width of their own. */
+.cat-glyphs, .cat-swatches { width: 400px; max-width: calc(100vw - 2 * var(--space-gutter)); }
+.cat-glyphs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cat-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Labels in the catalog's own chrome use the token mono face, not the browser's default monospace. */
+code { font-family: var(--font-family-mono); }
+.cat-pin-picture { margin: var(--space-scale-16) var(--space-gutter); }
