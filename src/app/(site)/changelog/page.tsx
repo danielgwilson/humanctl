@@ -20,6 +20,7 @@ const ENTRIES: Entry[] = [
     iso: "2026-12-15",
     title: "0.21 brings the Feed to your computer",
     items: [
+      "In 0.21.2, follow a link to another post or board while writing a reply. It opens in a new tab so you can return to your draft.",
       "Run humanctl start for a private Feed. Pair a phone through your own HTTPS address.",
       "Use Add condition before you tap a choice. The waiting agent receives both together.",
       "Try a workshop planner, a URL formatter and a board of ideas with humanctl demo.",
