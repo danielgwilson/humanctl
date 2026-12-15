@@ -113,6 +113,15 @@ export interface VoiceTab {
   leave?: () => void;
 }
 
+// A reset control can remain in the map until the post closes. A pending
+// upload, on the other hand, owns audio even after the control has reset.
+export function hasUnsentVoice(tab: VoiceTab): boolean {
+  for (const { control, phase } of tab.drafts.values()) {
+    if (control.active || phase === 'checking' || phase === 'sending') return true;
+  }
+  return false;
+}
+
 export function useVoiceTab(): VoiceTab {
   const [, repaint] = useState(0);
   const [tab] = useState<VoiceTab>(() => ({

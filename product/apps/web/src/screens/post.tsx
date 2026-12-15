@@ -2,9 +2,10 @@
 // On an ask, send the text as a note with a selected answer or as the answer itself. On other
 // posts, send it as a reply.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { AnswerButtons } from '@humanctl/ui/blocks/answer-buttons';
 import { answerControl, AnswerStrip } from '@humanctl/ui/blocks/answer-strip';
+import { KeepPostTab } from '@humanctl/ui/blocks/post-text';
 import { PostCard } from '@humanctl/ui/blocks/post-card';
 import { Reactions } from '@humanctl/ui/blocks/reactions';
 import { ReplyField } from '@humanctl/ui/blocks/reply-field';
@@ -30,10 +31,12 @@ import { openViewer } from '../lib/viewer';
 import { showToast } from '../lib/toast';
 import { HiddenEye, HiddenLink, HiddenPostRows } from './hidden';
 import { questionOf, useAnswer } from './use-answer';
-import { useVoiceReply, type VoiceTab } from './use-voice';
+import { hasUnsentVoice, useVoiceReply, type VoiceTab } from './use-voice';
 import { readNow, readOnOpen, readStamped, setRead } from '../lib/archive';
 
 export interface PostScreenProps {
+  /** The Feed underneath shares the same link behavior, even between visits to a post. */
+  children: (covered: boolean) => ReactNode;
   voice: VoiceTab;
   canRecord: boolean;
   post: PostView | undefined;
@@ -52,7 +55,7 @@ export interface PostScreenProps {
 const READ_AFTER_MS = 3000;
 const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable);
 
-export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
+export function PostScreen({ children, voice: tab, canRecord, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
   // The last post shown stays drawn while the screen slides away.
   const last = useRef<PostView | undefined>(undefined);
   if (post) last.current = post;
@@ -77,7 +80,7 @@ export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpda
   // The post marked unread here: the 3 seconds do not read it again until it is closed.
   const [skipAuto, setSkipAuto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { state: answering, choose, say } = useAnswer(onUpdate, true);
+  const { state: answering, busy: sendingAnswer, choose, say } = useAnswer(onUpdate, true);
   // For a direct link missing from the feed, distinguish a hidden item from a missing one.
   const [lockedRead, setLocked] = useState(false);
   // Show the lock message immediately when Hidden turns off.
@@ -92,6 +95,9 @@ export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpda
   // The copy drawn for the closing animation never owns a recording.
   const panel = usePanel();
   const writing = busy || (!!p && answering(p).kind === 'sending');
+  // A direct link can still be loading or offline. Leave the Feed's retry button
+  // reachable, and reuse the list during edits to the reply.
+  const feed = useMemo(() => children(open), [children, open]);
   const active = wanted && !locked && canRecord && !panel && (!post?.hidden || hiddenNow);
   const voice = useVoiceReply(tab, active ? post : undefined, writing, !!reply.trim(), (fresh) => {
     onUpdate(fresh);
@@ -253,7 +259,8 @@ export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpda
   });
 
   const fp = p ? feedPostOf(p, new Date(), 'open') : undefined;
-  return (
+  const keepTab = reply || busy || sendingAnswer || hasUnsentVoice(tab) ? tab.pause : undefined;
+  const detail = (
     <PushScreen
       ref={screen}
       pressTarget={(target) => {
@@ -318,7 +325,7 @@ export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpda
           <PostCard
             post={withChoicePrompt(fp, 'open')}
             variant="open"
-            onOpenPage={openPage}
+            onOpenPage={(url, title) => openPage(url, title, keepTab)}
             onOpenImage={(url, _i, from) => {
               const at = picturesAt(p, fp, url);
               if (at) openViewer(at.items, at.index, from);
@@ -347,4 +354,5 @@ export function PostScreen({ voice: tab, canRecord, post, wanted, loaded, onUpda
       ) : null}
     </PushScreen>
   );
+  return <KeepPostTab value={keepTab}>{feed}{detail}</KeepPostTab>;
 }

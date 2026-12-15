@@ -1605,8 +1605,8 @@
         "layer": "blocks",
         "files": {
           "blocks/post-text.tsx": {
-            "sha256": "ec55c8734d1238883663634de987a0d422046caf31bb62029f66183554a08396",
-            "bytes": 4210
+            "sha256": "8978a3a205816d8949a9b4992cb5f83133df0e4d9d58af926c27bb8600abc1e0",
+            "bytes": 4828
           },
           "blocks/post-markdown.ts": {
             "sha256": "d9782f9482f6a7d85c7376975f1db5abc4724d8e0f4c91299af4887df63a9cff",

@@ -105,7 +105,11 @@ export function useRoute(): Route {
  * Open board rows as boards. Attached pages open with Done and Share in the viewer,
  * served in a sandbox by the server.
  */
-export function openPage(url: string, title = ''): void {
-  if (url.startsWith('/taste/')) go({ screen: 'board', boardId: decodeURIComponent(url.slice('/taste/'.length)) });
-  else openViewer([{ kind: 'page', url, title }]);
+export function openPage(url: string, title = '', keepTab?: () => void): void {
+  // An attachment opens over the post, but going to a board unmounts the reply field.
+  if (!url.startsWith('/taste/')) openViewer([{ kind: 'page', url, title }]);
+  else if (keepTab) {
+    keepTab();
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } else go({ screen: 'board', boardId: decodeURIComponent(url.slice('/taste/'.length)) });
 }

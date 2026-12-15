@@ -1,11 +1,12 @@
 // Show pinned posts first, then the rest by recency. Tap a row to open it, answer directly from
 // the feed, or tap a project, machine or agent to narrow the list.
 
-import { Component, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement, type ReactNode } from 'react';
+import { Component, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { feedChoiceReady, FeedShell } from '@humanctl/ui/blocks/feed-shell';
 import { FeedSkeleton } from '@humanctl/ui/blocks/feed-skeleton';
 import { PostCard } from '@humanctl/ui/blocks/post-card';
+import { KeepPostTab } from '@humanctl/ui/blocks/post-text';
 import { SearchScopes } from '@humanctl/ui/blocks/search-scopes';
 import { useRowSwipe, type SwipeKind } from '@humanctl/ui/blocks/post-swipe';
 import { EmptyState } from '@humanctl/ui/ios/empty-state';
@@ -97,6 +98,7 @@ export function FeedScreen({ covered, posts, needsYou, state, tabBar, onUpdate, 
   // The search words and the scope live in one store the tab bar and the palette share (lib/search.ts); the
   // narrowing is lib/narrow.ts.
   const search = useSearch();
+  const keepTab = useContext(KeepPostTab);
   const { scope, q } = search;
   const terms = searchTerms(q);
   const narrow = useNarrow();
@@ -442,7 +444,7 @@ export function FeedScreen({ covered, posts, needsYou, state, tabBar, onUpdate, 
           sending={answering(p).kind === 'sending'}
           {...(settlingDrawn && settling?.key === p.key ? { settling: { chosen: settling.chosen, landed: settling.landed, onDone: () => setSettling(null) } } : {})}
           onNarrow={(by) => narrowTo({ by, v: narrowKey(p, by) })}
-          onOpenPage={openPage}
+          onOpenPage={(url, title) => openPage(url, title, keepTab)}
           onOpenImage={(url, _i, from) => {
             const at = picturesAt(p, fp, url);
             if (at) openViewer(at.items, at.index, from);

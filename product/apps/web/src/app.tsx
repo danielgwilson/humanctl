@@ -289,8 +289,9 @@ export function App(): ReactElement {
   return (
     <>
       <TapGroup>
-        <FeedScreen covered={Boolean(post)} posts={shownFeed} needsYou={shownNeeds} state={state} tabBar={tabBar} onUpdate={update} menu={more} below={<HiddenShowing />} arrivals={arrivals} wake={wake} {...onPull} />
-        <PostScreen voice={voice} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} wanted={Boolean(post)} loaded={feed !== null} onUpdate={update} />
+        <PostScreen voice={voice} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} wanted={Boolean(post)} loaded={feed !== null} onUpdate={update}>
+          {(covered) => <FeedScreen covered={covered} posts={shownFeed} needsYou={shownNeeds} state={state} tabBar={tabBar} onUpdate={update} menu={more} below={<HiddenShowing />} arrivals={arrivals} wake={wake} {...onPull} />}
+        </PostScreen>
       </TapGroup>
       <SessionsScreen open={route.screen === 'sessions'} tick={tick} />
       <ActionsLayer posts={shownFeed} onUpdate={update} />

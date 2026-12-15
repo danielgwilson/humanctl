@@ -3,7 +3,7 @@
 // lists; raw HTML shows as text (post-markdown.ts). Bare web addresses become tint links that show host and path
 // (lib/hub-page.ts:432-436). In the feed the first text block is cut at five lines (lib/hub-page.ts:140). richText,
 // for replies and an ask's words, draws links, bold and code only, as before.
-import { Fragment, type ReactElement, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, type ReactElement, type ReactNode } from 'react';
 import { parseMarkdown, type Inline, type MdBlock } from './post-markdown';
 import { cn } from '../lib/cn';
 import type { TextBlock } from '../lib/post-types';
@@ -30,6 +30,20 @@ function inline(text: string, key: string): ReactNode[] {
   });
 }
 
+// The Feed and open post share a tab. When it holds unsent work, keep it open
+// and pause any live recording even if the browser opens the link in the background.
+export const KeepPostTab = createContext<(() => void) | undefined>(undefined);
+
+function PostLink({ href, label }: { href: string; label: string }): ReactElement {
+  const pause = useContext(KeepPostTab);
+  return (
+    <a href={href} className="text-tint-text" rel="noopener noreferrer"
+      target={pause ? '_blank' : undefined} onClick={pause} aria-description={pause ? 'Opens in a new tab' : undefined}>
+      {label}
+    </a>
+  );
+}
+
 /** Text with its links made live and its bold and code drawn. */
 export function richText(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -38,7 +52,7 @@ export function richText(text: string): ReactNode[] {
     const i = m.index ?? 0;
     out.push(...inline(text.slice(at, i), `t${at}`));
     out.push(m[2] ? (
-      <a key={`l${i}`} href={m[2]} className="text-tint-text">{m[1]}</a>
+      <PostLink key={`l${i}`} href={m[2]} label={m[1]!} />
     ) :
       <a key={`l${i}`} href={m[0]} target="_blank" rel="noopener noreferrer" className="text-tint-text">
         {linkLabel(m[0])}
