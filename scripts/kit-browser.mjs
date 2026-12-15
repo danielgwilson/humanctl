@@ -111,7 +111,12 @@ export async function typeCondition(page, title, text, phone) {
   const button = row.getByText('Add condition', { exact: true })
   if (phone) await button.tap()
   else await button.click()
-  await strip(page).locator('textarea').fill(text)
+  // A targeted fill would move focus for the app and hide accidental digit shortcuts.
+  const field = strip(page).locator('textarea')
+  await field.waitFor()
+  assert.ok(await field.evaluate(el => document.activeElement === el), 'Add condition must focus the reply field')
+  await page.keyboard.type(text)
+  assert.equal(await field.inputValue(), text)
 }
 
 export async function inspectAnswer(kit, ask, choice, note) {

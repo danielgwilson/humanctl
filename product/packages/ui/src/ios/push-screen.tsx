@@ -90,6 +90,7 @@ export function PushScreen({ open, bar, children, footer, labelledBy, contained 
       className={cn(
         'push-screen inset-0 z-(--z-pushed) flex flex-col bg-bg-primary',
         contained ? 'absolute' : 'fixed wide:left-rail-offset',
+        !slide && 'is-static',
         !slide ? (open ? 'visible' : 'invisible')
           : fade ? (shown ? 'visible opacity-100 transition-push-fade-open' : open ? 'invisible opacity-0 transition-none' : 'invisible opacity-0 transition-push-fade')
             : shown ? 'visible translate-x-0 transition-push-open' : open ? 'invisible translate-x-full transition-none' : 'invisible translate-x-full transition-push',

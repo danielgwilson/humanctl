@@ -700,12 +700,12 @@
         "layer": "ios",
         "files": {
           "ios/push-screen.tsx": {
-            "sha256": "4d1c1985e48a534482d8b4ee6f622b8504fa335f79fdfa75e65f5c17f7df5fff",
-            "bytes": 5128
+            "sha256": "6b7a32079dab2a10d379d4423afad50b035c0d2a62656ed8597748d3b078624f",
+            "bytes": 5159
           },
           "ios/push-screen.css": {
-            "sha256": "c32ad639d0a9cc45fff72f3d5ca1c7c4e6bef992412a05d6ceded2d857f4111f",
-            "bytes": 227
+            "sha256": "63a76d1cae3bc08ec4b476cd8f0b5a8228b256dcb6416ec09c57316140876954",
+            "bytes": 538
           }
         }
       }

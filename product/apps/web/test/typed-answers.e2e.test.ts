@@ -17,6 +17,46 @@ afterAll(async () => {
   await s?.close();
 });
 
+it.each([
+  ['phone-800', 'reduce'],
+  ['laptop-797', 'reduce'],
+  ['phone-800', 'no-preference'],
+  ['laptop-797', 'no-preference'],
+] as const)('Add condition keeps leading digits out of answer shortcuts (%s, %s)', async (size, reducedMotion) => {
+  const id = 'minutes-' + size + '-' + reducedMotion;
+  const doc = { title: id, blocks: [{ type: 'choices', question: 'Which format?', options: [{ id: 'group', label: 'Group' }, { id: 'pairs', label: 'Pairs' }] }] };
+  const put = s.cli(['post', '-', '--id', id, '--workspace', 'plans'], JSON.stringify(doc));
+  expect(put.status, put.err).toBe(0);
+  const ctx = await signedIn(browser, s, size);
+  try {
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    await page.emulateMedia({ reducedMotion });
+    const writes: string[] = [];
+    page.on('request', r => { if (/\/(answer|replies)$/.test(r.url())) writes.push(r.url()); });
+    await page.goto(s.url);
+    const add = page.locator(`[data-variant="row"][data-id="post:agent-box/plans/${id}"]`).getByRole('button', { name: 'Add condition' });
+    if (size === 'phone-800') await add.tap();
+    else await add.click();
+    const strip = page.locator('[data-slot="answer-strip"]');
+    const field = strip.getByRole('textbox');
+    await field.waitFor();
+    // Send keystrokes to the document. Targeting the field would mask a failed focus.
+    const note = '12 minutes for questions';
+    await page.keyboard.type(note);
+    expect(writes).toEqual([]);
+    expect(await field.inputValue()).toBe(note);
+    const receipt = page.waitForResponse(r => r.url().endsWith('/answer'));
+    const choice = strip.getByRole('button', { name: 'Pairs' });
+    if (size === 'phone-800') await choice.tap();
+    else await choice.click();
+    expect((await (await receipt).json()).answer).toMatchObject({ choiceId: 'pairs', note, outcome: 'held' });
+    expect(writes).toHaveLength(1);
+  } finally {
+    await ctx.close();
+  }
+});
+
 const original = 'Keep the chart.';
 const next = 'Add the dates.';
 it.each([
