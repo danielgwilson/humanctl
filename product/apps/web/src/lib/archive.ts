@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { track } from './analytics';
-import { api, postSignedOut, type HideBody, type ItemState, type PostView } from './api';
+import { api, checkAccount, type HideBody, type ItemState, type PostView } from './api';
 import { isAsk, seeable } from './posts';
 import { markGlide } from './glide';
 import { hiddenOn, useHidden } from './hidden';
@@ -114,10 +114,11 @@ export function useArchivedList(active: boolean): PostView[] | null {
     if (!active || pending.size) return undefined;
     let live = true;
     const began = Date.now();
+    const account = checkAccount();
     void api.archived().then((r) => {
       if (!live || showing !== hiddenOn() || v !== version) return;
       if (r.ok) replaceArchived(r.data.items, v, began);
-      else if (r.signedOut) postSignedOut();
+      else if (r.signedOut) account.refuse();
     });
     return () => { live = false; };
   }, [active, v, showing]);

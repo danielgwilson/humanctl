@@ -12,7 +12,7 @@ import { hiddenOn } from '../lib/hidden';
 import { onRouteChange, parse } from '../lib/route';
 import { showToast } from '../lib/toast';
 import { track } from '../lib/analytics';
-import { api, postPath, refusedAccess, type PostView } from '../lib/api';
+import { api, checkAccount, postPath, refusedAccess, type PostView } from '../lib/api';
 import { unlockToken } from '../lib/unlock';
 import { browserEnv, canRecord, VoiceRecorderControl, type RecorderHooks } from '../lib/voice';
 import { clipUrl, seekVoice, setPlayerHooks, stopVoice, toggleVoice, useVoicePlayer } from '../lib/voice-player';
@@ -42,6 +42,7 @@ export function voiceOutcome(status: number, json: VoiceResponse | null): Outcom
 /** POSTs the recording; the status and the server's answer, or null offline. */
 async function sendVoice(p: PostView, blob: Blob, seconds: number, hidden: boolean): Promise<{ status: number; json: VoiceResponse | null } | null> {
   try {
+    const account = checkAccount();
     const path = voiceUrl(p, hidden);
     const res = await fetch(path, {
       method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', body: blob,
@@ -50,7 +51,7 @@ async function sendVoice(p: PostView, blob: Blob, seconds: number, hidden: boole
     });
     const status = res.type === 'opaqueredirect' ? 401 : res.status;
     const json = (await res.json().catch(() => null)) as VoiceResponse | null;
-    if (!res.ok) refusedAccess(path, status, json);
+    if (!res.ok) refusedAccess(path, status, json, account.refuse);
     return { status, json };
   } catch {
     return null;

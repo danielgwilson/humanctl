@@ -85,19 +85,30 @@ export function onPostSignOut(listener: () => void): () => void {
   signOutListeners.add(listener);
   return () => { signOutListeners.delete(listener); };
 }
-export function postSignedOut(): void {
-  for (const listener of signOutListeners) listener();
+// Access has its own order. An optimistic write can invalidate older data, but cannot
+// prove the reader is still signed in. A later full refresh can retire earlier refusals.
+let requested = 0;
+let confirmed = 0;
+export function checkAccount(): { confirm: () => void; refuse: () => void } {
+  const request = ++requested;
+  return {
+    confirm: () => { confirmed = Math.max(confirmed, request); },
+    refuse: () => {
+      if (request <= confirmed) return;
+      for (const listener of signOutListeners) listener();
+    },
+  };
 }
 // Voice uses a binary body. Share the same account and Hidden checks with its uploader.
 // Other endpoints like a passkey ceremony can return 401 for an expired challenge.
-export function refusedAccess(path: string, status: number, json: unknown): boolean {
+export function refusedAccess(path: string, status: number, json: unknown, refuse: () => void): boolean {
   if (status === 401 && json && typeof json === 'object' && 'locked' in json && json.locked === true) {
     lockedOut();
     return false;
   }
   const error = json && typeof json === 'object' && 'error' in json && typeof json.error === 'string' ? json.error : '';
   const signedOut = status === 401 || (status === 403 && /\baccount\b/.test(error));
-  if (signedOut && (path.startsWith('/api/posts/') || path === '/api/me')) postSignedOut();
+  if (signedOut && (path.startsWith('/api/posts/') || path === '/api/me')) refuse();
   return signedOut;
 }
 
@@ -106,6 +117,7 @@ export function refusedAccess(path: string, status: number, json: unknown): bool
  * Hidden turns off lets the server accept text entered before the switch.
  */
 export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, opts: WriteOpts & { questionVersion?: string } = {}): Promise<Result<T>> {
+  const account = checkAccount();
   // Include hidden items in requests while Hidden is on. The Taste profile can name hidden boards,
   // and Settings can list hidden machines.
   if ((opts.hidden === true || hiddenOn()) && /^\/api\/(feed|posts|boards|taste-profile|tokens)(\/|\?|$)/.test(path)) path = `${path}${path.includes('?') ? '&' : '?'}hidden=1`;
@@ -126,7 +138,7 @@ export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: s
   }
   // A sign-in proxy answers a signed-out fetch with a redirect to its login page, which a manual redirect reads as opaque.
   if (res.type === 'opaqueredirect') {
-    refusedAccess(path, 401, null);
+    refusedAccess(path, 401, null, account.refuse);
     return { ok: false, status: 0, error: 'sign-in needed', signedOut: true };
   }
   let json: unknown;
@@ -144,7 +156,7 @@ export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: s
     return { ok: true, status: res.status, data: json as T };
   }
   const error = json && typeof json === 'object' && 'error' in json && typeof json.error === 'string' ? json.error : `the server answered ${res.status}`;
-  const signedOut = refusedAccess(path, res.status, json);
+  const signedOut = refusedAccess(path, res.status, json, account.refuse);
   if (!signedOut && res.status !== 401) apiFailed(method, path, res.status);
   return { ok: false, status: res.status, error, signedOut, data: json };
 }

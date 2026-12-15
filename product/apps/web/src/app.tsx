@@ -18,7 +18,7 @@ import { setBadge } from './lib/badge';
 import { prefetchBoard } from './lib/board-chunk';
 import { bootBoardsCopy, dropBoardsCopies, writeBoardsCopy } from './lib/boards-copy';
 import { bootFeedCopy, dropFeedCopy, writeFeedCopy } from './lib/feed-copy';
-import { api, onPostSignOut, type BoardSummary, type PostView, type Result } from './lib/api';
+import { api, checkAccount, onPostSignOut, type BoardSummary, type PostView, type Result } from './lib/api';
 import { hiddenOn, setHiddenSummary, useHidden } from './lib/hidden';
 import { putCurrent, setCurrent, type UpdatePost } from './lib/current-post';
 import { begin, land } from './lib/ticket';
@@ -99,10 +99,11 @@ export function App(): ReactElement {
     // Every read, from live, a pull, the Hidden switch, Archive and the board screens, takes a ticket; one older than
     // the newest applied read or write is dropped (lib/ticket.ts).
     const ticket = begin();
+    const account = checkAccount();
     // An account refusal must hide the page even if the other request stalls.
     const guard = async <T,>(read: Promise<Result<T>>): Promise<Result<T>> => {
       const result = await read;
-      if (!result.ok && result.signedOut && land(ticket, () => void refreshFeed())) signOut();
+      if (!result.ok && result.signedOut) account.refuse();
       return result;
     };
     // An open thread can come from Archived. Its previous copy may now be hidden.
@@ -123,6 +124,7 @@ export function App(): ReactElement {
       if (a) replaceArchived(a.data.items, visibility.version, began);
       rejoining.current = false;
     }
+    if (f.ok && b.ok) account.confirm();
     if (f.ok && acceptArchiveRead(f.data.items, visibility.version)) {
       feedRead(f.data.items.length);
       setReadFeed(true);
@@ -143,7 +145,7 @@ export function App(): ReactElement {
     }
     setState(f.ok && b.ok ? 'ok' : 'offline');
     setTick((t) => t + 1);
-  }, [signOut]);
+  }, []);
 
   useEffect(() => {
     void refresh();

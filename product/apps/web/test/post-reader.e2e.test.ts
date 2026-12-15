@@ -227,3 +227,53 @@ it.each(['list', 'same post', 'hidden elsewhere'])('checks the previous Archived
     else await privatePage();
   } finally { await ctx.close(); }
 });
+
+it('hides a refused Feed while marking a post read and ignores old refusals after reconnect', async () => {
+  const ctx = await signedIn(browser, s, 'phone-800');
+  try {
+    const post = { title: 'Day trip', blocks: [{ type: 'text', text: 'Return by noon.' }] };
+    expect(s.cli(['post', '-', '--id', 'trip', '--workspace', 'picnic'], JSON.stringify(post)).status).toBe(0);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(7000);
+    await page.route('**/api/stream', (r) => r.abort());
+    await page.goto(s.url + '/i/agent-box/picnic/trip');
+    const field = page.locator('[data-slot="push-screen"][aria-hidden="false"] textarea');
+    await field.fill(words);
+
+    // Let the server actually refuse all three requests. Only delay delivery to the page.
+    const hold = async (pattern: string) => {
+      let capture!: (r: Route) => void;
+      const pending = new Promise<Route>((resolve) => { capture = resolve; });
+      await page.route(pattern, (r) => capture(r), { times: 1 });
+      return { response: pending.then(async (route) => {
+        const response = await route.fetch();
+        expect(response.status()).toBe(401);
+        return async () => {
+          await route.fulfill({ response });
+          await (await route.request().response())?.finished();
+        };
+      }) };
+    };
+    await ctx.setExtraHTTPHeaders({ ...s.person, 'x-humanctl-email': email });
+    const feed = await hold('**/api/feed*');
+    const boards = await hold('**/api/boards');
+    const read = await hold('**/trip/read');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    const [deny, lateBoards, lateRead] = await Promise.all([feed.response, boards.response, read.response]);
+    await deny();
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await retry.waitFor({ timeout: 3000 });
+    expect(await field.count()).toBe(0);
+    expect(await page.locator('body').textContent()).not.toContain(post.title);
+
+    await ctx.setExtraHTTPHeaders(s.person);
+    await retry.tap();
+    await field.waitFor();
+    for (const deliver of [lateBoards, lateRead]) {
+      await deliver();
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+      expect(await retry.count()).toBe(0);
+      expect(await field.inputValue()).toBe(words);
+    }
+  } finally { await ctx.close(); }
+}, 25_000);
