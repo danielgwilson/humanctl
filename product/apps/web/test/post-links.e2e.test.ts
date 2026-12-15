@@ -103,7 +103,7 @@ it('keeps a draft with the original reply and opens in place again after clearin
   });
 });
 
-it('restores a refused reply after its author visits the linked result', async () => {
+it.each([503, 200])('recovers a reply after visiting a link during a failed send (%i)', async (status) => {
   await trial(async (p) => {
     await p.goto(s.url + source);
     let pending: Route | undefined;
@@ -113,8 +113,43 @@ it('restores a refused reply after its author visits the linked result', async (
     await expect.poll(() => !!pending).toBe(true);
     expect(await field(p).inputValue()).toBe('');
     await follow(p, map(p));
-    await pending!.fulfill({ status: 503, json: { error: 'Try later' } });
+    await pending!.fulfill(status === 200 ? { status, body: '{' } : { status, json: { error: 'Try later' } });
     await expect.poll(() => field(p).inputValue()).toBe(note);
+  }, 1);
+});
+
+it.each(['newer text', 'another thread', 'a return to the same post'])('keeps a late refusal separate from %s', async (where) => {
+  await trial(async (p) => {
+    const lunch = p.locator('[data-variant="row"]').filter({ hasText: 'Lunch plan' }).first().locator('h2');
+    await lunch.tap();
+    let pending: Route | undefined;
+    await p.route('**/replies', (r) => { pending = r; });
+    await field(p).fill(note);
+    await open(p).getByRole('button', { name: 'Send reply' }).tap();
+    await expect.poll(() => !!pending).toBe(true);
+    await open(p).getByText('Sending', { exact: true }).waitFor();
+    if (where !== 'newer text') {
+      await p.goBack();
+      const title = where === 'another thread' ? 'Seating map' : 'Lunch plan';
+      await p.locator('[data-variant="row"]').filter({ hasText: title }).first().locator('h2').tap();
+      await open(p).getByText(title, { exact: true }).first().waitFor();
+      expect(await open(p).getByText('Sending', { exact: true }).count()).toBe(0);
+      expect(await field(p).inputValue()).toBe('');
+    }
+    const next = 'Ask the caterer for more plates.';
+    await field(p).fill(next);
+    if (where === 'newer text') await follow(p, map(p));
+    await pending!.fulfill({ status: 503, json: { error: 'Try later' } });
+    await expect.poll(() => open(p).getByRole('button', { name: 'Send reply' }).isEnabled()).toBe(true);
+    expect(await field(p).inputValue()).toBe(next);
+    const restore = open(p).getByRole('button', { name: 'Restore reply' });
+    expect(await restore.count()).toBe(0);
+    await field(p).fill('');
+    if (where === 'newer text') {
+      await restore.tap();
+      expect(await field(p).inputValue()).toBe(note);
+    }
+    expect(await restore.count()).toBe(0);
   }, 1);
 });
 

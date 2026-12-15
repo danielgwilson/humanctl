@@ -12,6 +12,7 @@ import { ReplyField } from '@humanctl/ui/blocks/reply-field';
 import { ReplyThread } from '@humanctl/ui/blocks/reply-thread';
 import { PostDetails } from '@humanctl/ui/blocks/post-details';
 import { NavBar } from '@humanctl/ui/ios/nav-bar';
+import { Notice } from '@humanctl/ui/ios/notice';
 import { IconButton } from '@humanctl/ui/primitives/icon-button';
 import { PushScreen } from '@humanctl/ui/ios/push-screen';
 
@@ -55,6 +56,10 @@ export interface PostScreenProps {
 const READ_AFTER_MS = 3000;
 const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable);
 
+// Back ends a visit even if the same post opens again before a receipt arrives.
+interface Composer { visit: { thread?: string }; draft: { text: string }; held: string[] }
+const emptyComposer = (thread?: string): Composer => ({ visit: thread ? { thread } : {}, draft: { text: '' }, held: [] });
+
 export function PostScreen({ children, voice: tab, canRecord, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
   // The last post shown stays drawn while the screen slides away.
   const last = useRef<PostView | undefined>(undefined);
@@ -68,18 +73,23 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
   const p = post ?? last.current;
   // Every edit starts a new draft, even if the words end up the same. A late answer
   // can clear only the draft that went with it.
-  const [draft, setDraft] = useState({ text: '' });
+  const [{ visit, draft, held }, setComposer] = useState<Composer>(emptyComposer);
   const reply = draft.text;
-  const setReply = (text: string): void => setDraft({ text });
+  const setReply = (text: string): void => setComposer((live) => ({ ...live, draft: { text } }));
   const finishAnswer = (saved: boolean): void => {
-    if (saved) setDraft((live) => live === draft ? { text: '' } : live);
+    if (saved) setComposer((live) => live.draft === draft ? { ...live, draft: { text: '' } } : live);
   };
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ visit: Composer['visit']; text: string } | null>(null);
+  const restore = (): void => {
+    const text = held[0];
+    if (text && !reply) setComposer((live) => live.draft !== draft || live.held !== held ? live :
+      { visit, draft: { text }, held: held.slice(1) });
+  };
   // Scroll to the end of the thread after sending a reply.
   const [toEnd, setToEnd] = useState(0);
   // The post marked unread here: the 3 seconds do not read it again until it is closed.
   const [skipAuto, setSkipAuto] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const busy = !!pending;
   const { state: answering, busy: sendingAnswer, choose, say } = useAnswer(onUpdate, true);
   // For a direct link missing from the feed, distinguish a hidden item from a missing one.
   const [lockedRead, setLocked] = useState(false);
@@ -125,11 +135,11 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
   }, [wanted, loaded, post]);
   // A new post clears the draft and focuses Back unless Reply already focused the input.
   // Keep the draft while a hidden post shows its lock message so Show restores it.
-  const draftFor = useRef<string | undefined>(undefined);
+  const owner = wanted && post ? JSON.stringify([post.key, post.createdAt]) : locked ? visit.thread : undefined;
+  useLayoutEffect(() => {
+    if (owner !== visit.thread) setComposer(emptyComposer(owner));
+  }, [owner, visit]);
   useEffect(() => {
-    const owner = open ? (post?.key ?? (locked ? draftFor.current : undefined)) : undefined;
-    if (owner !== draftFor.current) setReply('');
-    draftFor.current = owner;
     const typingHere = document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('[data-slot="push-screen"]');
     if (open && !typingHere) document.querySelector<HTMLElement>('[data-slot="push-screen"] [data-slot="nav-bar"] button')?.focus({ preventScroll: true });
   }, [open, post?.key]);
@@ -171,12 +181,12 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
       finishAnswer(await say(p, text));
       return;
     } else {
-      setBusy(true);
-      setPending(text);
-      setReply('');
+      const cleared = { text: '' };
+      setPending({ visit, text });
+      setComposer((live) => ({ ...live, draft: cleared }));
       setToEnd((n) => n + 1);
       const r = await api.reply(p, text);
-      if (r.ok) {
+      if (r.ok && r.data.reply?.replyId) {
         // A refresh can show this exact reply before Send finishes. The same words can be sent twice.
         const { reply } = r.data;
         const now = currentOf(p);
@@ -192,13 +202,19 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
         track('reply_sent', { item_type: p.kind, chars: text.length });
         setToEnd((n) => n + 1);
       } else {
-        // Restore the draft and explain the failure in a toast.
-        setReply(text);
-        showToast(`Not sent: ${r.error}`);
+        // Only the untouched field left by this send can take the words back.
+        // Never insert a failed reply in another visit, a new edit or a new question.
+        const stillReplying = !answerable(currentOf(p));
+        setComposer((live) => {
+          if (live.visit !== visit) return live;
+          if (stillReplying && live.draft === cleared) return { ...live, draft: { text } };
+          return { ...live, held: [...live.held, text] };
+        });
+        if (r.ok || !r.status || r.status >= 500) showToast('Reply unconfirmed. Check the thread before sending again.');
+        else showToast(`Not sent: ${r.error}`);
       }
       setPending(null);
     }
-    setBusy(false);
   };
   /** Read or unread by hand (the S key, the menu): unread holds the 3 seconds off until the post is closed. */
   const toggleRead = (): void => {
@@ -259,7 +275,7 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
   });
 
   const fp = p ? feedPostOf(p, new Date(), 'open') : undefined;
-  const keepTab = reply || busy || sendingAnswer || hasUnsentVoice(tab) ? tab.pause : undefined;
+  const keepTab = reply || held.length || busy || sendingAnswer || hasUnsentVoice(tab) ? tab.pause : undefined;
   const detail = (
     <PushScreen
       ref={screen}
@@ -305,6 +321,13 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
                 onChoose={pick}
               />
             ) : null}
+            {held.length && !asks && !writing && !voice.recorder?.state && !voice.notice ? (
+              <Notice
+                title="Earlier reply kept in this tab"
+                text={reply ? 'Send or clear the current text to restore it.' : 'Check the thread before sending again.'}
+                {...(!reply ? { action: { label: 'Restore reply', onPress: restore } } : {})}
+              />
+            ) : null}
             {voice.notice}
             <ReplyField
               value={reply}
@@ -348,7 +371,7 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
               const note = voice.noteFor(r);
               return { id: r.replyId, menu: replyMenu(r.text), from: r.from, ...(r.name ? { name: r.name } : {}), text: r.text, ...(note ? { voice: note } : {}), time: { label: when(r.at), iso: r.at } };
             })}
-            {...(pending ? { sending: pending } : {})}
+            {...(pending?.visit === visit ? { sending: pending.text } : {})}
           />
         </>
       ) : null}
