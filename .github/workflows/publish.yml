@@ -57,4 +57,4 @@ jobs:
           (cd output && sha256sum --check "../release/$version.sha256")
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          npm publish "output/humanctl-$version.tgz" --ignore-scripts --provenance --access public
+          npm publish "./output/humanctl-$version.tgz" --ignore-scripts --provenance --access public

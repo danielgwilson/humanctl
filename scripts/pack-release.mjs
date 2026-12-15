@@ -11,6 +11,15 @@ const { version, name } = JSON.parse(readFileSync('package.json'))
 const output = folder(process.cwd(), 'output')
 const filename = name + '-' + version + '.tgz'
 const dest = join(output, filename)
+// npm can parse "output/name.tgz" as a GitHub repo. Keep the explicit
+// relative path in both the offline rehearsal and the real tag job.
+const archive = './output/' + filename
+const flags = ['--ignore-scripts', '--provenance', '--access', 'public']
+const publishLines = readFileSync('.github/workflows/publish.yml', 'utf8')
+  .split('\n').map(line => line.trim()).filter(line => line.startsWith('npm publish '))
+assert.deepEqual(publishLines, [
+  'npm publish "' + archive.replace(version, '$version') + '" ' + flags.join(' '),
+], 'the publish job must use the same explicit local archive as the dry run')
 const root = scratch('pack-release')
 try {
   const privateEnv = environment(root)
@@ -36,11 +45,11 @@ try {
     assert.equal(hash + '  ' + filename, expected, 'the tarball differs from the reviewed candidate')
   }
   execFileSync(process.execPath, ['scripts/package-hygiene-check.js', dest], { stdio: 'inherit' })
-  const dry = JSON.parse(run('npm', ['publish', '--dry-run', '--offline', '--ignore-scripts', '--access', 'public', '--json', dest],
-    { cwd: root, env: privateEnv }))
+  const dry = JSON.parse(run('npm', ['publish', archive, ...flags, '--dry-run', '--offline', '--json'],
+    { cwd: process.cwd(), env: privateEnv }))
   assert.equal(dry.id, name + '@' + version)
   assert.equal(dry.integrity, 'sha512-' + createHash('sha512').update(readFileSync(dest)).digest('base64'))
   assert.equal(checksum(dest), hash)
-  console.log('Offline npm dry run passed. Use output/' + filename)
+  console.log('Offline npm dry run passed. Use ' + archive)
   console.log(hash + '  ' + filename)
 } finally { clean(root) }

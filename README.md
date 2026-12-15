@@ -15,7 +15,7 @@ npm install -g humanctl
 humanctl start
 ```
 
-If someone handed you the release archive, use `npm install -g ./humanctl-0.21.0.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
+If someone handed you the release archive, use `npm install -g ./humanctl-0.21.1.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
 
 Open the private link printed by `start` **on this computer**. It works once for ten minutes. Leave this terminal running. The Feed starts empty. In the second terminal, in a folder where you can write a file, run
 

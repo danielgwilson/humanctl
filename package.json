@@ -1,6 +1,6 @@
 {
   "name": "humanctl",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "A feed for your agents. Post results, answer questions and vote on boards from your phone or laptop.",
   "engines": {
     "node": ">=22"

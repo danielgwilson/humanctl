@@ -1,5 +1,7 @@
 # Upgrade a file workspace from 0.20
 
+The first npm package in the 0.21 series is 0.21.1. The v0.21.0 Git tag exists, but its publish step failed before reaching npm.
+
 The 0.21 CLI sends ordinary commands to the Feed, including from a folder containing `.humanctl/manifest.json`. It does not upload old work. **Update scripts before changing the global binary.** Prefix all previous commands with `humanctl files` or keep those scripts pinned to `humanctl@0.20.0`. The two modes can use the same ID for unrelated items.
 
 | 0.20 command | Read or edit the same files in 0.21 |
@@ -18,13 +20,13 @@ From the old workspace, on macOS or Linux, make a private copy of the workspace 
 ```sh
 sample=$(mktemp -d)
 cp -R .humanctl "$sample/.humanctl"
-npm install --prefix "$sample/tools" humanctl@0.21.0
+npm install --prefix "$sample/tools" humanctl@0.21.1
 cd "$sample"
 ./tools/node_modules/.bin/humanctl files status .
 ./tools/node_modules/.bin/humanctl files ask list --workspace . --json
 ```
 
-For a candidate, replace `humanctl@0.21.0` with the absolute path to its `.tgz`. Compare a decision and its note with the old CLI. Try changes only in the copy. Some older commands also read local session files or write a home-level event log. The [automated copy check](../scripts/upgrade-check.mjs) uses two temporary homes.
+For a candidate, replace `humanctl@0.21.1` with the absolute path to its `.tgz`. Compare a decision and its note with the old CLI. Try changes only in the copy. Some older commands also read local session files or write a home-level event log. The [automated copy check](../scripts/upgrade-check.mjs) uses two temporary homes.
 
 File commands still run with Node 22. For the new Feed use Node 24 or newer and [start a private Feed](../README.md#try-it-on-your-computer). Old folder-based waits continue to look for file answers. Finish or restart each outstanding wait with the matching mode. An agent should never convert a historical approval into a new instruction.
 
