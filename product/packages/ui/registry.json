@@ -443,8 +443,8 @@
         "layer": "primitives",
         "files": {
           "primitives/text-field.tsx": {
-            "sha256": "8ff3194ae64a6ddd7976e3f32dced2019ec621b0f338825c6bb2404c30d7d839",
-            "bytes": 3426
+            "sha256": "c0003b7062838e5631766b89e77e9f91ffae8377bd324e031a7d9385a693793a",
+            "bytes": 3562
           }
         },
         "interactive": true,
@@ -2243,8 +2243,8 @@
         "layer": "blocks",
         "files": {
           "blocks/reply-field.tsx": {
-            "sha256": "0d2d4be81819d74b7486a4499189ccdac24148a886b2626f5a4002f1eeb8f7f1",
-            "bytes": 4155
+            "sha256": "82df2a68f79924156b181d87ca16bdbdea9adbabaa7dde65442c2a0af371328b",
+            "bytes": 4305
           },
           "blocks/reply-field.css": {
             "sha256": "2f5511911c73bd76a4a3c5ba2db40f661d471b00e4cc53dfff02beefae3d79ca",

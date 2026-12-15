@@ -137,6 +137,22 @@ it.each(['phone-800', 'laptop-669'] as const)('shows a pending upload and refres
   }, size);
 });
 
+it('protects the page when sign-in expires during the audio upload', async () => {
+  await run(async ({ page, start, send, resume, uploads }) => {
+    await start();
+    await send.tap();
+    await expect.poll(() => uploads.length).toBe(1);
+    await uploads[0]!.fulfill({ status: 401, json: { ok: false, error: 'Sign in needed' } });
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect.poll(() => retry.count()).toBe(1);
+    expect(await page.locator('textarea').count()).toBe(0);
+    expect(await page.getByText('Maple', { exact: true }).count()).toBe(0);
+    await retry.tap();
+    await resume.waitFor();
+    expect(uploads).toHaveLength(1);
+  });
+});
+
 it.each(['before', 'after'])('warns about a possible duplicate when the response is lost %s reopening', async (when) => {
   await run(async ({ page, submit, finish, pending, warning, sent, send, resume, uploads }) => {
     await submit();

@@ -40,6 +40,7 @@ export interface PostScreenProps {
   children: (covered: boolean) => ReactNode;
   voice: VoiceTab;
   canRecord: boolean;
+  signedOut: boolean;
   post: PostView | undefined;
   /** The address names a post. */
   wanted: boolean;
@@ -57,13 +58,14 @@ const READ_AFTER_MS = 3000;
 const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable);
 
 // Back ends a visit even if the same post opens again before a receipt arrives.
-interface Composer { visit: { thread?: string }; draft: { text: string }; held: string[] }
+interface Composer { visit: { thread?: string }; draft: { text: string; question?: string }; held: string[] }
 const emptyComposer = (thread?: string): Composer => ({ visit: thread ? { thread } : {}, draft: { text: '' }, held: [] });
 
-export function PostScreen({ children, voice: tab, canRecord, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
+export function PostScreen({ children, voice: tab, canRecord, signedOut, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
   // The last post shown stays drawn while the screen slides away.
   const last = useRef<PostView | undefined>(undefined);
-  if (post) last.current = post;
+  if (signedOut) last.current = undefined;
+  else if (post) last.current = post;
   // Remove a hidden post as soon as Hidden turns off, without waiting for the slide.
   const hiddenNow = useHidden().on;
   const hiddenLeft = !post && Boolean(last.current?.hidden) && !hiddenNow;
@@ -74,16 +76,25 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
   // Every edit starts a new draft, even if the words end up the same. A late answer
   // can clear only the draft that went with it.
   const [{ visit, draft, held }, setComposer] = useState<Composer>(emptyComposer);
-  const reply = draft.text;
-  const setReply = (text: string): void => setComposer((live) => ({ ...live, draft: { text } }));
+  // A post can gain a new question without changing its URL. Previous words are
+  // available for review, but only an edit on this question goes with a choice.
+  const question = post && answerable(post) ? questionOf(post) : undefined;
+  const changed = !!question && !!draft.text && draft.question !== question;
+  const reply = changed ? '' : draft.text;
+  const edit = (text: string) => question ? { text, question } : { text };
+  const setReply = (text: string): void => setComposer((live) => ({ ...live, draft: edit(text) }));
   const finishAnswer = (saved: boolean): void => {
     if (saved) setComposer((live) => live.draft === draft ? { ...live, draft: { text: '' } } : live);
   };
   const [pending, setPending] = useState<{ visit: Composer['visit']; text: string } | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const restore = (): void => {
     const text = held[0];
-    if (text && !reply) setComposer((live) => live.draft !== draft || live.held !== held ? live :
-      { visit, draft: { text }, held: held.slice(1) });
+    if (!text || reply) return;
+    setComposer((live) => live.draft !== draft || live.held !== held ? live :
+      { visit, draft: edit(text), held: held.slice(1) });
+    // Keep the next number in the field, away from the choice shortcuts.
+    inputRef.current?.focus();
   };
   // Scroll to the end of the thread after sending a reply.
   const [toEnd, setToEnd] = useState(0);
@@ -100,7 +111,7 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
     else if (!wanted) setWasHidden(false);
   }, [post, wanted]);
   const locked = lockedRead || (wanted && !post && (wasHidden || hiddenLeft));
-  const open = wanted && (Boolean(post) || locked);
+  const open = !signedOut && wanted && (Boolean(post) || locked);
 
   // The copy drawn for the closing animation never owns a recording.
   const panel = usePanel();
@@ -118,6 +129,7 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
 
   // Return to the feed if the post is missing after the feed loads.
   useEffect(() => {
+    if (signedOut) return;
     if (!wanted || !loaded || post) { setLocked(false); return undefined; }
     let gone = false;
     const at = parse(window.location.pathname);
@@ -132,13 +144,16 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
       if (!gone) go({ screen: 'feed' }, 'replace');
     })();
     return () => { gone = true; };
-  }, [wanted, loaded, post]);
+  }, [signedOut, wanted, loaded, post]);
   // A new post clears the draft and focuses Back unless Reply already focused the input.
   // Keep the draft while a hidden post shows its lock message so Show restores it.
   const owner = wanted && post ? JSON.stringify([post.key, post.createdAt]) : locked ? visit.thread : undefined;
   useLayoutEffect(() => {
     if (owner !== visit.thread) setComposer(emptyComposer(owner));
-  }, [owner, visit]);
+    else if (changed) setComposer((live) => live.draft === draft
+      ? { visit, draft: { text: '' }, held: [draft.text, ...live.held] }
+      : live);
+  }, [owner, visit, changed, draft]);
   useEffect(() => {
     const typingHere = document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('[data-slot="push-screen"]');
     if (open && !typingHere) document.querySelector<HTMLElement>('[data-slot="push-screen"] [data-slot="nav-bar"] button')?.focus({ preventScroll: true });
@@ -274,6 +289,8 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Keep this visit in memory during reauthentication, with no post or field in the document.
+  if (signedOut) return <>{feed}</>;
   const fp = p ? feedPostOf(p, new Date(), 'open') : undefined;
   const keepTab = reply || held.length || busy || sendingAnswer || hasUnsentVoice(tab) ? tab.pause : undefined;
   const detail = (
@@ -321,15 +338,16 @@ export function PostScreen({ children, voice: tab, canRecord, post, wanted, load
                 onChoose={pick}
               />
             ) : null}
-            {held.length && !asks && !writing && !voice.recorder?.state && !voice.notice ? (
+            {held.length && !writing && !voice.recorder?.state && !voice.notice ? (
               <Notice
-                title="Earlier reply kept in this tab"
-                text={reply ? 'Send or clear the current text to restore it.' : 'Check the thread before sending again.'}
-                {...(!reply ? { action: { label: 'Restore reply', onPress: restore } } : {})}
+                title={asks ? 'Earlier text kept separate' : 'Earlier reply kept in this tab'}
+                text={reply ? 'Send or clear the current text to restore it.' : asks ? 'Restore it only if it applies to this question.' : 'Check the thread before sending again.'}
+                {...(!reply ? { action: { label: asks ? 'Restore earlier text' : 'Restore reply', onPress: restore } } : {})}
               />
             ) : null}
             {voice.notice}
             <ReplyField
+              inputRef={inputRef}
               value={reply}
               onChange={setReply}
               onSend={() => void send()}

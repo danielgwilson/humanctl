@@ -79,6 +79,28 @@ export interface TokenView { tokenId: string; prefix: string; host: string; labe
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: string; signedOut: boolean; data?: unknown };
 
+// An open post or Archived may be the first to learn the browser changed accounts.
+const signOutListeners = new Set<() => void>();
+export function onPostSignOut(listener: () => void): () => void {
+  signOutListeners.add(listener);
+  return () => { signOutListeners.delete(listener); };
+}
+export function postSignedOut(): void {
+  for (const listener of signOutListeners) listener();
+}
+// Voice uses a binary body. Share the same account and Hidden checks with its uploader.
+// Other endpoints like a passkey ceremony can return 401 for an expired challenge.
+export function refusedAccess(path: string, status: number, json: unknown): boolean {
+  if (status === 401 && json && typeof json === 'object' && 'locked' in json && json.locked === true) {
+    lockedOut();
+    return false;
+  }
+  const error = json && typeof json === 'object' && 'error' in json && typeof json.error === 'string' ? json.error : '';
+  const signedOut = status === 401 || (status === 403 && /\baccount\b/.test(error));
+  if (signedOut && (path.startsWith('/api/posts/') || path === '/api/me')) postSignedOut();
+  return signedOut;
+}
+
 /**
  * Keep opts.hidden on writes started while a hidden item was visible. Sending ?hidden=1 even after
  * Hidden turns off lets the server accept text entered before the switch.
@@ -103,7 +125,10 @@ export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: s
     return { ok: false, status: 0, error: e instanceof Error ? e.message : 'the server did not answer', signedOut: false };
   }
   // A sign-in proxy answers a signed-out fetch with a redirect to its login page, which a manual redirect reads as opaque.
-  if (res.type === 'opaqueredirect') return { ok: false, status: 0, error: 'sign-in needed', signedOut: true };
+  if (res.type === 'opaqueredirect') {
+    refusedAccess(path, 401, null);
+    return { ok: false, status: 0, error: 'sign-in needed', signedOut: true };
+  }
   let json: unknown;
   try {
     json = await res.json();
@@ -119,16 +144,8 @@ export async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: s
     return { ok: true, status: res.status, data: json as T };
   }
   const error = json && typeof json === 'object' && 'error' in json && typeof json.error === 'string' ? json.error : `the server answered ${res.status}`;
-  // A rejected Hidden unlock turns Hidden off without signing the user out.
-  if (res.status === 401 && json && typeof json === 'object' && 'locked' in json && json.locked === true) {
-    lockedOut();
-    return { ok: false, status: 401, error, signedOut: false, data: json };
-  }
-  // 401 is no sign-in; a 403 about the account (no account for this email, a disabled one) is too. Other 403s are
-  // about the thing asked for: hidden, or not this person's to do.
-  const signedOut = res.status === 401 || (res.status === 403 && /\baccount\b/.test(error));
-  // Record a breadcrumb and api_failed event for each rejected call except a failed sign-in.
-  if (!signedOut) apiFailed(method, path, res.status);
+  const signedOut = refusedAccess(path, res.status, json);
+  if (!signedOut && res.status !== 401) apiFailed(method, path, res.status);
   return { ok: false, status: res.status, error, signedOut, data: json };
 }
 

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { MediaViewer } from '@humanctl/ui/blocks/media-viewer';
 import { TabBar, type TabBarItem } from '@humanctl/ui/ios/tab-bar';
 import { Toast } from '@humanctl/ui/ios/toast';
+import { Notice } from '@humanctl/ui/ios/notice';
+import { EmptyState } from '@humanctl/ui/ios/empty-state';
 import { TapGroup } from '@humanctl/ui/primitives/pressable';
 import type { MoreShared } from './screens/more-menu';
 import { breakpoints } from '@humanctl/ui/tokens/values';
@@ -15,8 +17,8 @@ import { useArrivals } from './lib/arrive';
 import { setBadge } from './lib/badge';
 import { prefetchBoard } from './lib/board-chunk';
 import { bootBoardsCopy, dropBoardsCopies, writeBoardsCopy } from './lib/boards-copy';
-import { bootFeedCopy, writeFeedCopy } from './lib/feed-copy';
-import { api, type BoardSummary, type PostView } from './lib/api';
+import { bootFeedCopy, dropFeedCopy, writeFeedCopy } from './lib/feed-copy';
+import { api, onPostSignOut, type BoardSummary, type PostView, type Result } from './lib/api';
 import { hiddenOn, setHiddenSummary, useHidden } from './lib/hidden';
 import { putCurrent, setCurrent, type UpdatePost } from './lib/current-post';
 import { begin, land } from './lib/ticket';
@@ -39,7 +41,7 @@ import { PostScreen } from './screens/post';
 import { SessionsScreen } from './screens/sessions';
 import { closeSettings, openSettings, settingsBase, SettingsPanel } from './screens/settings';
 import { TasteScreen } from './screens/taste';
-import { acceptArchiveRead, archiveRead, keepReads, listPut, setArchiveRefresh, useArchiveFeed, useArchivedList } from './lib/archive';
+import { acceptArchiveRead, archiveRead, keepReads, listPut, replaceArchived, setArchiveRefresh, useArchiveFeed, useArchivedList } from './lib/archive';
 
 export type LoadState = 'loading' | 'ok' | 'offline' | 'signed-out';
 
@@ -75,6 +77,20 @@ export function App(): ReactElement {
   // Bumps on every read, so a screen that keeps its own copy (the board) reads again too.
   const [tick, setTick] = useState(0);
 
+  const signedOut = state === 'signed-out';
+  // A queued refresh can start before React paints the sign-out notice.
+  const rejoining = useRef(false);
+  const signOut = useCallback(() => {
+    rejoining.current = true;
+    // An older successful read may still be in flight when a write loses access.
+    land(begin());
+    if (!readBoardsNow.current) setBoards(null);
+    dropBoardsCopies();
+    dropFeedCopy();
+    setState('signed-out');
+  }, []);
+  useEffect(() => onPostSignOut(signOut), [signOut]);
+
   const refresh = useCallback(async function refreshFeed(): Promise<void> {
     // Discard responses requested under a previous Hidden setting. The switch triggers a fresh request.
     const asked = hiddenOn();
@@ -83,15 +99,29 @@ export function App(): ReactElement {
     // Every read, from live, a pull, the Hidden switch, Archive and the board screens, takes a ticket; one older than
     // the newest applied read or write is dropped (lib/ticket.ts).
     const ticket = begin();
-    const [f, b] = await Promise.all([api.feed(), api.boards()]);
+    // An account refusal must hide the page even if the other request stalls.
+    const guard = async <T,>(read: Promise<Result<T>>): Promise<Result<T>> => {
+      const result = await read;
+      if (!result.ok && result.signedOut && land(ticket, () => void refreshFeed())) signOut();
+      return result;
+    };
+    // An open thread can come from Archived. Its previous copy may now be hidden.
+    const resume = rejoining.current;
+    const [f, b, a] = await Promise.all([
+      guard(api.feed()), guard(api.boards()),
+      resume && visibility.cached ? guard(api.archived()) : undefined,
+    ]);
     if (asked !== hiddenOn()) return;
     if (!land(ticket, () => void refreshFeed())) return;
-    if ((!f.ok && f.signedOut) || (!b.ok && b.signedOut)) {
-      // Nothing of this person stays drawn from a copy.
-      if (!readBoardsNow.current) setBoards(null);
-      dropBoardsCopies();
-      setState('signed-out');
-      return;
+    if (resume) {
+      if (!f.ok || !b.ok || (a && !a.ok)) return;
+      const now = archiveRead();
+      if (now.version !== visibility.version || now.cached !== visibility.cached) {
+        void refreshFeed();
+        return;
+      }
+      if (a) replaceArchived(a.data.items, visibility.version, began);
+      rejoining.current = false;
     }
     if (f.ok && acceptArchiveRead(f.data.items, visibility.version)) {
       feedRead(f.data.items.length);
@@ -113,7 +143,7 @@ export function App(): ReactElement {
     }
     setState(f.ok && b.ok ? 'ok' : 'offline');
     setTick((t) => t + 1);
-  }, []);
+  }, [signOut]);
 
   useEffect(() => {
     void refresh();
@@ -194,7 +224,7 @@ export function App(): ReactElement {
   const at = (p: PostView): boolean => Boolean(post && p.host === post.host && p.workspace === post.workspace && p.id === post.id);
   const fromFeed = post ? shownFeed?.find(at) : undefined;
   // After Show all, Forward can return to a locked archived post. On Show, fetch it here if the list is closed.
-  const archivedItems = useArchivedList(Boolean(post && !fromFeed && hidden.on && search.scope !== 'archived'));
+  const archivedItems = useArchivedList(Boolean(!signedOut && post && !fromFeed && hidden.on && search.scope !== 'archived'));
   const open = post ? fromFeed ?? archivedItems?.find(at) : undefined;
   const tasteSearch = useTasteSearch();
   const searching = (route.screen === 'feed' && !route.post && search.open) || (route.screen === 'taste' && !route.profile && tasteSearch.open);
@@ -265,6 +295,15 @@ export function App(): ReactElement {
     const rail = <TabBar tabs={tabs.map((t) => ({ id: t.id, label: t.label, glyph: t.glyph, ...(t.id === 'feed' && t.badge ? { badge: t.badge } : {}) }))} current={tab} onSelect={onRail} extra={{ id: 'view', label: grid ? 'Swipe cards' : 'All cards', glyph: grid ? 'cards' : 'grid' }} extraOnPhone={grid} />;
     return <><BoardGate boardId={boardId} {...(base.run ? { run: base.run } : {})} {...(grid ? { grid: true } : {})} tick={tick} rail={rail} signedOut={state === 'signed-out'} />{viewer}{toastEl}</>;
   }
+  // A cached post is editable even before the first successful GET.
+  const reconnect = document.documentElement.dataset.humanctlProfile !== 'signed-out' ? (
+    <Notice
+      title="Signed out"
+      text="Sign in again with the same account in another tab, then try again here. Reloading clears unsent replies."
+      action={{ label: 'Try again', onPress: () => void refresh() }}
+    />
+  ) : <EmptyState title={SIGN_IN_LINE} />;
+  if (signedOut && base.screen === 'taste') return reconnect;
   // Feed and Boards share the Hidden and Settings menu rows. Omit Hidden when nothing is hidden.
   const more: MoreShared = {
     rows: [...hiddenMore.rows, { id: 'settings', label: 'Settings', glyph: 'gear', onSelect: () => openSettings(route, false) }],
@@ -289,16 +328,20 @@ export function App(): ReactElement {
   return (
     <>
       <TapGroup>
-        <PostScreen voice={voice} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} wanted={Boolean(post)} loaded={feed !== null} onUpdate={update}>
-          {(covered) => <FeedScreen covered={covered} posts={shownFeed} needsYou={shownNeeds} state={state} tabBar={tabBar} onUpdate={update} menu={more} below={<HiddenShowing />} arrivals={arrivals} wake={wake} {...onPull} />}
+        <PostScreen voice={voice} signedOut={signedOut} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} wanted={Boolean(post)} loaded={feed !== null} onUpdate={update}>
+          {(covered) => signedOut ? reconnect : <FeedScreen covered={covered} posts={shownFeed} needsYou={shownNeeds} state={state} tabBar={tabBar} onUpdate={update} menu={more} below={<HiddenShowing />} arrivals={arrivals} wake={wake} {...onPull} />}
         </PostScreen>
       </TapGroup>
-      <SessionsScreen open={route.screen === 'sessions'} tick={tick} />
-      <ActionsLayer posts={shownFeed} onUpdate={update} />
-      {settings}
-      {viewer}
-      {palette}
-      {toastEl}
+      {!signedOut && (
+        <>
+          <SessionsScreen open={route.screen === 'sessions'} tick={tick} />
+          <ActionsLayer posts={shownFeed} onUpdate={update} />
+          {settings}
+          {viewer}
+          {palette}
+          {toastEl}
+        </>
+      )}
     </>
   );
 }

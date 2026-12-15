@@ -231,6 +231,12 @@ async function extraChecks(base) {
     '--prompt', 'Choose an entrance', '--option', 'a|' + label, '--option', 'b|South', '--recommended', 'a', '--reason', 'Near the bus')
   const ask = change('North').ask
   await typeCondition(page, ask.title, 'Only after lunch', false)
+  const field = strip(page).locator('textarea')
+  const refreshed = page.waitForResponse(r => new URL(r.url()).pathname === '/api/feed' && r.ok())
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await (await refreshed).finished()
+  await settle(page)
+  assert.equal(await field.inputValue(), 'Only after lunch')
   const worker = kit.startCommand('ask', 'get', ask.key, '--wait', '--json', '--timeout', '45')
   const writes = []
   page.on('request', r => { if (r.url().endsWith('/meeting-place/answer')) writes.push(r.postDataJSON()) })
@@ -242,7 +248,12 @@ async function extraChecks(base) {
   await delay(350)
   assert.equal(writes.length, 0)
   assert.equal(kit.json('ask', 'get', ask.key).status, 'open')
-  assert.equal(await strip(page).locator('textarea').inputValue(), 'Only after lunch')
+  // Keep the words available without silently attaching them to the new question.
+  assert.equal(await field.inputValue(), '')
+  await strip(page).getByRole('button', { name: 'Restore earlier text' }).click()
+  assert.equal(await field.inputValue(), 'Only after lunch')
+  assert.ok(await field.evaluate(el => document.activeElement === el))
+  assert.equal(writes.length, 0)
   // Also hold a real answer in transit, then update the label behind its ID.
   const pending = Promise.withResolvers()
   await page.route('**/meeting-place/answer', r => pending.resolve(r), { times: 1 })
@@ -250,6 +261,7 @@ async function extraChecks(base) {
   const route = await Promise.race([pending.promise, delay(5000, null, { ref: false })])
   assert.ok(route, 'the attempted answer should reach the browser transport')
   assert.ok(route.request().headers()['x-humanctl-question'])
+  assert.equal(route.request().postDataJSON().note, 'Only after lunch')
   change('East')
   const refused = await route.fetch()
   assert.equal(refused.status(), 409)
@@ -257,14 +269,16 @@ async function extraChecks(base) {
   await answer(page, 'East').waitFor()
   assert.equal(kit.json('ask', 'get', ask.key).status, 'open')
   assert.equal(worker.lines.length, 0)
-  await strip(page).locator('textarea').fill('Only before noon')
+  assert.equal(await field.inputValue(), '')
+  await field.fill('Only before noon')
   await answer(page, 'South').click()
   await worker.wait()
   const heard = JSON.parse(worker.lines[0])
   assert.equal(heard.choice, 'b')
   assert.equal(heard.note, 'Only before noon')
+  await inspectAnswer(kit, ask, 'b', 'Only before noon')
   assert.equal(writes.length, 2)
-  const keyResult = { heldKeyWrites: 0, staleResponse: refused.status(), actualChoice: heard.choice, actualCondition: heard.note }
+  const keyResult = { heldKeyWrites: 0, explicitRestore: true, staleResponse: refused.status(), actualChoice: heard.choice, actualCondition: heard.note }
   record('changed-question.json', keyResult)
   console.log('Changed question', keyResult)
 

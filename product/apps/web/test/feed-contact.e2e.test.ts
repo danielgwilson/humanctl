@@ -339,10 +339,17 @@ it.each(['answer', 'reply'])('checks the meaning of a held %s in the open post',
     if (choice) await page.keyboard.up('Space');
     else await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await touch.detach();
+    // The old draft must still be available, but it must never ride along with a new choice by default.
+    expect(await field.inputValue()).toBe('');
+    expect(writes).toEqual([]);
+    await strip.getByRole('button', { name: 'Restore earlier text' }).tap();
     expect(await field.inputValue()).toBe('In the morning');
+    expect(await field.evaluate((el) => el === document.activeElement)).toBe(true);
+    await page.keyboard.type(' at 10');
+    expect(await field.inputValue()).toBe('In the morning at 10');
     expect(writes).toEqual([]);
     await island.tap();
-    await page.locator('[data-variant="open"] [data-slot="settled-answer"]').filter({ hasText: 'In the morning' }).waitFor();
+    await page.locator('[data-variant="open"] [data-slot="settled-answer"]').filter({ hasText: 'In the morning at 10' }).waitFor();
     expect(writes).toEqual(['/api/posts/agent-box/sandbox/trail/answer']);
   } finally {
     await ctx.close();

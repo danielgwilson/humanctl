@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { track } from './analytics';
-import { api, type HideBody, type ItemState, type PostView } from './api';
+import { api, postSignedOut, type HideBody, type ItemState, type PostView } from './api';
 import { isAsk, seeable } from './posts';
 import { markGlide } from './glide';
 import { hiddenOn, useHidden } from './hidden';
@@ -62,7 +62,7 @@ export function useArchiveFeed(feed: PostView[] | null): PostView[] | null {
 }
 
 /** During a Hide, a pull can still update unrelated posts. It cannot refill the device copy or clear any marks. */
-export const archiveRead = (): { version: number; pending: boolean } => ({ version, pending: pending.size > 0 });
+export const archiveRead = (): { version: number; pending: boolean; cached: boolean } => ({ version, pending: pending.size > 0, cached: list !== null });
 export function acceptArchiveRead(items: PostView[], asked: number): boolean {
   if (asked !== version) return false;
   const rules = [...pending];
@@ -99,6 +99,12 @@ export function changingArchiveVisibility(body: HideBody): () => void {
   return () => { pending.delete(matches); changed(); };
 }
 
+export function replaceArchived(items: PostView[], asked: number, began: number): void {
+  if (!acceptArchiveRead(items, asked)) return;
+  list = keepReads(items, began);
+  emit();
+}
+
 /** Refresh archived posts on display and after each change. The value is null until the first read. */
 export function useArchivedList(active: boolean): PostView[] | null {
   const showing = useHidden().on;
@@ -109,9 +115,9 @@ export function useArchivedList(active: boolean): PostView[] | null {
     let live = true;
     const began = Date.now();
     void api.archived().then((r) => {
-      if (!live || !r.ok || showing !== hiddenOn() || !acceptArchiveRead(r.data.items, v)) return;
-      list = keepReads(r.data.items, began);
-      emit();
+      if (!live || showing !== hiddenOn() || v !== version) return;
+      if (r.ok) replaceArchived(r.data.items, v, began);
+      else if (r.signedOut) postSignedOut();
     });
     return () => { live = false; };
   }, [active, v, showing]);

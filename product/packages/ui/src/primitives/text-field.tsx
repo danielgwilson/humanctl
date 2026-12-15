@@ -2,7 +2,7 @@
 // restyled to one shape for the reply field and the board drawer's note: a rounded box (board.template.html:849-852). Both grow with their text up to a cap, as today's script
 // grows the reply field (lib/hub-page.ts:751); field-sizing is not used because Safari lacks it.
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useLayoutEffect, useRef, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { cn } from '../lib/cn';
 
 export const textFieldVariants = cva(
@@ -30,13 +30,15 @@ export interface TextFieldProps extends VariantProps<typeof textFieldVariants> {
   /** Cmd+Enter or Ctrl+Enter, outside an IME composition. Plain Enter adds a line. */
   onSubmit?: () => void;
   id?: string;
+  inputRef?: RefObject<HTMLTextAreaElement | null> | undefined;
   autoFocus?: boolean;
   onFocus?: () => void;
   onBlur?: () => void;
 }
 
-export function TextField({ value, onChange, placeholder, label, disabled, onSubmit, variant, id, autoFocus, onFocus, onBlur }: TextFieldProps): ReactElement {
-  const ref = useRef<HTMLTextAreaElement>(null);
+export function TextField({ value, onChange, placeholder, label, disabled, onSubmit, variant, id, inputRef, autoFocus, onFocus, onBlur }: TextFieldProps): ReactElement {
+  const fallback = useRef<HTMLTextAreaElement>(null);
+  const ref = inputRef ?? fallback;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
@@ -54,7 +56,7 @@ export function TextField({ value, onChange, placeholder, label, disabled, onSub
       live = false;
       ro.disconnect();
     };
-  }, [value]);
+  }, [ref, value]);
   return (
     <textarea
       ref={ref}

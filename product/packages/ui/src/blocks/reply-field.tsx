@@ -4,7 +4,7 @@
 // field stays focused but invisible, so a phone's keyboard does not close and move the mic from under the finger; the
 // mic is red at 1.28 scale while it arms or is held, gray past the slide to cancel, and gives way to Send ("Send voice
 // note") once the note is hands-free or waiting (lib/hub-voice-page.ts:25-30, voSet :82-89).
-import type { PointerEvent, KeyboardEvent, ReactElement, ReactNode } from 'react';
+import type { PointerEvent, KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react';
 import { Pressable } from '../primitives/pressable';
 import { Glyph } from '../icons/glyph';
 import { IconButton, iconButtonVariants } from '../primitives/icon-button';
@@ -30,6 +30,8 @@ export interface ReplyFieldRecorder {
 }
 
 export interface ReplyFieldProps {
+  /** Focus the field when a person restores a draft. */
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
@@ -43,7 +45,7 @@ export interface ReplyFieldProps {
   recorder?: ReplyFieldRecorder;
 }
 
-export function ReplyField({ value, onChange, onSend, placeholder, onVoice, busy = false, recorder }: ReplyFieldProps): ReactElement {
+export function ReplyField({ inputRef, value, onChange, onSend, placeholder, onVoice, busy = false, recorder }: ReplyFieldProps): ReactElement {
   const typed = value.trim().length > 0;
   const rec = recorder?.state ?? '';
   const noteReady = rec === 'lock' || rec === 'kept';
@@ -51,7 +53,7 @@ export function ReplyField({ value, onChange, onSend, placeholder, onVoice, busy
   const submit = !rec && (typed || busy) ? () => { if (!busy) onSend(); } : undefined;
   return (
     <div data-slot="reply-field" data-recording={rec || undefined} className={cn('flex items-end gap-8', rec && 'reply-field-recording')}>
-      <TextField variant="reply" value={value} onChange={rec ? () => undefined : onChange} placeholder={placeholder} onSubmit={submit} />
+      <TextField variant="reply" inputRef={inputRef} value={value} onChange={rec ? () => undefined : onChange} placeholder={placeholder} onSubmit={submit} />
       {rec ? recorder?.strip : null}
       {rec && noteReady ? <IconButton variant="send" glyph="up" label="Send voice note" disabled={busy} onClick={recorder?.onSend} /> : null}
       {recorder && !typed && !noteReady ? (

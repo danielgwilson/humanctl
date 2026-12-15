@@ -12,7 +12,7 @@ import { hiddenOn } from '../lib/hidden';
 import { onRouteChange, parse } from '../lib/route';
 import { showToast } from '../lib/toast';
 import { track } from '../lib/analytics';
-import { api, postPath, type PostView } from '../lib/api';
+import { api, postPath, refusedAccess, type PostView } from '../lib/api';
 import { unlockToken } from '../lib/unlock';
 import { browserEnv, canRecord, VoiceRecorderControl, type RecorderHooks } from '../lib/voice';
 import { clipUrl, seekVoice, setPlayerHooks, stopVoice, toggleVoice, useVoicePlayer } from '../lib/voice-player';
@@ -42,13 +42,16 @@ export function voiceOutcome(status: number, json: VoiceResponse | null): Outcom
 /** POSTs the recording; the status and the server's answer, or null offline. */
 async function sendVoice(p: PostView, blob: Blob, seconds: number, hidden: boolean): Promise<{ status: number; json: VoiceResponse | null } | null> {
   try {
-    const res = await fetch(voiceUrl(p, hidden), {
+    const path = voiceUrl(p, hidden);
+    const res = await fetch(path, {
       method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', body: blob,
       // Include the Hidden unlock token for replies on visible hidden posts, as in lib/api.ts.
       headers: { ...profileHeaders(), 'x-humanctl-client': 'page', 'content-type': blob.type || 'audio/webm', 'x-voice-seconds': seconds.toFixed(1), ...(hidden && unlockToken() ? { 'x-humanctl-unlock': unlockToken() } : {}) },
     });
-    if (res.type === 'opaqueredirect') return { status: 401, json: { error: 'sign-in needed' } };
-    return { status: res.status, json: (await res.json().catch(() => null)) as VoiceResponse | null };
+    const status = res.type === 'opaqueredirect' ? 401 : res.status;
+    const json = (await res.json().catch(() => null)) as VoiceResponse | null;
+    if (!res.ok) refusedAccess(path, status, json);
+    return { status, json };
   } catch {
     return null;
   }

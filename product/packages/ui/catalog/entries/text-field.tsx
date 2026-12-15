@@ -6,6 +6,7 @@ const entry: CatalogEntry = {
   item: 'text-field',
   summary: 'A text field that grows with its text: the reply box and the board drawer\'s note. shadcn base-nova textarea, restyled.',
   props: [
+    { name: 'inputRef', type: 'RefObject<HTMLTextAreaElement | null>', description: 'Access the textarea to move focus in response to a user action.' },
     { name: 'value', type: 'string', description: 'The text.' },
     { name: 'onChange', type: '(value: string) => void', description: 'Every change.' },
     { name: 'placeholder', type: 'string', description: 'Shown while empty; the accessible name unless label is set.' },

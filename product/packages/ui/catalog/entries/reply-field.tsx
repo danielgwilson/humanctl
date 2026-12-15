@@ -15,6 +15,7 @@ const entry: CatalogEntry = {
   item: 'reply-field',
   summary: 'The reply row: the rounded field, and send once there is text or the microphone while it is empty.',
   props: [
+    { name: 'inputRef', type: 'RefObject<HTMLTextAreaElement | null>', description: 'Focus the reply field after restoring a draft.' },
     { name: 'value', type: 'string', description: 'The reply.' },
     { name: 'onChange', type: '(value) => void', description: 'Every change.' },
     { name: 'onSend', type: '() => void', description: 'Send, or Cmd or Ctrl+Enter. Enter adds a line.' },

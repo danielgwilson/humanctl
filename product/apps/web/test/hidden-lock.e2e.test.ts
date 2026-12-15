@@ -58,6 +58,14 @@ describe('the Hidden lock', () => {
     const refused = await page.evaluate(async () => { const r = await fetch('/api/feed?hidden=1', { headers: { 'x-humanctl-client': 'page' } }); return { status: r.status, body: (await r.json()) as { locked?: boolean } }; });
     expect(refused).toEqual({ status: 401, body: expect.objectContaining({ locked: true }) });
 
+    // The passkey check has its own expiry. A refused challenge leaves the page signed in.
+    await page.route('**/api/hidden/lock/unlock', (route) => route.fulfill({
+      status: 401, json: { ok: false, error: 'that challenge is unknown, used or too old' },
+    }), { times: 1 });
+    await page.getByRole('button', { name: /^Hidden$/ }).click();
+    await page.getByText('Not unlocked', { exact: true }).waitFor({ timeout: 5000 });
+    expect(await page.getByText('Dinner with the Kims').count()).toBe(0);
+
     // The Hidden row again: one signature, a token, and hidden things show.
     await page.getByRole('button', { name: /^Hidden$/ }).click();
     await page.getByText('Hidden one by one').waitFor({ timeout: 10_000 });
