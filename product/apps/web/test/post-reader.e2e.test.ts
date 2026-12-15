@@ -224,7 +224,15 @@ it.each(['list', 'same post', 'hidden elsewhere'])('checks the previous Archived
     await retry.waitFor({ state: 'hidden' });
     if (scenario === 'same post') await expect.poll(() => field.inputValue()).toBe(words);
     else if (scenario === 'list') await row.waitFor();
-    else await privatePage();
+    else {
+      await privatePage();
+      const show = page.getByRole('button', { name: 'Show', exact: true });
+      await show.waitFor();
+      await privatePage();
+      await show.tap();
+      await field.waitFor();
+      expect(await field.inputValue()).toBe(words);
+    }
   } finally { await ctx.close(); }
 });
 
@@ -277,3 +285,39 @@ it('hides a refused Feed while marking a post read and ignores old refusals afte
     }
   } finally { await ctx.close(); }
 }, 25_000);
+
+it('keeps the reading position in a different thread when a reply succeeds late', async () => {
+  const ctx = await signedIn(browser, s, 'phone-800');
+  try {
+    const doc = { title: 'Trip notes', blocks: [{ type: 'text', text: 'Leave a picnic blanket by each table.\n\n'.repeat(40) }] };
+    expect(s.cli(['post', '-', '--id', 'travel', '--workspace', 'picnic'], JSON.stringify(doc)).status).toBe(0);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    await page.route('**/api/stream', (r) => r.abort());
+    await page.goto(s.url);
+    await page.getByRole('heading', { name: title, exact: true }).first().tap();
+    const detail = page.locator('[data-slot="push-screen"][aria-hidden="false"]');
+    const field = detail.locator('textarea');
+    const send = detail.getByRole('button', { name: 'Send reply' });
+    let pending: Route | undefined;
+    await page.route('**/replies', (r) => { pending = r; }, { times: 1 });
+    await field.fill('Leave a seat for the driver.');
+    await send.tap();
+    await expect.poll(() => !!pending).toBe(true);
+    await page.goBack();
+    await page.getByRole('heading', { name: doc.title, exact: true }).first().tap();
+    await detail.getByText(doc.title, { exact: true }).first().waitFor();
+    await field.fill(words);
+    const scroll = (move: boolean) => detail.evaluate((el, move) => {
+      const body = [...el.children].find((c) => c.scrollHeight > c.clientHeight + 150);
+      if (!body) throw new Error('Expected a long thread');
+      if (move) body.scrollTop = 42;
+      return body.scrollTop;
+    }, move);
+    expect(await scroll(true)).toBe(42);
+    await pending!.continue();
+    await expect.poll(() => send.isEnabled()).toBe(true);
+    expect(await field.inputValue()).toBe(words);
+    expect(await scroll(false)).toBe(42);
+  } finally { await ctx.close(); }
+});

@@ -1,3 +1,10 @@
 /* The strip clears the home bar (lib/hub-page.ts:257). */
 .answer-strip { padding-bottom: calc(var(--space-scale-12) + env(safe-area-inset-bottom, 0px)); }
 .answer-strip { box-shadow: 0 calc(-1 * var(--space-scale-6)) var(--space-scale-16) calc(-1 * var(--space-scale-8)) color-mix(in srgb, var(--color-label-primary) 14%, transparent); }
+/* Keep room to read the post. If notices and the keyboard leave too little
+   height for the controls, the person can still reach the field and each action. */
+.answer-strip {
+  max-height: calc(100% - var(--size-nav-bar) - var(--size-tap-target) - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}

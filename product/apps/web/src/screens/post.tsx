@@ -42,8 +42,8 @@ export interface PostScreenProps {
   canRecord: boolean;
   signedOut: boolean;
   post: PostView | undefined;
-  /** The address names a post. */
-  wanted: boolean;
+  /** Requested host, workspace and post id, or an empty string on the Feed. */
+  address: string;
   /** The feed has loaded once, so a post missing from it is gone. */
   loaded: boolean;
   onUpdate: UpdatePost;
@@ -58,10 +58,11 @@ const READ_AFTER_MS = 3000;
 const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable);
 
 // Back ends a visit even if the same post opens again before a receipt arrives.
-interface Composer { visit: { thread?: string }; draft: { text: string; question?: string }; held: string[] }
-const emptyComposer = (thread?: string): Composer => ({ visit: thread ? { thread } : {}, draft: { text: '' }, held: [] });
+interface Composer { visit: { thread?: string; address?: string }; draft: { text: string; question?: string }; held: string[] }
+const emptyComposer = (thread?: string, address = ''): Composer => ({ visit: thread ? { thread, address } : {}, draft: { text: '' }, held: [] });
 
-export function PostScreen({ children, voice: tab, canRecord, signedOut, post, wanted, loaded, onUpdate }: PostScreenProps): ReactElement {
+export function PostScreen({ children, voice: tab, canRecord, signedOut, post, address, loaded, onUpdate }: PostScreenProps): ReactElement {
+  const wanted = Boolean(address);
   // The last post shown stays drawn while the screen slides away.
   const last = useRef<PostView | undefined>(undefined);
   if (signedOut) last.current = undefined;
@@ -69,7 +70,7 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
   // Remove a hidden post as soon as Hidden turns off, without waiting for the slide.
   const hiddenNow = useHidden().on;
   const hiddenLeft = !post && Boolean(last.current?.hidden) && !hiddenNow;
-  if (hiddenLeft) last.current = undefined;
+  if (hiddenLeft || (wanted && !post)) last.current = undefined;
   // The close animation has finished. A Hide from Archived can leave before the old post gets its hidden flag.
   if (!wanted && last.current?.archivedAt) last.current = undefined;
   const p = post ?? last.current;
@@ -98,6 +99,8 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
   };
   // Scroll to the end of the thread after sending a reply.
   const [toEnd, setToEnd] = useState(0);
+  const activeVisit = useRef(visit);
+  useLayoutEffect(() => { activeVisit.current = visit; }, [visit]);
   // The post marked unread here: the 3 seconds do not read it again until it is closed.
   const [skipAuto, setSkipAuto] = useState<string | null>(null);
   const busy = !!pending;
@@ -130,7 +133,7 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
   // Return to the feed if the post is missing after the feed loads.
   useEffect(() => {
     if (signedOut) return;
-    if (!wanted || !loaded || post) { setLocked(false); return undefined; }
+    if (!address || !loaded || post) { setLocked(false); return undefined; }
     let gone = false;
     const at = parse(window.location.pathname);
     const where = at.screen === 'feed' ? at.post : undefined;
@@ -144,16 +147,18 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
       if (!gone) go({ screen: 'feed' }, 'replace');
     })();
     return () => { gone = true; };
-  }, [signedOut, wanted, loaded, post]);
+  }, [signedOut, address, loaded, post]);
   // A new post clears the draft and focuses Back unless Reply already focused the input.
-  // Keep the draft while a hidden post shows its lock message so Show restores it.
-  const owner = wanted && post ? JSON.stringify([post.key, post.createdAt]) : locked ? visit.thread : undefined;
+  // An item can disappear from both lists before the server tells us it's hidden.
+  // Keep the draft off screen only while this same address is still requested.
+  const owner = wanted && post ? JSON.stringify([post.key, post.createdAt])
+    : wanted && address === visit.address ? visit.thread : undefined;
   useLayoutEffect(() => {
-    if (owner !== visit.thread) setComposer(emptyComposer(owner));
+    if (owner !== visit.thread) setComposer(emptyComposer(owner, address));
     else if (changed) setComposer((live) => live.draft === draft
       ? { visit, draft: { text: '' }, held: [draft.text, ...live.held] }
       : live);
-  }, [owner, visit, changed, draft]);
+  }, [owner, address, visit, changed, draft]);
   useEffect(() => {
     const typingHere = document.activeElement instanceof HTMLTextAreaElement && document.activeElement.closest('[data-slot="push-screen"]');
     if (open && !typingHere) document.querySelector<HTMLElement>('[data-slot="push-screen"] [data-slot="nav-bar"] button')?.focus({ preventScroll: true });
@@ -215,7 +220,7 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
           onUpdate(confirmed, (x) => !samePost(x) || saved(x) ? x : confirmed);
         }
         track('reply_sent', { item_type: p.kind, chars: text.length });
-        setToEnd((n) => n + 1);
+        if (activeVisit.current === visit) setToEnd((n) => n + 1);
       } else {
         // Only the untouched field left by this send can take the words back.
         // Never insert a failed reply in another visit, a new edit or a new question.
@@ -338,7 +343,7 @@ export function PostScreen({ children, voice: tab, canRecord, signedOut, post, w
                 onChoose={pick}
               />
             ) : null}
-            {held.length && !writing && !voice.recorder?.state && !voice.notice ? (
+            {held.length && !writing && !voice.recorder?.state ? (
               <Notice
                 title={asks ? 'Earlier text kept separate' : 'Earlier reply kept in this tab'}
                 text={reply ? 'Send or clear the current text to restore it.' : asks ? 'Restore it only if it applies to this question.' : 'Check the thread before sending again.'}

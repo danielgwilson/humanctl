@@ -330,7 +330,7 @@ export function App(): ReactElement {
   return (
     <>
       <TapGroup>
-        <PostScreen voice={voice} signedOut={signedOut} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} wanted={Boolean(post)} loaded={feed !== null} onUpdate={update}>
+        <PostScreen voice={voice} signedOut={signedOut} canRecord={route.screen === 'feed' && loaded && state !== 'signed-out' && !view.open && !paletteOpen} post={open} address={openKey} loaded={feed !== null} onUpdate={update}>
           {(covered) => signedOut ? reconnect : <FeedScreen covered={covered} posts={shownFeed} needsYou={shownNeeds} state={state} tabBar={tabBar} onUpdate={update} menu={more} below={<HiddenShowing />} arrivals={arrivals} wake={wake} {...onPull} />}
         </PostScreen>
       </TapGroup>

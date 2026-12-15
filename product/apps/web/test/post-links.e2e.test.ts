@@ -197,3 +197,66 @@ it('keeps a voice note through links on this post, the Feed and a different post
     await p.waitForURL(s.url + result);
   });
 });
+
+it('offers a held reply beside a kept recording on the changed question', async () => {
+  const ctx = await signedIn(browser, s, 'phone-800');
+  try {
+    await ctx.grantPermissions(['microphone'], { origin: s.url });
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: 320, height: 568 });
+    page.setDefaultTimeout(6500);
+    await page.route('**/api/stream', (r) => r.abort());
+    const put = (title: string, choices: string[]) => {
+      const options = choices.flatMap((label) => ['--option', label.toLowerCase() + '|' + label]);
+      const r = s.cli(['ask', 'create', '--id', 'plans', '--title', title, '--prompt', title, ...options, '--json']);
+      expect(r.status).toBe(0);
+      return (JSON.parse(r.out) as { hub: { key: string } }).hub.key;
+    };
+    const key = put('Where to meet?', ['Hall', 'Garden']);
+    await page.goto(s.url);
+    const row = page.locator('[data-variant="row"]').filter({ hasText: 'Where to meet?' }).first().locator('h2');
+    await row.tap();
+    const button = (name: string) => open(page).getByRole('button', { name, exact: true });
+    await button('Hall').tap();
+    await open(page).locator('[data-slot="settled-answer"]').first().waitFor();
+    const writes: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && /\/(voice|answer|replies)$/.test(new URL(r.url()).pathname)) writes.push(r.url());
+    });
+    await button('Record a voice note').press('Enter');
+    await button('Send voice note').waitFor();
+    await page.waitForTimeout(800);
+    await page.goBack();
+    await row.tap();
+    await button('Resume voice note').waitFor();
+    const words = 'Check the ramp at the hall.';
+    await field(page).fill(words);
+    expect(put('Reserve a van?', ['Friday', 'Saturday'])).toBe(key);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await button('Friday').waitFor();
+    const remove = button('Delete this recording');
+    await remove.waitFor();
+    expect(await field(page).inputValue()).toBe('');
+    const restore = button('Restore earlier text');
+    expect(await restore.count()).toBe(1);
+
+    // Simulate the smaller available area above a phone keyboard.
+    await page.setViewportSize({ width: 320, height: 360 });
+    const reachable = async (control: Locator) => {
+      await control.scrollIntoViewIfNeeded();
+      await expect.poll(() => control.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })).toBe(true);
+    };
+    await reachable(field(page));
+    await reachable(remove);
+    await reachable(restore);
+    await restore.tap();
+    await page.keyboard.type(' 12');
+    expect(await field(page).inputValue()).toBe(words + ' 12');
+    await reachable(field(page));
+    await reachable(remove);
+    expect(writes).toEqual([]);
+  } finally { await ctx.close(); }
+});
