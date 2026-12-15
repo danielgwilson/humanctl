@@ -17,14 +17,15 @@ export function BoardsSection() {
             Swipe a board to teach an agent your taste.
           </h2>
           <p className="lede">
-            An agent makes a deck of cards to learn what you like: looks, names, plans.{" "}
-            <b>Swipe up for Love, right for Like, down for Mixed and left for Dislike.</b> Tap a card to leave a note.
+            An agent makes a deck to learn which designs, names or plans you like.{" "}
+            <b>Swipe up for Love, right for Like, down for Mixed and left for Dislike.</b>{" "}
+            In the installed app, you can also comment on each card.
           </p>
         </header>
 
         <div className={s.play}>
           <BoardPhone />
-          <p className={s.how}>Drag the card or tap a button.</p>
+          <p className={s.how}>In this demo, drag a card or tap a button to vote. Use Rewind to undo.</p>
         </div>
 
         <div className={s.items}>
