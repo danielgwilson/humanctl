@@ -38,6 +38,25 @@ export const VoiceReplyResponse = z.object({
 
 export const TalkResponse = z.object({ ok: z.literal(true), id: z.string() }).openapi('TalkResponse');
 
+export const TalkPieceState = z.enum(['processing', 'words', 'audio', 'silent', 'failed']).openapi({
+  description: 'Processing means the server accepted the piece. Words means at least one card received text. Audio means the recording was kept without adding text to a card. Silent means the piece was too short, had no sound, or yielded no words. Failed means processing or transcription failed.',
+});
+export const TalkPieceResult = z.object({
+  id: z.string(),
+  state: TalkPieceState,
+  start: z.string().openapi({ description: 'ISO time the piece began.' }),
+  seconds: z.number().openapi({ description: 'Duration in seconds. Zero until measured.' }),
+  kept: z.boolean().openapi({ description: 'True if the server saved the audio.' }),
+  take: z.string().optional().openapi({ description: 'Recording identifier supplied by the page in x-talk-take.' }),
+  cards: z.array(z.string()).openapi({ description: 'IDs of cards that received text from this piece.' }),
+}).openapi('TalkPieceResult');
+export type TalkPieceResult = z.output<typeof TalkPieceResult>;
+export const TalkStatusResponse = z.object({
+  ok: z.literal(true),
+  transcribes: z.boolean().openapi({ description: 'True if the server has a transcriber configured.' }),
+  pieces: z.array(TalkPieceResult).openapi({ description: "The latest 30 pieces for this voter and board, oldest first. Restarting the server clears this status list." }),
+}).openapi('TalkStatusResponse');
+
 const audioBody = (description: string) => ({
   body: {
     content: Object.fromEntries(Object.keys(VOICE_EXT).map((t) => [t, { schema: z.string().openapi({ format: 'binary' }) }])),
@@ -76,6 +95,15 @@ export const voiceRoutes = {
     },
     responses: withErrors({ 200: json(VoiceReplyResponse, 'The reply as stored.'), 422: json(ErrorBody, 'Nothing was recorded: under 0.3 s, or silent.') }),
   }),
+  talkStatus: createRoute({
+    method: 'get', path: '/api/boards/{boardId}/talk', tags: ['boards'], security: PERSON, summary: 'Check board recording status',
+    description: "Lists recent pieces for the signed-in voter. Each piece starts as processing after a 202 response. An agent token receives 404. A hidden board requires ?hidden=1 or the request returns 403.",
+    request: {
+      params: z.object({ boardId: BoardId.openapi({ param: { name: 'boardId', in: 'path' } }) }),
+      query: z.object({ hidden: z.enum(['0', '1']).optional().openapi({ param: { name: 'hidden', in: 'query' } }) }),
+    },
+    responses: withErrors({ 200: json(TalkStatusResponse, 'Recording status and transcriber availability.') }),
+  }),
   talkPiece: createRoute({
     method: 'post', path: '/api/boards/{boardId}/talk', tags: ['boards'], security: PERSON, summary: "A piece of a board's talk track",
     description: "Submit one audio chunk from a board session. The server returns 202 and transcribes chunks in order. Each sentence goes to the card visible when the sentence began, with a 0.25 second grace period. The server appends it to the recorded comments, preserves typed text and writes a board log entry. It drops silence and clips under 0.3 seconds. An agent token receives 404. A hidden board requires ?hidden=1 or the request returns 403.",
@@ -86,6 +114,7 @@ export const voiceRoutes = {
       }),
       headers: z.object({
         'x-talk-start': z.string().optional().openapi({ param: { name: 'x-talk-start', in: 'header' }, description: "ISO time the piece began; more than a day from the server's clock uses the server's." }),
+        'x-talk-take': z.string().optional().openapi({ param: { name: 'x-talk-take', in: 'header' }, description: 'Send the same identifier for each piece of a recording. The server accepts 1 to 40 letters, digits, hyphens or underscores and ignores other values.' }),
         'x-talk-seconds': z.string().optional().openapi({ param: { name: 'x-talk-seconds', in: 'header' }, description: `The page's length, clamped to ${TALK_MAX_SECONDS}.` }),
         'x-talk-marks': z.string().optional().openapi({ param: { name: 'x-talk-marks', in: 'header' }, description: `URL-encoded JSON [[card, ms]]: which card reached the top when. ${TALK_MARKS_MAX} kept; unknown cards dropped.` }),
       }),

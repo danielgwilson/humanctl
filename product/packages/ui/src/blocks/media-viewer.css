@@ -9,8 +9,10 @@
   background: var(--color-bg-primary);
   transform: translateY(100%);
   visibility: hidden;
-  touch-action: none;
 }
+/* A picture is moved by the viewer's own pinch and pan (viewer-zoom.ts), so the browser keeps no touch of it. A page keeps
+   native pinch and scroll: only its bar holds the touch for the drag down. */
+.viewer.is-image { touch-action: none; }
 /* The slide is transition-push and transition-push-open (motion.css), as a pushed screen's. */
 .viewer.is-open { transform: none; visibility: visible; }
 .viewer.is-zoom, .viewer.is-zoom.is-open { transition: none; }
@@ -35,6 +37,8 @@
 .viewer-done { justify-self: start; height: var(--size-tap-target); padding: 0 var(--space-scale-8); color: var(--color-tint-text); }
 .viewer-share { justify-self: end; width: var(--size-tap-target); height: var(--size-tap-target); display: grid; place-items: center; color: var(--color-tint-text); }
 .viewer-body { position: relative; min-height: 0; overflow: hidden; touch-action: auto; }
+.viewer.is-image .viewer-body { touch-action: none; }
+.viewer-stage { position: relative; width: 100%; height: 100%; touch-action: none; }
 .viewer-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--color-viewer-page); }
 
 /* A picture: a black ground, the bar dimmed over it. */
@@ -42,11 +46,12 @@
 .viewer.is-image .viewer-bar { background: var(--color-media-shade); color: var(--color-label-on-color); -webkit-backdrop-filter: var(--blur-viewer-bar); backdrop-filter: var(--blur-viewer-bar); }
 .viewer.is-image .viewer-bar::after { display: none; }
 .viewer.is-image .viewer-done, .viewer.is-image .viewer-share { color: var(--color-label-on-color); }
-.viewer-img { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+.viewer-img { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; user-select: none; -webkit-user-select: none; }
 
 /* A set: the body is the scroller, each picture one page. */
-.viewer.is-set .viewer-body { display: flex; gap: var(--space-scale-24); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x pinch-zoom; }
-.viewer.is-set .viewer-img { flex: none; scroll-snap-align: center; scroll-snap-stop: always; touch-action: pan-x pinch-zoom; }
+.viewer.is-set .viewer-body { display: flex; gap: var(--space-scale-24); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: none; }
+.viewer.is-set[data-scaled] .viewer-body { overflow: hidden; }
+.viewer.is-set .viewer-img { flex: none; scroll-snap-align: center; scroll-snap-stop: always; touch-action: none; }
 .viewer-dots {
   position: absolute;
   z-index: var(--z-above);

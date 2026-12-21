@@ -7,7 +7,9 @@ const entry: CatalogEntry = {
   item: 'board-shell',
   summary: 'The board\'s screen: bar, progress line, card stack, controls and drawer, one column on a phone and a centered column with the details beside it on a laptop.',
   props: [
+    { name: 'subject', type: 'string', description: 'Identifies the current board, voter and card so a tap cannot act on a replacement.' },
     { name: 'section', type: 'string', description: 'On a stint of the run across boards: the section under the progress line.' },
+    { name: 'talk', type: 'ReactNode', description: 'A TalkReport under the progress line.' },
     { name: 'slip', type: 'ReactNode', description: 'Over the top of the stage: the prediction after an answer (BoardSlip).' },
     { name: 'bar', type: 'ReactNode', description: 'A NavBar variant="board".' },
     { name: 'progress', type: 'ReactNode', description: 'A ProgressBar variant="board".' },

@@ -11,7 +11,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--sheet-keyboard-inset, 0px);
   top: calc(env(safe-area-inset-top, 0px) + var(--space-scale-10));
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   corner-shape: var(--radius-corner-shape);
@@ -19,6 +19,7 @@
   transform: translateY(var(--drawer-swipe-movement-y, 0px));
   transition: transform var(--motion-duration-push-board) var(--motion-easing-board);
 }
+.sheet-popup[data-keyboard] .board-details-answers { display: none; }
 .sheet-popup[data-swiping] { transition: none; }
 .sheet-popup[data-starting-style], .sheet-popup[data-ending-style] { transform: translateY(104%); }
 .sheet-popup[data-ending-style] { transition: transform var(--motion-duration-pop) var(--motion-easing-accelerate); }
@@ -31,6 +32,8 @@
   background: var(--color-label-tertiary);
 }
 .sheet-scroll { scrollbar-width: none; touch-action: pan-y; }
+/* The phone sheet lets the browser pinch-zoom its text. The scale guard in sheet.tsx keeps a zoom from reading as a keyboard. */
+.sheet-popup .sheet-scroll { touch-action: pan-y pinch-zoom; }
 .sheet-panel {
   position: fixed;
   right: var(--space-scale-12);
@@ -42,3 +45,4 @@
   background: var(--color-bg-primary);
   box-shadow: inset 0 0 0 var(--size-hairline) var(--color-separator-default);
 }
+.sheet-popup[data-keyboard] .board-details-note { padding-bottom: var(--space-scale-8); }

@@ -3,24 +3,31 @@
 // Report failed writes under the card. A queued write keeps the Hidden flag it had when created,
 // so turning off Hidden before delivery does not invalidate the write.
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { BoardCardData, BoardDir, BoardTone } from '@humanctl/ui/lib/board-types';
 
 import { agentName, predictorsOf, slipWords } from './end.ts';
 import { answersFor, faces, type CardAnswers } from './faces.ts';
-import { pinWriter, type PinOp, type PinWriter } from './pin-writes.ts';
+import { pinWriter, samePin, type PinOp, type PinWriter } from './pin-writes.ts';
 import { storageKey } from './storage.ts';
 import { failCode, keepAfter, newWriteId, outboxKey, pageStore, voteOutbox, type OutboxStore, type ServerVote, type VoteOutbox } from './vote-outbox.ts';
 import { pinKey, voteKey } from './busy.ts';
 import { initialRead, isCurrent, oncePerRender, readReducer, type BoardRead, type ReadAction, type ReadState } from './read-state.ts';
 import { voteWriter, type VoteFailure, type VoteWriter } from './vote-writes.ts';
-import type { BoardCardView, BoardSource, BoardView, PinView } from './views.ts';
+import type { BoardCardView, BoardSource, BoardView, FeedbackReview, PinView } from './views.ts';
 
 /** The longest comment: the server's document cap (BOARD_DOC_MAX, 256 KiB). */
 const COMMENT_MAX = 256 * 1024;
 
 /** The vote outbox's store: this browser's localStorage, or this page's memory when storage refuses (vote-outbox.ts). */
 const LOCAL: OutboxStore = pageStore(() => window.localStorage);
+
+// A refusal may arrive after the reader has reopened the same board.
+const openings = new WeakMap<BoardSource, Set<(boardId: string) => void>>();
+const NO_ENTRIES: never[] = [];
+const EMPTY: FeedbackReview = {
+  list: () => NO_ENTRIES, subscribe: () => () => {}, save: () => {}, forget: () => {},
+};
 
 // A device copy and a live read must both draw this board and voter's votes, even while a write is outstanding.
 const keyForVote = (b: BoardView, cardId: string): string => voteKey(outboxKey(b.boardId, b.voterId), cardId);
@@ -83,7 +90,9 @@ export interface BoardState {
   draft: string;
   setDraft: (text: string) => void;
   /** Sends the draft as a top-level comment on the card it was typed on. */
-  sendDraft: () => void;
+  sendDraft: (explicit?: boolean) => void;
+  /** Restoring rejected text never posts it without an explicit Send. */
+  earlier: { text: string; restore: () => void } | null;
   startRound: (sitting: number) => Promise<boolean>;
   /** Each card's pins. */
   pins: Map<string, PinView[]>;
@@ -93,9 +102,9 @@ export interface BoardState {
   /** x and y both given: a pin on the picture; both left out: a top-level comment on the card. */
   pinAdd: (cardId: string, x: number | undefined, y: number | undefined, text: string, size?: { w: number; h: number }) => void;
   /** Saves a pin's note; an empty note removes the pin. */
-  pinEdit: (cardId: string, n: number, text: string) => void;
-  pinMove: (cardId: string, n: number, x: number, y: number, size?: { w: number; h: number }) => void;
-  pinRemove: (cardId: string, n: number) => void;
+  pinEdit: (cardId: string, before: PinView, text: string) => void;
+  pinMove: (cardId: string, before: PinView, x: number, y: number, size?: { w: number; h: number }) => void;
+  pinRemove: (cardId: string, before: PinView) => void;
   /** A vote or comment write is on its way, or a comment waits in the bar to be sent. */
   writing: () => boolean;
   /** A vote on any card, from the grid (engine castVote :2700): the same answer again changes nothing. */
@@ -152,6 +161,8 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
   const [loaded, setBoard] = useState<BoardView | null>(boot);
   // The route changes before the effect that loads its copy. Never give the last board the new one's handlers.
   const board = loaded?.boardId === boardId ? loaded : null;
+  const review = board && !signedOut ? source.reviewFor(board) : EMPTY;
+  const notices = useSyncExternalStore(review.subscribe, review.list);
   // The read status and the kept answers, one state. `rs` is the latest state at once (each action is applied to it
   // as it is sent), for event handlers and for a read that lands after an await; the render reads `readState`.
   const [readState, dispatchRead] = useReducer(readReducer, boardId, initialRead);
@@ -178,10 +189,14 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
   const [enter, setEnter] = useState<{ from: BoardDir | 'skip'; id: number } | undefined>(undefined);
   // A read must preserve the unsent draft. Bind `send` to the original board and writer so switching
   // boards before submission still sends the comment to the correct card (test/board-move.e2e.test.ts).
-  type Draft = { opening: PinWriter; cardId: string; text: string; send: (keepalive: boolean) => void };
+  type Words = { opening: PinWriter; cardId: string; text: string; review: FeedbackReview };
+  const hold = ({ review, cardId, text }: Words): void => {
+    if (text.trim()) review.save({ id: newWriteId(), cardId, text });
+  };
+  type Draft = Words & { manual: boolean; send: (keepalive: boolean) => void };
   const [draftOf, setDraftOf] = useState<Draft | null>(null);
   const draftRef = useRef<Draft | null>(null);
-  const commitDraft = useRef<(keepalive?: boolean) => void>(() => {});
+  const commitDraft = useRef<(keepalive?: boolean, explicit?: boolean) => void>(() => {});
   // Vote writes, one card at a time and in order (vote-writes.ts).
   const votesOut = useRef<VoteWriter | null>(null);
   votesOut.current ??= voteWriter();
@@ -260,17 +275,19 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
   const pinDeps = useRef<{ reread: () => void; setLast: (l: Line) => void }>({ reread: () => undefined, setLast: () => undefined });
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  const writer = useRef<{ boardId: string; voterId: string | null | undefined; w: PinWriter; busy: Set<string>; refused?: 'signedOut' | 'missing' } | null>(null);
+  const writer = useRef<{ boardId: string; voterId: string | null | undefined; w: PinWriter; busy: Set<string>; refused?: 'signedOut' | 'missing' | 'hidden' } | null>(null);
   const writerFor = (id: string, view: BoardView | null) => {
     const voterId = view?.boardId === id ? view.voterId : undefined;
     if (writer.current?.boardId === id && (writer.current.voterId === voterId || (voterId === undefined && writer.current.refused))) return writer.current;
     const busy = new Set<string>();
     const current = (): boolean => mounted.current && writer.current?.w === w;
     const w: PinWriter = pinWriter({
-      boardId: id,
+      boardId: id, voterId,
       send: (cardId, body, hidden, keepalive) => source.pins(id, cardId, body, { hidden, ...(keepalive ? { keepalive: true } : {}) }),
       show: (cardId, list) => { if (current()) setPins((m) => new Map(m).set(cardId, list)); },
-      failed: (pin, error, signedOut) => { if (current()) pinDeps.current.setLast({ text: signedOut ? 'Not saved: sign-in needed' : `Pin ${pin} not saved: ${error}` }); },
+      failed: (pin, error, signedOut, uncertain) => {
+        if (current()) pinDeps.current.setLast({ text: signedOut ? 'Sign in to check your comment.' : uncertain ? 'Save unconfirmed. Check the comments.' : `Comment ${pin} not saved. ${error}` });
+      },
       reread: () => { if (current()) pinDeps.current.reread(); },
       busy,
     });
@@ -378,6 +395,19 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
     apply(r.data);
     source.copy?.keep(r.data);
   }, [boardId, source, apply]);
+  useLayoutEffect(() => {
+    const active = openings.get(source) ?? new Set<(boardId: string) => void>();
+    const refuse = (id: string) => {
+      if (id !== boardId) return;
+      if (writer.current?.boardId === boardId) writer.current.refused = 'hidden';
+      // Invalidate an already-fetched pre-Hide read before the next
+      // render, even while other writes are still pending.
+      void read();
+    };
+    active.add(refuse);
+    openings.set(source, active);
+    return () => { active.delete(refuse); };
+  }, [boardId, source, read]);
   retryNow.current = (): void => {
     resent.current.delete(boardId);
     setLast(undefined);
@@ -596,38 +626,58 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
     showPrevious(backAt, step?.kind === 'vote' ? (step.prev ?? '') : held, step?.dir ?? 'left');
   };
 
-  const setDraft = (text: string): void => {
+  const setDraft = (text: string, restored = false): void => {
     if (!top) return;
     if (draftRef.current && draftRef.current.cardId !== top.id) commitDraft.current();
     const cardId = top.id;
+    const manual = restored || Boolean(draftRef.current?.manual);
     // Only the opening that sent the words may put them back in an empty bar.
-    const make = (): Draft => ({
-      opening: pinsOut.w, cardId, text,
+    const make = (manualOnly = manual): Draft => ({
+      opening: pinsOut.w, cardId, text, manual: manualOnly, review,
       send: (keepalive) => pinAdd(cardId, undefined, undefined, text, undefined, { keepalive, onFail: () => {
-        if (draftRef.current || !mounted.current || writer.current !== pinsOut) return;
-        draftRef.current = make();
+        if (draftRef.current || !mounted.current || writer.current !== pinsOut || pinsOut.refused) return false;
+        // A save without a receipt must not replay on a vote or departure.
+        draftRef.current = make(true);
         setDraftOf(draftRef.current);
+        return true;
       } }),
     });
     draftRef.current = text ? make() : null;
     setDraftOf(draftRef.current);
   };
 
-  // Pins (board.template.html pinCommit :1940-1957, pinMoveTo :1958-1962): one write per change, the card's
-  // whole list, said on the line under the card (pin-writes.ts keeps them in order and safe).
+  // Submit one change at a time and confirm only the matching server reply.
   const cardOf = (id: string): BoardCardView | undefined => board?.cardList.find((c) => c.id === id);
   pinDeps.current = { reread: () => { void read(); }, setLast };
   const listOf = (cardId: string): PinView[] => pinsOut.w.now(cardId) ?? pins.get(cardId) ?? [];
-  const pinWrite = (cardId: string, list: PinView[], op: PinOp, pin: number, line: string, size?: { w: number; h: number }, out?: { keepalive?: boolean; onFail?: () => void }): void => {
+  type DraftWrite = { keepalive?: boolean; onFail?: () => boolean };
+  const pinWrite = (cardId: string, list: PinView[], op: PinOp, pin: number, line: string, size?: { w: number; h: number }, out?: DraftWrite): void => {
     // The page can already have a new writer when the old draft's departure handler runs.
     if (pinsOut.refused) return;
-    if (mounted.current && writer.current === pinsOut) setLast({ text: line });
-    void pinsOut.w.write(cardId, list, op, pin, { size, hidden: shownHidden, ...(out?.keepalive ? { keepalive: true } : {}), ...(out?.onFail ? { onFail: out.onFail } : {}) });
+    const pending = { text: op === 'remove' ? 'Removing comment…' : op === 'move' ? 'Moving pin…' : 'Saving comment…' };
+    if (mounted.current && writer.current === pinsOut) setLast(pending);
+    void pinsOut.w.write(cardId, list, op, pin, { size, hidden: shownHidden, ...(out?.keepalive ? { keepalive: true } : {}),
+      saved: () => {
+        if (mounted.current && writer.current === pinsOut) setLast(current => current === pending ? { text: line } : current);
+      },
+      onFail: (status, signedOut, hiddenBoard) => {
+        if (signedOut || status === 401 || (status === 403 && !hiddenBoard) || signedOutNow.current) return;
+        if (hiddenBoard) {
+          // Stop persistence before keeping the words. A later authorized
+          // read by this voter can recover them from this tab's memory.
+          source.copy?.drop(boardId);
+          for (const refuse of openings.get(source) ?? []) refuse(boardId);
+        }
+        if (!hiddenBoard && status !== 404 && status !== 409 && status !== 412 && out?.onFail?.()) return;
+        const text = list.find(p => p.n === pin)?.text;
+        if (text && (op === 'add' || op === 'edit')) hold({ cardId, text, opening: pinsOut.w, review });
+      },
+    });
   };
   const nextPin = (cardId: string): number => listOf(cardId).reduce((m, p) => Math.max(m, p.n), 0) + 1;
   const clip = (text: string): string => text.trim().slice(0, COMMENT_MAX);
   const round4 = (v: number): number => Math.round(Math.max(0, Math.min(1, v)) * 10000) / 10000;
-  const pinAdd = (cardId: string, x: number | undefined, y: number | undefined, text: string, size?: { w: number; h: number }, out?: { keepalive?: boolean; onFail?: () => void }): void => {
+  const pinAdd = (cardId: string, x: number | undefined, y: number | undefined, text: string, size?: { w: number; h: number }, out?: DraftWrite): void => {
     const t = clip(text);
     const card = cardOf(cardId);
     if (!t || !card) return;
@@ -637,33 +687,47 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
     pinWrite(cardId, [...listOf(cardId), p], 'add', n, `${'x' in at ? 'Pin' : 'Comment'} ${n} saved on #${card.n ?? ''}.`, size, out);
   };
   // The bar's words go to the card they were typed on as a top-level comment: on a send, an answer, a skip, a card change.
-  commitDraft.current = (keepalive = false): void => {
+  commitDraft.current = (keepalive = false, explicit = false): void => {
     const d = draftRef.current;
     // Suspend only in the opening that owns this draft. Leaving it while signed out
     // must retire the words, even when the destination is also suspended.
     if (!d || (writer.current?.w === d.opening && writer.current.refused)) return;
     draftRef.current = null;
     setDraftOf(null);
+    if (d.manual && !explicit) {
+      if (!signedOutNow.current) hold(d);
+      return;
+    }
     if (!signedOutNow.current) d.send(keepalive);
   };
-  const pinRemove = (cardId: string, n: number): void => {
+  // The viewer can refresh while an editor is open. Compare the pin
+  // from that editor with the one the writer would change right now.
+  const currentPin = (cardId: string, before: PinView, unsent?: string): boolean => {
+    const p = listOf(cardId).find(p => p.n === before.n);
+    if (samePin(before, p)) return true;
+    if (unsent) hold({ cardId, text: unsent, opening: pinsOut.w, review });
+    if (mounted.current && writer.current === pinsOut) setLast({ text: 'Comment changed. Check the latest comments.' });
+    return false;
+  };
+  const pinRemove = (cardId: string, before: PinView): void => {
+    const { n } = before;
     const list = listOf(cardId);
     const card = cardOf(cardId);
-    if (!card || !list.some((p) => p.n === n)) return;
-    pinWrite(cardId, list.filter((p) => p.n !== n), 'remove', n, `Pin ${n} removed from #${card.n ?? ''}.`);
+    if (!card || !currentPin(cardId, before)) return;
+    pinWrite(cardId, list.filter((p) => p.n !== n), 'remove', n, `${before.x !== undefined ? 'Pin' : 'Comment'} ${n} removed from #${card.n ?? ''}.`);
   };
-  const pinEdit = (cardId: string, n: number, text: string): void => {
+  const pinEdit = (cardId: string, before: PinView, text: string): void => {
+    const { n } = before;
     const t = clip(text);
     const list = listOf(cardId);
-    const was = list.find((p) => p.n === n);
-    if (!was) return;
-    if (!t) { pinRemove(cardId, n); return; }
-    if (t === was.text) return;
-    pinWrite(cardId, list.map((p) => (p.n === n ? { ...p, text: t, t: new Date().toISOString() } : p)), 'edit', n, `Pin ${n} saved on #${cardOf(cardId)?.n ?? ''}.`);
+    if (!t) { pinRemove(cardId, before); return; }
+    if (!currentPin(cardId, before, t) || t === before.text) return;
+    pinWrite(cardId, list.map((p) => (p.n === n ? { ...p, text: t, t: new Date().toISOString() } : p)), 'edit', n, `${before.x !== undefined ? 'Pin' : 'Comment'} ${n} saved on #${cardOf(cardId)?.n ?? ''}.`);
   };
-  const pinMove = (cardId: string, n: number, x: number, y: number, size?: { w: number; h: number }): void => {
+  const pinMove = (cardId: string, before: PinView, x: number, y: number, size?: { w: number; h: number }): void => {
+    const { n } = before;
     const list = listOf(cardId);
-    if (!list.some((p) => p.n === n)) return;
+    if (!currentPin(cardId, before)) return;
     pinWrite(cardId, list.map((p) => (p.n === n ? { ...p, x: round4(x), y: round4(y), t: new Date().toISOString() } : p)), 'move', n, `Pin ${n} moved.`, size);
   };
 
@@ -726,14 +790,20 @@ export function useBoard(boardId: string, tick: number, source: BoardSource, onl
   const commentNotes = useMemo(() => new Map([...pins].flatMap(([id, list]) => (list.length ? [[id, [...list].sort((x, y) => y.n - x.n)[0]!.text] as const] : []))), [pins]);
   const done = cards.filter((c) => votes.get(c.id)).length;
   const status = readState.boardId === boardId ? readState.read : 'loading';
+  const saved = status === 'ready' && !pinsOut.refused && !signedOut ? notices.find((entry) => entry.cardId === top?.id) : undefined;
   return {
+    earlier: saved ? { text: saved.text, restore: () => {
+      if (draftRef.current || writer.current !== pinsOut || pinsOut.refused || signedOutNow.current) return;
+      review.forget([saved]);
+      setDraft(saved.text, true);
+    } } : null,
     predictors, predictor: Math.min(predictor, Math.max(0, predictors.length - 1)), setPredictor,
     // The setting shows one card's prediction (the slip); the end screen and Results stay sealed until shown, as
     // today's end and Results read isRevealed() only (engine :3549, :3804).
     round, pass: passIds ? { at: Math.min(at + 1, cards.length), of: cards.length } : null, startPass, jumpTo, revealed, reveal,
     each: { on: eachSet, set: setEach, possible: preds.length > 0, agent: preds.length > 1 ? null : (preds[0]?.name ?? (board ? agentName(board.spec) : 'Claude')) }, slip,
     board, copied, read: status === 'hidden' ? 'hidden' : pinsOut.refused ?? status, reload: () => void read(), cards, faces: faceMap, index: at, top, answers, votes, notes: commentNotes, done, last, enter,
-    canRewind: steps.length > 0 || at > 0, rewindStep, answer, skip, previous, rewind, draft: draftOf?.opening === pinsOut.w && draftOf.cardId === top?.id ? draftOf.text : '', setDraft, sendDraft: () => commitDraft.current(), startRound, pins, nextPin, pinAdd, pinEdit, pinMove, pinRemove,
+    canRewind: steps.length > 0 || at > 0, rewindStep, answer, skip, previous, rewind, draft: draftOf?.opening === pinsOut.w && draftOf.cardId === top?.id ? draftOf.text : '', setDraft, sendDraft: (explicit = true) => commitDraft.current(false, explicit), startRound, pins, nextPin, pinAdd, pinEdit, pinMove, pinRemove,
     writing: () => pinsOut.busy.size > 0 || votesOut.current!.anyHeld() || draftRef.current !== null,
     voteOn,
     undoGrid,

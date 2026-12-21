@@ -60,6 +60,7 @@ export const PinsRequest = z.strictObject({
   pins: z.array(Pin).max(200).openapi({ description: "The card's whole list after the change." }),
   op: z.enum(['add', 'edit', 'move', 'remove']).openapi({ description: 'What happened to one pin; the board log says so.' }),
   pin: z.number().int().min(1).openapi({ description: 'The pin the change was about.' }),
+  previous: Pin.optional().openapi({ description: 'For edits, moves and removals, the exact comment before the change. A mismatch returns 409. Older clients can omit this check.' }),
   w: z.number().int().positive().optional().openapi({ description: "The picture's pixel width when the pins were written." }),
   h: z.number().int().positive().optional(),
 }).openapi('PinsRequest');

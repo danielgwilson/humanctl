@@ -10,6 +10,8 @@ export interface BoardPinMark {
   x: number;
   y: number;
   text: string;
+  /** Identifies the comment and its revision across a held drag. */
+  revision?: string;
 }
 
 /** What a pin gesture ended with: n null for a new pin; moved false for a pin held and let go in place. */
@@ -167,7 +169,7 @@ export function BoardPins({ image, marks, active, held, focusable = false, onOpe
   );
 }
 
-interface Gesture { pid: number; n: number; x: number; y: number; mouse: boolean; t: ReturnType<typeof setTimeout> | null; grab: { n: number | null; dx: number; dy: number; x: number; y: number; moved: boolean; cx: number; cy: number } | null }
+interface Gesture { pid: number; original: BoardPinMark; n: number; x: number; y: number; mouse: boolean; t: ReturnType<typeof setTimeout> | null; grab: { n: number | null; dx: number; dy: number; x: number; y: number; moved: boolean; cx: number; cy: number } | null }
 
 export interface PinHold {
   /** The pin in the hand and where it is now, to draw while the finger moves. */
@@ -204,11 +206,12 @@ export function usePinHold(o: { image: RefObject<HTMLImageElement | null>; enabl
     const cur = g.current;
     if (!cur) return;
     cur.t = null;
-    const { marks, image } = latest.current;
-    const p = cur.n ? marks.find((m) => m.n === cur.n) : undefined;
-    const at = pinSpot(image.current, cur.x, cur.y, Boolean(cur.n));
-    if (!at || (cur.n && !p)) { clear(); return; }
-    cur.grab = { n: p ? p.n : null, dx: p ? p.x - at[0] : 0, dy: p ? p.y - at[1] : 0, x: p ? p.x : at[0], y: p ? p.y : at[1], moved: false, cx: cur.x, cy: cur.y };
+    // Finish handling the pointer even after a refresh. It must not
+    // switch from a pin drag to a vote on the picture behind it.
+    const p = cur.original;
+    const at = pinSpot(latest.current.image.current, cur.x, cur.y, true);
+    if (!at) { clear(); return; }
+    cur.grab = { n: p.n, dx: p.x - at[0], dy: p.y - at[1], x: p.x, y: p.y, moved: false, cx: cur.x, cy: cur.y };
     latest.current.onStart?.();
     setLive({ n: cur.grab.n, x: cur.grab.x, y: cur.grab.y });
     if (!cur.mouse) tick();
@@ -224,7 +227,9 @@ export function usePinHold(o: { image: RefObject<HTMLImageElement | null>; enabl
         const mk = e.target instanceof Element ? e.target.closest('.pin') : null;
         // Only a pin that is there can be held: the bare picture starts nothing.
         if (!mk) return;
-        g.current = { pid: e.pointerId, n: mk ? Number((mk as HTMLElement).dataset.n) : 0, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', t: null, grab: null };
+        const original = latest.current.marks.find(p => p.n === Number((mk as HTMLElement).dataset.n));
+        if (!original) return;
+        g.current = { pid: e.pointerId, original, n: original.n, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', t: null, grab: null };
         // The long press: one timer per press, cleared when the pointer moves away or lifts.
         g.current.t = setTimeout(start, PIN_HOLD_MS);
       },
@@ -255,6 +260,9 @@ export function usePinHold(o: { image: RefObject<HTMLImageElement | null>; enabl
         const gr = cur.grab;
         clear();
         setLive(null);
+        const was = cur.original;
+        const current = latest.current.marks.find(p => p.n === was.n);
+        if (!latest.current.enabled || !current || current.revision !== was.revision || current.x !== was.x || current.y !== was.y || current.text !== was.text) return;
         if (gr) latest.current.onDrop({ n: gr.n, x: Math.round(gr.x * 10000) / 10000, y: Math.round(gr.y * 10000) / 10000, moved: gr.moved });
       },
       onPointerCancel: (e) => {

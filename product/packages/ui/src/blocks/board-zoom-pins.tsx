@@ -1,7 +1,8 @@
 // Draw pins over the full-screen picture using the MediaViewer layer. Tap a pin for its note or hold to move it.
 // When placement is active, a tap on the picture drops a pin. Drags and holds leave the picture unchanged.
 // A press on this layer prevents drag-to-close. Done, Escape, F and the bar can still close the viewer.
-import { useRef, type PointerEvent, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { BoardPins, pinTapSpot, usePinHold, type BoardPinDrop, type BoardPinMark } from './board-pins';
 
 export interface BoardZoomPinsProps {
@@ -19,6 +20,9 @@ export interface BoardZoomPinsProps {
 }
 
 export function BoardZoomPins({ image, marks, active, placing = false, onOpen, onDrop, note }: BoardZoomPinsProps): ReactElement {
+  // Keep the note outside the transformed picture so it stays fixed to the screen.
+  const [host, setHost] = useState<Element | null>(null);
+  useLayoutEffect(() => { setHost(image.current?.closest('[data-slot="media-viewer"]') ?? null); }, [image]);
   const hold = usePinHold({ image, enabled: true, marks, onDrop });
   const press = useRef<{ id: number; pin: number; x: number; y: number } | null>(null);
   // What the layer draws: the stored pins, the one in the hand where the finger is, and a new one under it.
@@ -57,7 +61,7 @@ export function BoardZoomPins({ image, marks, active, placing = false, onOpen, o
       <div data-slot="board-zoom-pins" className={placing ? 'zoom-pins is-placing' : 'zoom-pins'} onPointerDown={down} onPointerMove={(e) => hold.handlers.onPointerMove(e)} onPointerUp={end} onPointerCancel={end}>
         <BoardPins image={image} marks={shown} focusable placing={placing} onOpen={onOpen} {...(active ? { active } : {})} {...(heldPin ? { held: heldPin } : {})} />
       </div>
-      {note}
+      {note ? (host ? createPortal(note, host) : null) : null}
     </>
   );
 }

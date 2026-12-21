@@ -120,6 +120,7 @@ Read this before writing UI. Source of truth: `scripts/registry-items.ts`. Layer
 | `voice-note` | blocks | A voice reply with playback controls, a 48-bar waveform, duration and transcript status. |
 | `voice-recorder` | blocks | The strip in the reply row while a voice note records: the bin, the dot, the clock, the live level and a hint. |
 | `talk-button` | blocks | The board's talk track button: the mic, or a red pulsing dot and the clock while it records, or why it could not start. |
+| `talk-report` | blocks | Shows recording and transcription progress on a board, how to find the comments and how to retry a failed upload. |
 | `search-scopes` | blocks | All, Needs you, Saved and Pinned over the results, and the line that says what the list holds. |
 | `palette` | blocks | Cmd K: one field that jumps to a post, a board or an action, at the top of the feed column. |
 | `key-sheet` | blocks | Every key, in a small panel at the bottom left. |

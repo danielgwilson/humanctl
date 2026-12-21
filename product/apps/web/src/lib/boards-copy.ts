@@ -3,6 +3,7 @@ import { storageKey } from '@humanctl/board/storage';
 // The cache is display only. Votes, notes and pins still go to the server. Skip the cache if it is over
 // a day old, belongs to another user (meta humanctl-person), or the page has no hidden filter.
 // Remove boards the filter now hides (board:<id>) from both the screen and the cache.
+import { stopSavingReviews } from './board-reviews';
 import { HIDDEN_META, PERSON_META, hiddenFilterHas } from '@humanctl/api/hidden-filter';
 import type { BoardSummary, BoardView } from '@humanctl/board/views';
 
@@ -71,7 +72,7 @@ export function readBoardCopy(boardId: string, now: number = Date.now()): BoardV
   const c = usable(BOARD_KEY, load<BoardCopy>(BOARD_KEY), now);
   if (!c || c.boardId !== boardId || !c.view || c.view.boardId !== boardId || c.view.hidden || !Array.isArray(c.view.cardList)) return null;
   if (hiddenFilterHas(meta(HIDDEN_META), `board:${boardId}`)) {
-    remove(BOARD_KEY);
+    dropBoardCopy(boardId);
     return null;
   }
   return c.view;
@@ -98,12 +99,20 @@ export function keepBoardCopy(view: BoardView, now: number = Date.now()): void {
 
 /** The board is gone, hidden or refused: no copy of it stays. */
 export function dropBoardCopy(boardId: string): void {
+  stopSavingReviews(boardId);
   clearTimeout(pending);
   if (load<BoardCopy>(BOARD_KEY)?.boardId === boardId) remove(BOARD_KEY);
 }
 
+/** A refused board must also disappear from the cached list. */
+export function hideBoardCopy(boardId: string): void {
+  dropBoardCopy(boardId);
+  remove(LIST_KEY);
+}
+
 /** Signed out: nothing of this person stays on the device. */
 export function dropBoardsCopies(): void {
+  stopSavingReviews(undefined, true);
   clearTimeout(pending);
   remove(LIST_KEY);
   remove(BOARD_KEY);

@@ -11,6 +11,7 @@ import { Glyph } from '../icons/glyph';
 import { animate, tweens } from '../motion';
 import { Pressable } from '../primitives/pressable';
 import { cn } from '../lib/cn';
+import { useViewerZoom } from './viewer-zoom';
 
 export interface ViewerItem {
   kind: 'image' | 'page';
@@ -89,6 +90,20 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
   const item = items[Math.min(Math.max(0, index), items.length - 1)];
   const set = items.length > 1 && items.every((x) => x.kind === 'image');
   const image = item?.kind === 'image';
+  const abortDrag = useRef<(() => void) | null>(null);
+  const zoomApi = useViewerZoom({
+    enabled: open && live && image,
+    root,
+    body,
+    key: `${item?.url ?? ''}:${set ? index : 0}`,
+    set,
+    count: items.length,
+    index,
+    pageWidth: () => pageWidth(),
+    onPage: (i) => { if (i !== index) onIndex?.(i); },
+    onCancel: () => abortDrag.current?.(),
+    target: () => (set ? body.current?.querySelectorAll<HTMLElement>('.viewer-img')[index] ?? null : body.current?.querySelector<HTMLElement>('.viewer-stage') ?? null),
+  });
 
   /** A copy of the thumbnail flies between two boxes while the ground fades (lib/hub-zoom-page.ts:58-70). */
   const fly = useCallback(async (thumb: HTMLImageElement, a: { left: number; top: number; width: number; height: number }, b: { left: number; top: number; width: number; height: number }, r0: number, r1: number, opening: boolean): Promise<void> => {
@@ -157,6 +172,7 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
   /** Done, Escape, a drag: a picture flies back into its thumbnail first when one is on screen. */
   const close = useCallback(async (): Promise<void> => {
     if (busy.current) return;
+    zoomApi.reset();
     const v = root.current;
     const thumb = zoom && image && item && !reduced() ? thumbOf(item.url, from) : null;
     if (!thumb || !v || !item) {
@@ -169,7 +185,7 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
     const a = fit((shown ?? body.current ?? v).getBoundingClientRect(), thumb.naturalWidth, thumb.naturalHeight);
     await fly(thumb, a, thumb.getBoundingClientRect(), 0, radiusOf(thumb), false);
     onClose();
-  }, [fly, from, image, item, onClose, zoom]);
+  }, [fly, from, image, item, onClose, zoom, zoomApi]);
 
   // Keys while it is open: Escape closes, left and right page a set. Nothing under it hears them.
   useEffect(() => {
@@ -229,12 +245,21 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
     if (!open || e.button > 0 || busy.current) return;
     const t = e.target as Element;
     const onBar = Boolean(t.closest('.viewer-bar')) && !t.closest('button');
-    const onImg = Boolean(t.closest('.viewer-img')) && e.isPrimary;
+    // A magnified picture is panned, not dragged closed; a second finger never starts a drag.
+    const onImg = Boolean(t.closest('.viewer-img')) && e.isPrimary && !zoomApi.scaled();
     if (!onBar && !onImg) return;
     const y0 = e.clientY;
     const t0 = performance.now();
     let dy = 0;
     let ended = false;
+    let cancelled = false;
+    abortDrag.current = () => {
+      if (cancelled || ended) return;
+      cancelled = true;
+      dy = 0;
+      root.current?.style.removeProperty('--viewer-drag');
+      setDragging(false);
+    };
     try {
       (e.target as Element).setPointerCapture(e.pointerId);
     } catch {
@@ -242,18 +267,21 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
     }
     setDragging(true);
     const move = (ev: PointerEvent): void => {
+      if (cancelled) return;
       dy = Math.max(0, ev.clientY - y0);
       root.current?.style.setProperty('--viewer-drag', String(dy));
     };
     const end = (): void => {
       if (ended) return;
       ended = true;
+      if (abortDrag.current) abortDrag.current = null;
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', end);
       document.removeEventListener('pointercancel', end);
       const fast = dy / Math.max(1, performance.now() - t0) > FLICK;
       root.current?.style.removeProperty('--viewer-drag');
       setDragging(false);
+      if (cancelled || zoomApi.multi()) return;
       if (dy > DISMISS || (fast && dy > FLICK_MIN)) void close();
     };
     document.addEventListener('pointermove', move);
@@ -309,10 +337,10 @@ export function MediaViewer({ open, items, index, onIndex, onClose, onShare, fro
             ? items.map((x) => <img key={x.url} className="viewer-img" src={x.url} alt={x.title} decoding="async" draggable={false} />)
             : image
               ? (
-                <>
+                <div className="viewer-stage">
                   <img ref={pic} className="viewer-img" src={item.url} alt={item.title} draggable={false} />
                   {layer ? layer(pic) : null}
-                </>
+                </div>
               )
               : <iframe className="viewer-frame" sandbox="allow-scripts allow-forms" referrerPolicy="no-referrer" title={item.title} src={item.url} />
           : null}

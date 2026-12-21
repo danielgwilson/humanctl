@@ -13,6 +13,7 @@ import { AT_REST, answering, cardPhase, type CardPhase, type CardPhaseEvent } fr
 import { AnswerMark, BoardAnswerOverlay } from './board-answer';
 import { BoardPins, pinTapSpot, tick, usePinHold, type BoardPinDrop, type BoardPinMark } from './board-pins';
 import { Pressable } from '../primitives/pressable';
+import type { CommentEdit } from './card-comments';
 
 export interface BoardDrag {
   dir: BoardDir | null;
@@ -108,6 +109,9 @@ export interface BoardCardPins {
   active?: number;
   onDrop: (d: BoardPinDrop) => void;
   onOpen: (n: number) => void;
+  /** Edit replaces a comment in the thread and hides the reply bar until the edit ends. */
+  edit?: CommentEdit;
+  onEdit?: (n: number) => void;
 }
 
 const REST: BoardDrag = { dir: null, progress: 0, armed: false };

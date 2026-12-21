@@ -29,6 +29,8 @@ import { BoardCardSkeleton } from '@humanctl/ui/blocks/board-skeleton';
 import { EmptyState } from '@humanctl/ui/ios/empty-state';
 import { Notice } from '@humanctl/ui/ios/notice';
 import { TalkButton } from '@humanctl/ui/blocks/talk-button';
+import { TalkReport } from '@humanctl/ui/blocks/talk-report';
+import { IconButton } from '@humanctl/ui/primitives/icon-button';
 import { NavBar, NavBarTextButton } from '@humanctl/ui/ios/nav-bar';
 import { ProgressBar } from '@humanctl/ui/ios/progress-bar';
 import type { BoardCardData, BoardDir } from '@humanctl/ui/lib/board-types';
@@ -44,7 +46,8 @@ import { closeViewer, openViewer, setViewerLayer, useViewer } from '../lib/viewe
 import { SLOW_LINE, useSlow } from '../lib/slow';
 import { plural, when } from '../lib/time';
 import { publishZoomPins, zoomPinsLayer } from './zoom-pins';
-import { dropBoardCopy, keepBoardCopy, readBoardCopy } from '../lib/boards-copy';
+import { reviewFor } from '../lib/board-reviews';
+import { hideBoardCopy, keepBoardCopy, readBoardCopy } from '../lib/boards-copy';
 import { useHidden } from '../lib/hidden';
 import { showToast } from '../lib/toast';
 import { HiddenLink } from './hidden';
@@ -54,7 +57,7 @@ import { useQueue, useStint, whenIdle } from './run';
 import { useTalk } from './use-talk';
 
 /** The board's calls: the page's api and its usage events. */
-const SOURCE: BoardSource = { copy: { read: readBoardCopy, keep: keepBoardCopy, drop: dropBoardCopy }, board: api.board, vote: api.vote, pins: api.pins, opened: api.opened, sitting: api.sitting, track };
+const SOURCE: BoardSource = { reviewFor, copy: { read: readBoardCopy, keep: keepBoardCopy, drop: hideBoardCopy }, board: api.board, vote: api.vote, pins: api.pins, opened: api.opened, sitting: api.sitting, track };
 
 export interface BoardScreenProps {
   boardId: string;
@@ -301,6 +304,7 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
       setPanelOpen(open);
       keepPanelChoice(open);
     } else setSheetOpen(open);
+    if (!open && pinNote?.inline) pinEvent({ type: 'done' });
   };
   const held = b.top ? b.votes.get(b.top.id) : undefined;
   // Report deck_opened once per board.
@@ -393,8 +397,8 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
         if (e.key === 'Escape') { e.preventDefault(); setDetails(false); }
         return;
       }
-      // A focused fold row in the details keeps its own Enter and Space: they open or shut the fold.
-      if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLElement && e.target.tagName === 'SUMMARY') return;
+      // Leave keyboard activation to the focused control.
+      if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('a, button, summary, [role="button"]')) return;
       const done = (): void => { e.preventDefault(); e.stopPropagation(); };
       const four = b.answers.answers.length === 4 || b.answers.answers.some((a) => a.dir === 'down');
       const dir = ARROWS[e.key];
@@ -428,16 +432,23 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
   // without movement opens its note.
   const cardPins = b.top ? (b.pins.get(b.top.id) ?? []) : [];
   const marks: BoardPinMark[] = [
-    ...cardPins.flatMap((p) => (p.x !== undefined && p.y !== undefined ? [{ n: p.n, x: p.x, y: p.y, text: p.text }] : [])),
+    ...cardPins.flatMap((p) => (p.x !== undefined && p.y !== undefined ? [{ n: p.n, x: p.x, y: p.y, text: p.text, revision: JSON.stringify([boardId, b.board?.voterId, b.top?.id, p.t]) }] : [])),
     ...(pinNote && !pinNote.saved && pinNote.x !== undefined && pinNote.y !== undefined && b.top && pinNote.cardId === b.top.id ? [{ n: pinNote.n, x: pinNote.x, y: pinNote.y, text: '' }] : []),
   ];
-  // The thread: every comment of the card in the order written (n rises with each one).
-  const comments: BoardComment[] = [...cardPins].sort((a, c) => a.n - c.n).map((p) => ({
+  // Track draft text as it changes. Closing the full-screen viewer with Done, F or an edge swipe
+  // remounts the note on the board, where the draft restores any unsaved text.
+  const pinText = useRef<{ key: string; text: string } | null>(null);
+  const draftOf = (p: { cardId: string; n: number; text: string }): string => (pinText.current?.key === noteKey(p) ? pinText.current.text : p.text);
+  const inlineNote = pinNote?.inline && pinNote.cardId === b.top?.id ? pinNote : null;
+  // If another device deletes the comment during an edit, keep the row until Save or Cancel.
+  const thread = [...cardPins];
+  if (inlineNote && !thread.some((p) => p.n === inlineNote.n)) thread.push(inlineNote);
+  const comments: BoardComment[] = thread.sort((a, c) => a.n - c.n).map((p) => ({
     n: p.n, text: p.text, ...(p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : {}), ...(p.t ? { time: { label: when(p.t), iso: p.t } } : {}),
   }));
-  const openPin = (n: number): void => {
+  const openPin = (n: number, inline = false): void => {
     const p = b.top ? cardPins.find((x) => x.n === n) : undefined;
-    if (b.top && p) pinEvent({ type: 'open', pin: { cardId: b.top.id, n, text: p.text, saved: true, ...(p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : {}) } });
+    if (b.top && p) pinEvent({ type: 'open', pin: { ...p, cardId: b.top.id, saved: true, ...(inline ? { inline: true as const } : {}) } });
     else pinEvent({ type: 'select', n });
   };
   const pins = b.top && !signedOut && b.read !== 'signedOut' ? {
@@ -448,30 +459,43 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
     ...(pinNote && b.top && pinNote.cardId === b.top.id ? { active: pinNote.n } : selectedPin !== null ? { active: selectedPin } : {}),
     ...(selectedPin !== null ? { selected: selectedPin } : {}),
     onSelect: (n: number | null) => pinEvent({ type: 'select', n }),
-    onRemove: (n: number) => { if (b.top) { b.pinRemove(b.top.id, n); pinEvent({ type: 'select', n: null }); } },
-    onOpen: openPin,
+    onRemove: (n: number) => {
+      // Delete from the editor must check the version the reader opened.
+      const editing = inlineNote?.n === n;
+      const original = editing ? inlineNote : cardPins.find((p) => p.n === n);
+      if (!b.top || !original) return;
+      b.pinRemove(b.top.id, original);
+      pinEvent(editing ? { type: 'remove' } : { type: 'select', n: null });
+    },
+    onOpen: (n: number) => openPin(n),
+    onEdit: (n: number) => openPin(n, true),
+    ...(inlineNote ? { edit: {
+      n: inlineNote.n,
+      text: draftOf(inlineNote),
+      onSave: (text: string) => { saveNote(text, true); pinEvent({ type: 'done' }); },
+      onCancel: () => pinEvent({ type: 'done' }),
+    } } : {}),
     onDrop: (d: BoardPinDrop) => {
       const id = b.top?.id;
       if (!id) return;
       if (d.n === null) pinEvent({ type: 'drop', draft: { cardId: id, n: b.nextPin(id), text: '', saved: false, x: d.x, y: d.y } });
-      else if (d.moved) b.pinMove(id, d.n, d.x, d.y);
-      else openPin(d.n);
+      else if (d.moved) {
+        const original = cardPins.find((p) => p.n === d.n);
+        if (original) b.pinMove(id, original, d.x, d.y);
+      } else openPin(d.n);
     },
   } : undefined;
-  // Track draft text as it changes. Closing the full-screen viewer with Done, F or an edge swipe
-  // remounts the note on the board, where the draft restores any unsaved text.
-  const pinText = useRef<{ key: string; text: string } | null>(null);
-  const draftOf = (p: { cardId: string; n: number; text: string }): string => (pinText.current?.key === noteKey(p) ? pinText.current.text : p.text);
-  const saveNote = (text: string): void => {
-    if (!pinNote) return;
-    const { cardId, n, x, y, saved } = pinNote;
+  // Only the thread's Save action can commit an inline edit. A blank edit cannot delete a comment.
+  const saveNote = (text: string, explicit = false): void => {
+    if (!pinNote || (pinNote.inline && (!explicit || !text.trim()))) return;
+    const { cardId, x, y, saved } = pinNote;
     if (!saved) { b.pinAdd(cardId, x, y, text); return; }
     // Compare with the words we opened, even if another device has since changed this comment.
     // A textarea normalizes line endings and the Board trims before sending.
     const words = (s: string): string => s.replace(/\r\n?/g, '\n').trim();
-    if (words(text) !== words(pinNote.text)) b.pinEdit(cardId, n, text);
+    if (words(text) !== words(pinNote.text)) b.pinEdit(cardId, pinNote, text);
   };
-  const pinBar = pinNote ? (
+  const pinBar = pinNote && !pinNote.inline ? (
     <BoardPinNote
       key={noteKey(pinNote)}
       n={pinNote.x !== undefined ? pinNote.n : 0}
@@ -483,7 +507,7 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
         pinEvent({ type: 'done' });
       }}
       onRemove={() => {
-        b.pinRemove(pinNote.cardId, pinNote.n);
+        if (pinNote.saved) b.pinRemove(pinNote.cardId, pinNote);
         pinEvent({ type: 'remove' });
       }}
     />
@@ -491,7 +515,7 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
   // While a pin is being placed the bar says so and ends it; an open note takes its place.
   const note = pinBar ?? (placing && pins ? <BoardPlacingBar onCancel={() => pinEvent({ type: 'escape' })} /> : null);
   // Placing and a picked comment belong to one card.
-  useEffect(() => { pinEvent({ type: 'card' }); }, [b.top?.id]);
+  useLayoutEffect(() => { pinEvent({ type: 'card' }); }, [boardId, b.board?.voterId, b.top?.id]);
   // Give this render one chance to start the motion. All cards can take the stage away without
   // changing the top card. Opening any tile later must never replay an interrupted edit.
   useEffect(() => { if (request) setRequest(undefined); }, [request]);
@@ -523,13 +547,13 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
     if (!pinNote) return undefined;
     const key = noteKey(pinNote);
     const onInput = (e: Event): void => {
-      if (e.target instanceof HTMLTextAreaElement && e.target.closest('[data-slot="board-pin-note"]')) pinText.current = { key, text: e.target.value };
+      if (e.target instanceof HTMLTextAreaElement && e.target.closest('[data-slot="board-pin-note"], [data-slot="card-comment-edit"]')) pinText.current = { key, text: e.target.value };
     };
     document.addEventListener('input', onInput, true);
     return () => document.removeEventListener('input', onInput, true);
   }, [pinNote]);
   // Words in the comment bar when the board locks are sent as a comment at once, with the hidden flag they were typed under.
-  useEffect(() => { if (locked) b.sendDraft(); }, [locked]);
+  useEffect(() => { if (locked) b.sendDraft(false); }, [locked]);
   // The mode ends with the lock; the effect below saves an open note first, from this render's value.
   useEffect(() => { if (locked) pinEvent({ type: 'lock' }); }, [locked]);
   useEffect(() => {
@@ -653,6 +677,8 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
     boardId, topCard: b.top?.id ?? '', grid, ended, hidden: b.board?.hidden === true,
     cover: results.open ? 'results' : viewerOpen ? 'viewer' : drawer ? 'drawer' : pinNote ? 'pin' : null,
     ready: b.board?.boardId === boardId,
+    cardNumber: (id) => b.board?.cardList.find((c) => c.id === id)?.n ?? null,
+    find: (id) => { b.jumpTo(id); setDetails(true); },
     away: locked || b.read === 'missing' || signedOut || b.read === 'signedOut' || (!b.board && b.read === 'failed'),
   });
   const slow = useSlow(!b.board && b.read === 'loading');
@@ -728,14 +754,16 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
   // Keep the last slip mounted while it turns back after 1.8 seconds.
   return (
     <BoardShell
+      subject={JSON.stringify([boardId, b.board?.voterId, b.top?.id])}
       overlay={<>{boardMarks && b.board && !locked ? <BoardInfoSheet open={infoOpen} onOpenChange={setInfoOpen} boardId={boardId} marks={boardMarks} fallback={boardMarks.projectSet ? null : b.board.project} hidden={Boolean(b.board.hidden)} onSaved={(m) => setMyMarks({ board: boardId, marks: m })} onArchived={() => back({ screen: 'taste' })} /> : null}{locked ? null : resultsView}{note && !noteInDrawer && !locked && !zoomOn ? note : null}</>}
       land={Boolean(b.top && shape && shape.id === b.top.id && shape.aspect > 0 && shape.aspect < 0.8)}
       {...(stint.section ? { section: stint.section } : {})}
       {...(slipShown ? { slip: <BoardSlip key={slipShown.id} agent={slipShown.agent} answer={{ label: slipShown.label, ...(slipShown.tone ? { tone: slipShown.tone } : {}) }} word={slipShown.word} {...(slipShown.why ? { why: slipShown.why } : {})} {...(slipShown.more ? { more: slipShown.more.map((x) => ({ agent: x.agent, answer: { label: x.label, ...(x.tone ? { tone: x.tone } : {}) }, word: x.word })) } : {})} on={Boolean(b.slip)} /> } : {})}
       panelOpen={wide && detailsOpen && Boolean(topFace) && !locked}
       rail={rail}
-      bar={<NavBar variant="board" title={title} count={b.board && !locked ? (b.pass ? `pass ${b.pass.at} / ${b.pass.of}` : `${b.done} / ${total}`) : undefined} countRoll={!b.pass} back={{ label: boardBack(), onClick: () => back({ screen: 'taste' }) }} {...(talk.button || live || (boardMarks && !locked) ? { actions: <>{talk.button ? <TalkButton {...talk.button} /> : null}{live ? <NavBarTextButton label="Results" onClick={() => openResults('answers')} /> : null}{boardMarks && !locked ? <NavBarTextButton label="Settings" onClick={() => setInfoOpen(true)} /> : null}</> } : {})} />}
+      bar={<NavBar variant="board" title={title} count={b.board && !locked ? (b.pass ? `pass ${b.pass.at} / ${b.pass.of}` : `${b.done} / ${total}`) : undefined} countRoll={!b.pass} back={{ label: boardBack(), onClick: () => back({ screen: 'taste' }) }} {...(talk.button || live || (boardMarks && !locked) ? { actions: <>{talk.button ? <TalkButton {...talk.button} /> : null}{live ? <NavBarTextButton label="Results" onClick={() => openResults('answers')} /> : null}{boardMarks && !locked ? <IconButton variant="bar" glyph="gear" title="Settings" label="Settings" onClick={() => setInfoOpen(true)} /> : null}</> } : {})} />}
       progress={live ? <ProgressBar variant="board" done={b.done} total={Math.max(1, total)} label={`${b.done} of ${total} answered`} /> : null}
+      talk={live && talk.report ? <TalkReport {...talk.report} /> : null}
       stage={stage}
       controls={
         live && !ended ? <BoardControls
@@ -748,7 +776,7 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
           ended={ended}
           answered={Boolean(held)}
           {...(drag ? { drag } : {})}
-          {...(hintLine ? { last: hintLine } : b.last ? { last: b.last } : held && b.answers ? { last: { text: `#${b.top?.n ?? ''} · ${b.answers.labelOf(held)}`, ...(b.answers.toneOf(held) ? { tone: b.answers.toneOf(held)! } : {}) } } : {})}
+          {...(b.earlier && !detailsOpen ? { last: { text: 'Check comment', action: { label: 'View', onPress: () => setDetails(true) } } } : hintLine ? { last: hintLine } : b.last ? { last: b.last } : held && b.answers ? { last: { text: `#${b.top?.n ?? ''} · ${b.answers.labelOf(held)}`, ...(b.answers.toneOf(held) ? { tone: b.answers.toneOf(held)! } : {}) } } : {})}
         /> : null
       }
       details={
@@ -767,7 +795,7 @@ export function BoardScreen({ boardId, run, grid = false, tick, rail, signedOut 
               clearTimeout(drawerAnswer.current);
               drawerAnswer.current = setTimeout(() => ask(dir, onCard), DRAWER_ANSWER_MS);
             }}
-            {...(pins ? { comment: { value: b.draft, onChange: b.setDraft, onSend: b.sendDraft } } : {})}
+            {...(pins ? { comment: { value: b.draft, onChange: b.setDraft, onSend: b.sendDraft, ...(b.earlier ? { earlier: b.earlier } : {}) } } : {})}
             {...(b.board && (b.revealed || b.each.on) ? { predictions: drawerCalls(b.board, b.top, held) } : {})}
             {...(pins ? { pins } : {})}
             {...(noteInDrawer ? { pinNote: note } : {})}

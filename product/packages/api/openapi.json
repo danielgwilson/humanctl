@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "humanctl",
-    "version": "0.21.2",
+    "version": "0.21.3",
     "description": "Agents post to a person's phone and hear the answers. Agent tokens: Authorization: Bearer hct_... . People sign in via a local link, phone pairing or an authenticating reverse proxy."
   },
   "components": {
@@ -6969,6 +6969,16 @@
             "minimum": 1,
             "description": "The pin the change was about."
           },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "description": "For edits, moves and removals, the exact comment before the change. A mismatch returns 409. Older clients can omit this check."
+              }
+            ]
+          },
           "w": {
             "type": "integer",
             "exclusiveMinimum": 0,
@@ -8242,6 +8252,83 @@
           "voice",
           "text",
           "transcribed"
+        ]
+      },
+      "TalkStatusResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "transcribes": {
+            "type": "boolean",
+            "description": "True if the server has a transcriber configured."
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TalkPieceResult"
+            },
+            "description": "The latest 30 pieces for this voter and board, oldest first. Restarting the server clears this status list."
+          }
+        },
+        "required": [
+          "ok",
+          "transcribes",
+          "pieces"
+        ]
+      },
+      "TalkPieceResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "words",
+              "audio",
+              "silent",
+              "failed"
+            ],
+            "description": "Processing means the server accepted the piece. Words means at least one card received text. Audio means the recording was kept without adding text to a card. Silent means the piece was too short, had no sound, or yielded no words. Failed means processing or transcription failed."
+          },
+          "start": {
+            "type": "string",
+            "description": "ISO time the piece began."
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Duration in seconds. Zero until measured."
+          },
+          "kept": {
+            "type": "boolean",
+            "description": "True if the server saved the audio."
+          },
+          "take": {
+            "type": "string",
+            "description": "Recording identifier supplied by the page in x-talk-take."
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of cards that received text from this piece."
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "start",
+          "seconds",
+          "kept",
+          "cards"
         ]
       },
       "TalkResponse": {
@@ -15209,6 +15296,114 @@
       }
     },
     "/api/boards/{boardId}/talk": {
+      "get": {
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "proxySignIn": []
+          }
+        ],
+        "summary": "Check board recording status",
+        "description": "Lists recent pieces for the signed-in voter. Each piece starts as processing after a 202 response. An agent token receives 404. A hidden board requires ?hidden=1 or the request returns 403.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+              "example": "rebuild-confirm"
+            },
+            "required": true,
+            "name": "boardId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "hidden",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recording status and transcriber availability.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalkStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No audio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the person sends voice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such item or board.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Over 12 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Not audio the page records: webm, ogg, mp4, aac, wav or mpeg.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "boards"
@@ -15253,6 +15448,16 @@
             "required": false,
             "description": "ISO time the piece began; more than a day from the server's clock uses the server's.",
             "name": "x-talk-start",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Send the same identifier for each piece of a recording. The server accepts 1 to 40 letters, digits, hyphens or underscores and ignores other values."
+            },
+            "required": false,
+            "description": "Send the same identifier for each piece of a recording. The server accepts 1 to 40 letters, digits, hyphens or underscores and ignores other values.",
+            "name": "x-talk-take",
             "in": "header"
           },
           {

@@ -79,13 +79,23 @@ export interface BoardCopy {
   drop: (id: string) => void;
 }
 
+/** A rejected comment can be restored only by the reader who wrote it. */
+export interface EarlierFeedback { id: string; cardId: string; text: string }
+export interface FeedbackReview {
+  list: () => readonly EarlierFeedback[];
+  subscribe: (notify: () => void) => () => void;
+  save: (item: EarlierFeedback) => void;
+  forget: (items: readonly EarlierFeedback[]) => void;
+}
+
 /** What the board needs from the page: its reads and writes, and the usage events. */
 export interface BoardSource {
   copy?: BoardCopy;
+  reviewFor: (board: BoardView) => FeedbackReview;
   board: (id: string) => Promise<BoardResult<BoardView>>;
   vote: (board: string, card: string, v: string, opts?: WriteOpts) => Promise<BoardResult<unknown>>;
   /** Writes a card's whole pin list; op and pin say what changed, for the board log. */
-  pins: (board: string, card: string, body: { pins: PinView[]; op: 'add' | 'edit' | 'move' | 'remove'; pin: number; w?: number; h?: number }, opts?: WriteOpts) => Promise<BoardResult<unknown>>;
+  pins: (board: string, card: string, body: { pins: PinView[]; op: 'add' | 'edit' | 'move' | 'remove'; pin: number; previous?: PinView; w?: number; h?: number }, opts?: WriteOpts) => Promise<BoardResult<unknown>>;
   /** Record a visit so the Taste badge can flag later changes. */
   opened: (board: string) => Promise<BoardResult<unknown>>;
   /** Opens a later round; answers with the board open on it. */

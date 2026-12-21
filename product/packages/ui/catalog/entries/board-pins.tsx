@@ -27,7 +27,7 @@ const entry: CatalogEntry = {
   props: [
     { name: 'placing', type: 'boolean', description: 'Placing a pin: the picture shows a crosshair.' },
     { name: 'image', type: 'RefObject<HTMLImageElement>', description: 'The picture the pins sit on.' },
-    { name: 'marks', type: 'BoardPinMark[]', description: 'n, x, y and text of each pin.' },
+    { name: 'marks', type: 'BoardPinMark[]', description: 'The number, position and text of each pin. Pass a revision to cancel a drag if another session changes the comment.' },
     { name: 'active', type: 'number', description: 'The pin whose note is open.' },
     { name: 'held', type: 'number', description: 'The pin in the hand.' },
     { name: 'focusable', type: 'boolean', description: 'Pins in the tab order (the drawer).' },

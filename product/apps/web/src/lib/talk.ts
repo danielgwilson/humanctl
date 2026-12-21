@@ -14,6 +14,8 @@ import { profileHeaders } from '@humanctl/board/storage';
 // When a run changes boards, aim() cuts the current piece for the previous board and starts one for
 // the new board. The microphone stays open across the transition.
 
+import { summarize, type TalkPieceResult, type TalkReport } from './talk-report';
+
 const PIECE_MIN_MS = 15_000;
 const PIECE_MAX_MS = 45_000;
 const PAUSE_MS = 400;
@@ -22,7 +24,7 @@ const QUEUE_MAX = 20;
 const MARKS_MAX = 400;
 const MIMES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
-export interface TalkPieceOut { blob: Blob; wall: number; ms: number; marks: Array<[string, number]>; boardId: string; hidden: boolean }
+export interface TalkPieceOut { /** One id from the tap that starts a recording to the tap that stops it. */ take?: string; blob: Blob; wall: number; ms: number; marks: Array<[string, number]>; boardId: string; hidden: boolean }
 
 export interface TalkEnv {
   getUserMedia: () => Promise<MediaStream>;
@@ -34,16 +36,29 @@ export interface TalkEnv {
   wall: () => number;
   frame: (fn: (t: number) => void) => number;
   cancelFrame: (id: number) => void;
-  /** Sends one piece; the status, 'hidden' when refused because the board is hidden, or null offline. */
-  post: (piece: TalkPieceOut) => Promise<number | 'hidden' | null>;
+  /** Sends one piece; the status, 'hidden' when refused because the board is hidden, or null offline. `accepted`
+   *  gets the server's piece id from a 202. */
+  post: (piece: TalkPieceOut, accepted?: (id: string) => void) => Promise<number | 'hidden' | null>;
   hidden: () => boolean;
+  /** What became of this person's pieces on a board (GET /api/boards/<id>/talk); null when it could not be read. */
+  status?: (boardId: string, hidden: boolean) => Promise<TalkStatus | null>;
+  later?: (fn: () => void, ms: number) => number;
+  cancelLater?: (id: number) => void;
 }
+
+export interface TalkStatus { transcribes: boolean; pieces: TalkPieceResult[] }
 
 /** `starting`: the microphone was asked for and has not answered. `paused`: stopped for a covered board or hidden page, and
  *  starts again on return. `on` is true only in `on`. */
 export type TalkState = 'idle' | 'starting' | 'on' | 'paused';
 
-export interface TalkSnapshot { state: TalkState; on: boolean; clock: string; message: string }
+export interface TalkSnapshot {
+  state: TalkState; on: boolean; clock: string; message: string;
+  /** What became of the latest recording on the board now aimed at; null when none or not yet known. */
+  report: TalkReport | null;
+  /** The server has no transcriber: a recording is kept as audio only. Null until the server has answered. */
+  transcribes: boolean | null;
+}
 
 export const talkClock = (ms: number): string => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -78,13 +93,14 @@ export function browserTalkEnv(): TalkEnv {
     wall: () => Date.now(),
     frame: (fn) => requestAnimationFrame(fn),
     cancelFrame: (id) => cancelAnimationFrame(id),
-    post: async (x) => {
+    post: async (x, accepted) => {
       try {
         const res = await fetch(`/api/boards/${encodeURIComponent(x.boardId)}/talk${x.hidden ? '?hidden=1' : ''}`, {
           method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', body: x.blob,
-          headers: { ...profileHeaders(), 'x-humanctl-client': 'page', 'content-type': x.blob.type || 'audio/webm', 'x-talk-start': new Date(x.wall).toISOString(), 'x-talk-seconds': (x.ms / 1000).toFixed(1), 'x-talk-marks': encodeURIComponent(JSON.stringify(x.marks.slice(0, MARKS_MAX))) },
+          headers: { ...profileHeaders(), 'x-humanctl-client': 'page', 'content-type': x.blob.type || 'audio/webm', 'x-talk-start': new Date(x.wall).toISOString(), 'x-talk-seconds': (x.ms / 1000).toFixed(1), ...(x.take ? { 'x-talk-take': x.take } : {}), 'x-talk-marks': encodeURIComponent(JSON.stringify(x.marks.slice(0, MARKS_MAX))) },
         });
         if (res.type === 'opaqueredirect') return 401;
+        if (res.status === 202) { const body = await res.json().catch(() => null) as { id?: unknown } | null; if (typeof body?.id === 'string') accepted?.(body.id); }
         if (res.status === 403) {
           const body = await res.json().catch(() => null) as { hidden?: unknown } | null;
           if (body?.hidden === true) return 'hidden';
@@ -93,13 +109,23 @@ export function browserTalkEnv(): TalkEnv {
       } catch { return null; }
     },
     hidden: () => document.visibilityState === 'hidden',
+    status: async (boardId, hidden) => {
+      try {
+        const res = await fetch(`/api/boards/${encodeURIComponent(boardId)}/talk${hidden ? '?hidden=1' : ''}`, { credentials: 'same-origin', cache: 'no-store', redirect: 'manual', headers: { ...profileHeaders(), 'x-humanctl-client': 'page' } });
+        if (res.status !== 200) return null;
+        const body = await res.json() as { transcribes?: unknown; pieces?: unknown };
+        return { transcribes: body.transcribes === true, pieces: Array.isArray(body.pieces) ? body.pieces as TalkPieceResult[] : [] };
+      } catch { return null; }
+    },
+    later: (fn, ms) => window.setTimeout(fn, ms),
+    cancelLater: (id) => window.clearTimeout(id),
   };
 }
 
-interface Piece { rec: MediaRecorder; chunks: Blob[]; t0: number; wall: number; marks: Array<[string, number]>; ms: number; next: boolean; boardId: string; hidden: boolean }
+interface Piece { take: string; rec: MediaRecorder; chunks: Blob[]; t0: number; wall: number; marks: Array<[string, number]>; ms: number; next: boolean; boardId: string; hidden: boolean }
 
 export class TalkControl {
-  private snap: TalkSnapshot = { state: 'idle', on: false, clock: '0:00', message: '' };
+  private snap: TalkSnapshot = { state: 'idle', on: false, clock: '0:00', message: '', report: null, transcribes: null };
   private readonly listeners = new Set<() => void>();
   // A paused recording waits for the board and the page to both be visible.
   private boardCovered = false;
@@ -115,10 +141,23 @@ export class TalkControl {
   private heard = false;
   private top = '';
   private busy = false;
+  /** Names the recording now running: new at each tap that starts one, kept across a pause and its resume. */
+  private take = '';
   private sent = 0;
   /** aim() sets the board and visibility flag for the next piece. */
   private target = { boardId: '', hidden: false };
   readonly queue: TalkPieceOut[] = [];
+  private readonly server = new Map<string, TalkPieceResult[]>();
+  // Uploads are serialized. Wait only for the most recent receipt until it appears in the
+  // server's rolling history. Older IDs can disappear as the list fills or the server restarts.
+  private readonly pendingReceipt = new Map<string, string>();
+  private readonly refused = new Map<string, { take: string | undefined; count: number }>();
+  /** Pieces whose last send failed (offline, 408, 429, 5xx): they wait, and the page says so. */
+  private readonly failed = new WeakSet<TalkPieceOut>();
+  private retryAt = 0;
+  private poll = 0;
+  private statusRead = 0;
+  private tries = 0;
   private readonly env: TalkEnv;
   private readonly track: (event: string, props: Record<string, string | number | boolean>) => void;
 
@@ -132,6 +171,70 @@ export class TalkControl {
   private set(next: Partial<TalkSnapshot>): void {
     this.snap = { ...this.snap, ...next };
     for (const l of this.listeners) l();
+  }
+
+  private refuse(piece: TalkPieceOut): void {
+    const prior = this.refused.get(piece.boardId);
+    const count = prior && prior.take === piece.take ? prior.count + 1 : 1;
+    this.refused.set(piece.boardId, { take: piece.take, count });
+    if (piece.take !== this.take) return;
+    this.pendingReceipt.delete(piece.boardId);
+  }
+
+  /** Rebuilds the report for the board now aimed at from the server's last list and what this page knows. */
+  private publish(): void {
+    const id = this.target.boardId;
+    const refused = this.refused.get(id);
+    const unsent = this.queue.filter((x) => x.boardId === id && this.failed.has(x));
+    const take = unsent.at(-1)?.take ?? refused?.take;
+    const pieces = this.server.get(id) ?? [];
+    // A rejected upload has no server receipt. Never attribute an older recording's success to it.
+    const report = id ? summarize(id, take ? pieces.filter(p => p.take === take) : pieces, {
+      ...(take ? { take } : {}),
+      unsent: unsent.length,
+      refused: refused?.count ?? 0,
+      unseen: this.pendingReceipt.has(id) ? 1 : 0,
+    }) : null;
+    if (JSON.stringify(report) !== JSON.stringify(this.snap.report)) this.set({ report });
+  }
+
+  /** Asks the server what became of this board's pieces. A piece still processing, or accepted and not yet listed,
+   *  asks again soon, so Saved never rests on the 202 alone. */
+  async refresh(): Promise<void> {
+    const { boardId, hidden } = this.target;
+    const read = this.env.status;
+    if (!boardId || !read) return;
+    const generation = ++this.statusRead;
+    const got = await read(boardId, hidden);
+    // A late read must not cancel another board's poll or undo a newer result.
+    if (generation !== this.statusRead || boardId !== this.target.boardId) return;
+    if (got) {
+      this.server.set(boardId, got.pieces);
+      const pending = this.pendingReceipt.get(boardId);
+      if (pending && got.pieces.some(p => p.id === pending)) this.pendingReceipt.delete(boardId);
+      if (this.snap.transcribes !== got.transcribes) this.set({ transcribes: got.transcribes });
+    }
+    this.publish();
+    this.cancelPoll();
+    const waiting = this.snap.report?.kind === 'processing' || (!got && this.pendingReceipt.has(boardId));
+    if (waiting && boardId === this.target.boardId && this.env.later) {
+      this.tries += 1;
+      this.poll = this.env.later(() => { this.poll = 0; void this.refresh(); }, this.tries < 30 ? 2000 : 10_000);
+    }
+  }
+
+  private cancelPoll(): void {
+    if (this.poll && this.env.cancelLater) this.env.cancelLater(this.poll);
+    this.poll = 0;
+  }
+
+  /** The page is leaving: no more asking. */
+  close(): void {
+    this.statusRead += 1;
+    this.target = { boardId: '', hidden: false };
+    this.cancelPoll();
+    if (this.retryAt && this.env.cancelLater) this.env.cancelLater(this.retryAt);
+    this.retryAt = 0;
   }
 
   /** The button. */
@@ -149,6 +252,7 @@ export class TalkControl {
     // on this piece and use the updated flag for the next one.
     const flipped = !moved && hidden !== this.target.hidden;
     this.target = { boardId, hidden };
+    if (moved) { this.tries = 0; this.publish(); if (boardId) void this.refresh(); else this.cancelPoll(); }
     if (!moved && !flipped) { this.topChanged(topCard); return; }
     this.top = topCard;
     if (!this.snap.on || !this.stream) return;
@@ -162,6 +266,7 @@ export class TalkControl {
     if (!this.target.boardId) { if (this.snap.state === 'paused') this.set({ state: 'idle' }); return; }
     // The card or even the board can change before permission arrives. Keep the live top through the await.
     this.top = topCard;
+    if (byTap || !this.take) { this.take = `${this.env.wall().toString(36)}${Math.random().toString(36).slice(2, 8)}`; this.refused.clear(); }
     const n = ++this.n;
     this.set({ state: 'starting', message: byTap ? '' : this.snap.message });
     let stream: MediaStream;
@@ -253,19 +358,26 @@ export class TalkControl {
 
   private open(): void {
     const rec = this.env.newRecorder(this.stream!);
-    const p: Piece = { rec, chunks: [], t0: this.env.now(), wall: this.env.wall(), marks: this.top ? [[this.top, 0]] : [], ms: 0, next: false, ...this.target };
+    const p: Piece = { take: this.take, rec, chunks: [], t0: this.env.now(), wall: this.env.wall(), marks: this.top ? [[this.top, 0]] : [], ms: 0, next: false, ...this.target };
     rec.addEventListener('dataavailable', (e) => { if (e.data.size) p.chunks.push(e.data); });
     rec.addEventListener('stop', () => {
       if (!p.ms) p.ms = this.env.now() - p.t0;
       const blob = new Blob(p.chunks, { type: rec.mimeType || 'audio/webm' });
       p.chunks = [];
-      if (blob.size && p.ms > PAUSE_MS) { this.queue.push({ blob, wall: p.wall, marks: p.marks, ms: p.ms, boardId: p.boardId, hidden: p.hidden }); if (this.queue.length > QUEUE_MAX) this.queue.shift(); }
+      if (blob.size && p.ms > PAUSE_MS) { this.queue.push({ take: p.take, blob, wall: p.wall, marks: p.marks, ms: p.ms, boardId: p.boardId, hidden: p.hidden }); if (this.queue.length > QUEUE_MAX) this.dropOldest(); }
+      this.publish();
       this.send();
       if (p.next && this.snap.on && this.stream && !this.piece) { try { this.open(); } catch { this.stop('recorder'); } }
     });
     rec.start(1000);
     this.piece = p;
     this.quiet = 0;
+  }
+
+  private dropOldest(): void {
+    // An in-flight upload owns the first slot until its acknowledgement removes it.
+    const [gone] = this.queue.splice(this.busy ? 1 : 0, 1);
+    if (gone) this.refuse(gone);
   }
 
   /** Ends the piece in hand; the next opens first, so the two overlap by a few milliseconds of the pause. */
@@ -287,7 +399,8 @@ export class TalkControl {
     if (this.busy || !this.queue.length) return;
     const x = this.queue[0]!;
     this.busy = true;
-    void this.env.post(x).then((got) => {
+    let id = '';
+    void this.env.post(x, (got) => { id = got; }).then((got) => {
       this.busy = false;
       if (got === 'hidden' && !x.hidden && this.queue[0] === x) {
         this.queue[0] = { ...x, hidden: true };
@@ -298,9 +411,21 @@ export class TalkControl {
       const status = got === 'hidden' ? 403 : got;
       if (status !== null && ((status >= 200 && status < 300) || (status >= 400 && status < 500 && status !== 408 && status !== 429))) {
         this.queue.shift();
-        if (status < 300) this.sent += 1;
+        if (status < 300) {
+          this.sent += 1;
+          if (this.refused.get(x.boardId)?.take !== x.take) this.refused.delete(x.boardId);
+          if (id) this.pendingReceipt.set(x.boardId, id);
+        } else this.refuse(x);
+        this.tries = 0;
+        this.publish();
+        if (x.boardId === this.target.boardId) void this.refresh();
         this.send();
+        return;
       }
+      // Offline, 408, 429 or 5xx: it stays first in line, and goes again in a few seconds.
+      this.failed.add(this.queue[0] ?? x);
+      this.publish();
+      if (!this.retryAt && this.env.later) this.retryAt = this.env.later(() => { this.retryAt = 0; this.send(); }, 8000);
     });
   }
 

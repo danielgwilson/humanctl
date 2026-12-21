@@ -85,8 +85,8 @@
             "bytes": 114803
           },
           "styles.css": {
-            "sha256": "29ee020d784176413382c60e0dac25309ac2d11bba34bc1ad1a9f26fab8a0b16",
-            "bytes": 2982
+            "sha256": "023a2ea4c98fb5c87d88fca390effa66197a14e09905c978c7df71abc548a465",
+            "bytes": 3018
           }
         }
       }
@@ -889,6 +889,7 @@
         "react@19.2.4"
       ],
       "registryDependencies": [
+        "cn",
         "pressable"
       ],
       "files": [
@@ -905,8 +906,8 @@
         "layer": "ios",
         "files": {
           "ios/notice.tsx": {
-            "sha256": "6628189822e2cd6ff77b02f0b970c7f516070c71f781bc70efa1fd1cfab82315",
-            "bytes": 943
+            "sha256": "ad373887472a6c73dd878721e89490c973ef67b976bcdca8ee7732d84ca0a0c9",
+            "bytes": 1243
           },
           "ios/notice.css": {
             "sha256": "16b8f4dfca1e3b83e211eedd66b03d5a95b1b4b0595d84c193d0a1e9a71e7008",
@@ -1079,12 +1080,12 @@
         "layer": "ios",
         "files": {
           "ios/sheet.tsx": {
-            "sha256": "e7f365192652c3db75bff6333501f98ab7a6e6b4fe5587578cd4a90da6abffd0",
-            "bytes": 4041
+            "sha256": "bfcdd12a1c7cb80f20fbf5e8ed4b12bf8ce770c08ce40c84bf2144227a092121",
+            "bytes": 6002
           },
           "ios/sheet.css": {
-            "sha256": "6aa5517a505fb45a9f2b07b371447a1894b497fea86fb2de544c19d64312e5fe",
-            "bytes": 1961
+            "sha256": "490eff216c8f7e903415387d62c13119b0f113a6c00e9adbd354238f986dddf5",
+            "bytes": 2345
           }
         },
         "interactive": true,
@@ -1642,18 +1643,26 @@
         {
           "path": "packages/ui/src/blocks/media-viewer.css",
           "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/viewer-zoom.ts",
+          "type": "registry:block"
         }
       ],
       "meta": {
         "layer": "blocks",
         "files": {
           "blocks/media-viewer.tsx": {
-            "sha256": "fb7c97cb0a19af7b861280b4fae82bc4b71bfe570d35a043154b9de816d68d1d",
-            "bytes": 15889
+            "sha256": "6601f922daafc89b96d65047a0283635e73f4bff3b656ef7089fc74fcfc391af",
+            "bytes": 17019
           },
           "blocks/media-viewer.css": {
-            "sha256": "16528a5e1d0d92fba265148ba26b936074da560ae74400d09bcbccef8f5cf799",
-            "bytes": 5811
+            "sha256": "c4de727d6225fd7f458e94c89b849c400860a3d702b67b49e0b8a360af31c453",
+            "bytes": 6205
+          },
+          "blocks/viewer-zoom.ts": {
+            "sha256": "cfe1fc4aa078f443a0c564735dc6e41c9f5ff6789705b079f8f7b514f4b3a26b",
+            "bytes": 10175
           }
         },
         "interactive": true
@@ -2343,7 +2352,8 @@
         "react@19.2.4"
       ],
       "registryDependencies": [
-        "cn"
+        "cn",
+        "pressable"
       ],
       "files": [
         {
@@ -2359,8 +2369,8 @@
         "layer": "blocks",
         "files": {
           "blocks/board-shell.tsx": {
-            "sha256": "e7d1a6a2cf4c680cb0d1a0c444539e898c3da5bfba86b7daeaf1fb548459ab4f",
-            "bytes": 2892
+            "sha256": "f324bd037bf86dcdf6d2fa0b37a702d381628d147fea60540e35f8a2dd7a1505",
+            "bytes": 3436
           },
           "blocks/board-shell.css": {
             "sha256": "5d85e500c4d76e4502aa39c4e23d3419d6bd7f1e8fa683b64cae81778b35c693",
@@ -2381,6 +2391,7 @@
         "board-answer",
         "board-pins",
         "board-types",
+        "card-comments",
         "cn",
         "icons",
         "motion",
@@ -2404,8 +2415,8 @@
         "layer": "blocks",
         "files": {
           "blocks/board-card.tsx": {
-            "sha256": "6c66346209e5398e38ca0f019fbf610ca2ea894dab91880bfc0ac6dd60159fc7",
-            "bytes": 38256
+            "sha256": "8e2304f7cabdf8751435b89a4d15d8f192649dbb873ffe2535080262d139b675",
+            "bytes": 38454
           },
           "blocks/board-card.css": {
             "sha256": "17efb67d253f208ee6e6ff0f1295be9931839b8614d2ab420dc1b483e5841d1e",
@@ -2513,6 +2524,7 @@
         "card-comments",
         "cn",
         "icons",
+        "notice",
         "post-text",
         "pressable",
         "reply-field",
@@ -2532,11 +2544,11 @@
         "layer": "blocks",
         "files": {
           "blocks/board-details.tsx": {
-            "sha256": "1d9e2bc74fbd2b51f012e15001dee4319d6fb2d683b2589679e936c7a7805a06",
-            "bytes": 16583
+            "sha256": "4fac33f909518e1454d2aead6130b62c754634719e5cee30e6bb8f78b3a35701",
+            "bytes": 17074
           },
           "blocks/board-details.css": {
-            "sha256": "7b4839b98eeedcf469cd262f28fd4eb79fc44dd70609012ced7d9b02b06d0837",
+            "sha256": "afc3cb156bdccfc79bd9898deb5fcbf58d4440261a0b64028defc6185ecff408",
             "bytes": 9558
           }
         },
@@ -2607,8 +2619,8 @@
         "layer": "blocks",
         "files": {
           "blocks/board-pins.tsx": {
-            "sha256": "f703ec410ba0d4e47f783a126527a8a51a5eeb3324c663964e6033aa8f9a12a1",
-            "bytes": 12392
+            "sha256": "3a5b2903a258f311947eace0764b1722992075918d6c8cdda230c4e8ffde50e8",
+            "bytes": 12876
           },
           "blocks/board-pins.css": {
             "sha256": "48a863c0b1c78e535a538b28fc2537c9f261c750918d00b4a40261d32e4236e2",
@@ -2624,6 +2636,7 @@
       "title": "Board zoom pins",
       "description": "Pins on a card's picture in the full-screen viewer: the markers, hold to move a pin, tap a pin for its note.",
       "dependencies": [
+        "react-dom@19.2.4",
         "react@19.2.4"
       ],
       "registryDependencies": [
@@ -2643,12 +2656,12 @@
         "layer": "blocks",
         "files": {
           "blocks/board-zoom-pins.tsx": {
-            "sha256": "9124d4b2bac9fed50c34e5d1745f9551d48232369a3dc7281a98539dd4dc262f",
-            "bytes": 3191
+            "sha256": "6f366e0a5955d99be582a56924967cff0e997df8f9d64eb4a00d46f7518897b7",
+            "bytes": 3562
           },
           "blocks/board-zoom-pins.css": {
-            "sha256": "99ddf593408aeda99a301faf2937ce8acb4829e16418d3ea05f66d85b8f60992",
-            "bytes": 465
+            "sha256": "8224f3bc6282f00df1da47aed3bf03c25c5d81a65b2254a21f20ee8ffc2de13d",
+            "bytes": 615
           }
         },
         "interactive": true
@@ -2680,8 +2693,8 @@
         "layer": "blocks",
         "files": {
           "blocks/board-pin-note.tsx": {
-            "sha256": "d3027ba777c740463f60e12886e7ddfa5552fa11a69ef2274fce378fa19ed2f4",
-            "bytes": 5292
+            "sha256": "ede04e8dddb8e05bab80306352c50f64ff4fa4f0c181e278684024684768c384",
+            "bytes": 5823
           },
           "blocks/board-pin-note.css": {
             "sha256": "fa41b83f064f87776e80835f2a73d9f5e31ed85eb8a32b7aadaa8003a25381a4",
@@ -2775,7 +2788,8 @@
         "board-card",
         "icons",
         "pressable",
-        "reply-thread"
+        "reply-thread",
+        "text-field"
       ],
       "files": [
         {
@@ -2791,12 +2805,12 @@
         "layer": "blocks",
         "files": {
           "blocks/card-comments.tsx": {
-            "sha256": "f8614cdc0749c8119675218bf6f43dbee6a4492f6023820d0ae737795808c42b",
-            "bytes": 3174
+            "sha256": "bb852f603d79ab6161978a1889fae6e5958d6d46ec0a7d918b29ba021879f63f",
+            "bytes": 5577
           },
           "blocks/card-comments.css": {
-            "sha256": "8019b97344ddc806dd22ae2ca8974134ed8deabbc2b94c9f42f2ff9535c74de5",
-            "bytes": 1425
+            "sha256": "43a339264bcc9a57bca02421e5ec6eb132095301ea00fabae2dbfad37da5a7b3",
+            "bytes": 1944
           }
         },
         "interactive": true
@@ -3460,12 +3474,49 @@
         "layer": "blocks",
         "files": {
           "blocks/talk-button.tsx": {
-            "sha256": "a263cf1fb51f5b0f87401c871f2e16a01025154d11cf399c5434aa1de1a51f86",
-            "bytes": 1496
+            "sha256": "b19ff9073bc2e11ab02016b81baaa056af828a598dca1ea1530d9378f8084500",
+            "bytes": 1664
           },
           "blocks/talk-button.css": {
-            "sha256": "5a79ea730f10df299c68653a7c25171db532b46a70162da5cdcf49c7afe80035",
-            "bytes": 1494
+            "sha256": "0aa4f2cdb4628dab607120f8ce3e233cd6f21472070bf9b2f9344cd1c64a30ce",
+            "bytes": 1643
+          }
+        },
+        "interactive": true
+      }
+    },
+    {
+      "name": "talk-report",
+      "type": "registry:block",
+      "title": "Talk report",
+      "description": "Shows recording and transcription progress on a board, how to find the comments and how to retry a failed upload.",
+      "dependencies": [
+        "react@19.2.4"
+      ],
+      "registryDependencies": [
+        "cn",
+        "pressable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/talk-report.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "packages/ui/src/blocks/talk-report.css",
+          "type": "registry:block"
+        }
+      ],
+      "meta": {
+        "layer": "blocks",
+        "files": {
+          "blocks/talk-report.tsx": {
+            "sha256": "f52008fe35f118d97fcf88cfbdbcc3927edc5592821e7590cb44aa33c6c6e575",
+            "bytes": 1446
+          },
+          "blocks/talk-report.css": {
+            "sha256": "a4aa0dd939ccee56173645e4b73b00825e5d83b2f285f2ba852cbc03806cd946",
+            "bytes": 1153
           }
         },
         "interactive": true

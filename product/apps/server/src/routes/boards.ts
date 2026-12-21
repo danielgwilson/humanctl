@@ -310,6 +310,11 @@ export function boardRoutes(app: OpenAPIHono<AppEnv>, deps: Deps): void {
     const stored = pinsFor(db, a.ownerId, boardId, a.voterId).find((x) => x.cardId === cardId)?.pins ?? [];
     const before = stored.find((p) => p.n === body.pin);
     const same = (x: { x?: number; y?: number; text: string; t: string }, y: { x?: number; y?: number; text: string; t: string }): boolean => x.x === y.x && x.y === y.y && x.text === y.text && x.t === y.t;
+    // Removing a comment frees its number for reuse. Check the original content too.
+    const previous = body.previous;
+    if (previous && (!before || body.op === 'add' || previous.n !== body.pin || !same(previous, before))) {
+      return c.json({ ok: false as const, error: 'This comment changed. Check the latest comments.' }, 409);
+    }
     const others = (list: typeof stored): Map<number, (typeof stored)[number]> => new Map(list.filter((p) => p.n !== body.pin).map((p) => [p.n, p]));
     const was0 = others(stored);
     const now0 = others(body.pins);

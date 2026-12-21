@@ -6,7 +6,7 @@ import { AT_REST, answering, cardPhase, type CardPhase, type CardPhaseEvent } fr
 import { IDLE, noteOf, pinMode, placingOf, selectedOf, type PinDraft, type PinEvent, type PinMode } from '../src/screens/pin-mode.ts';
 
 const fresh: PinDraft = { cardId: 'c1', n: 2, text: '', saved: false, x: 0.2, y: 0.3 };
-const saved: PinDraft = { cardId: 'c1', n: 1, text: 'old', saved: true, x: 0.5, y: 0.5 };
+const saved: PinDraft = { cardId: 'c1', n: 1, text: 'old', saved: true, t: '2026-01-01T00:00:00.000Z', x: 0.5, y: 0.5 };
 const typed: PinDraft = { ...fresh, text: 'half a thought' };
 
 const modes: Record<string, PinMode> = {
