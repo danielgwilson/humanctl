@@ -118,7 +118,11 @@ async function openBoard(page: Page): Promise<void> {
   await page.locator('[data-slot="board-card"]').first().waitFor({ timeout: 10_000 });
   await page.getByRole('button', { name: 'Show the whole picture' }).first().tap();
   await page.locator(`${VIEWER} .viewer-img`).waitFor({ timeout: 5000 });
-  await page.waitForTimeout(700);
+  // Wait for the opening slide to finish before comparing the bar's exact position.
+  await expect.poll(async () => (await rect(page, '.viewer-done')).y, { timeout: 5000 }).toBe(0);
+  await page.locator(VIEWER).evaluate(async el => {
+    await Promise.allSettled(el.getAnimations().map(a => a.finished));
+  });
 }
 
 describe('pinch and pan in the full-screen viewer', () => {
@@ -150,7 +154,7 @@ describe('pinch and pan in the full-screen viewer', () => {
         const moved = await rect(page, '.viewer-img');
         expect(moved.x).toBeLessThan(big.x - 50);
         expect(moved.width).toBeCloseTo(big.width, 0);
-        // The pan and the pinch voted, pinned, opened a note, and did not close the viewer.
+        // Pinching and panning leave votes and pins alone and keep the viewer open.
         expect(await page.locator(VIEWER).count()).toBe(1);
         expect(await page.getByRole('textbox', { name: /^Comment on pin/ }).count()).toBe(0);
         await pinchIn(cdp, page, 440);
