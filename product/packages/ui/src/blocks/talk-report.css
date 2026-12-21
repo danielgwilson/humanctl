@@ -1,0 +1,9 @@
+/* The recording status sits below the progress line. The card shrinks to make room. */
+.talk-report { flex: none; width: var(--size-column); max-width: calc(100% - 2 * var(--space-gutter)); margin: var(--space-scale-8) auto 0; padding: var(--space-scale-8) var(--space-scale-14); border-radius: var(--radius-control); background: var(--color-bg-grouped); color: var(--color-label-secondary); display: flex; flex-direction: column; gap: var(--space-scale-2); }
+.talk-report-body { display: flex; flex-direction: column; gap: var(--space-scale-2); min-width: 0; overflow-wrap: anywhere; }
+.talk-report-body b { color: var(--color-label-primary); font-weight: 600; }
+.talk-report.is-warn .talk-report-body b { color: var(--color-system-red); }
+.talk-report-actions { display: flex; flex-wrap: wrap; gap: var(--space-scale-4) var(--space-scale-12); }
+.talk-report-action { min-height: var(--size-tap-target); padding: 0 var(--space-scale-4); color: var(--color-tint-text); }
+.talk-report-action.is-quiet { color: var(--color-label-secondary); }
+@variant tablet { .board-shell.is-land .talk-report { width: max(var(--size-column), var(--board-column)); } }

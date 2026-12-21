@@ -6,6 +6,7 @@
 // the card that keeps only what the card has no room for, and the comment bar (lib/hub-taste-host.ts:150-176).
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Sheet } from '../ios/sheet';
+import { Notice } from '../ios/notice';
 import { Glyph } from '../icons/glyph';
 import { Button } from '../primitives/button';
 import { cn } from '../lib/cn';
@@ -27,7 +28,7 @@ export interface BoardDetailsProps {
   chosen?: BoardDir;
   onAnswer: (dir: BoardDir) => void;
   /** The optional comment bar in the footer. Omit it when signed out. */
-  comment?: { value: string; onChange: (text: string) => void; onSend: () => void };
+  comment?: { value: string; onChange: (text: string) => void; onSend: () => void; earlier?: { text: string; restore: () => void } };
   onOpenPicture?: () => void;
   presentation?: 'auto' | 'sheet' | 'panel';
   /** The card's pins: on its picture, listed under it, and the same hold to add one (board.template.html:3925-3929). */
@@ -100,9 +101,9 @@ export function BoardDetails({ open, onOpenChange, card, answers, chosen, onAnsw
   const footer = (
     <div>
       <div ref={noteBox} className="px-gutter pt-8 board-details-note">
-        {comment ? <>
-          <ReplyField value={comment.value} onChange={comment.onChange} onSend={comment.onSend} placeholder="Comment on this card" />
+        {comment && !pins?.edit ? <>
           <p className="board-details-sharing">Comments go to the agent when you send, vote, change cards or leave the page.</p>
+          <ReplyField value={comment.value} onChange={comment.onChange} onSend={comment.onSend} placeholder="Comment on this card" />
         </> : null}
       </div>
       <div className={cn('board-details-answers grid gap-8 px-gutter pt-8 pb-16', four ? 'grid-cols-4 gap-6' : 'grid-cols-3')}>
@@ -127,6 +128,12 @@ export function BoardDetails({ open, onOpenChange, card, answers, chosen, onAnsw
         <div className="board-details-label type-footnote-emphasized text-label-secondary">Details</div>
         <small className="board-details-card block type-footnote text-label-secondary tabular-nums">{`${card.section} · #${card.n}`}</small>
         <h3 className="board-details-card board-details-title">{card.statement ?? card.title}</h3>
+        {comment?.earlier ? (
+          <div className="mt-8 wrap-anywhere">
+            <Notice verbatim title="Check the comments before sending this." text={comment.earlier.text}
+              {...(!comment.value ? { action: { label: 'Restore as comment', onPress: comment.earlier.restore } } : {})} />
+          </div>
+        ) : null}
         {d?.sub ? <p className="board-details-card mt-4 text-pretty wrap-anywhere">{d.sub}</p> : null}
         {card.prompt ? <p className="board-details-card mt-4 type-subheadline text-label-secondary">{card.prompt}</p> : null}
         {drawer && card.picture ? (
@@ -190,7 +197,8 @@ export function BoardDetails({ open, onOpenChange, card, answers, chosen, onAnsw
             selected={pins.selected}
             placing={pins.placing}
             onSelect={(n) => pins.onSelect?.(n)}
-            onEdit={(n) => pins.onOpen(n)}
+            onEdit={(n) => (pins.onEdit ?? pins.onOpen)(n)}
+            edit={pins.edit}
             onRemove={(n) => pins.onRemove?.(n)}
             onPlace={(on) => pins.onPlace?.(on)}
           />

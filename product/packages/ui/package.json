@@ -35,6 +35,7 @@
     "./blocks/voice-note": "./src/blocks/voice-note.tsx",
     "./blocks/voice-recorder": "./src/blocks/voice-recorder.tsx",
     "./blocks/talk-button": "./src/blocks/talk-button.tsx",
+    "./blocks/talk-report": "./src/blocks/talk-report.tsx",
     "./blocks/board-results": "./src/blocks/board-results.tsx",
     "./blocks/board-slip": "./src/blocks/board-slip.tsx",
     "./blocks/board-shell": "./src/blocks/board-shell.tsx",

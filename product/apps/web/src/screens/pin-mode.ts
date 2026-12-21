@@ -1,7 +1,9 @@
 // One mode for pins on the board: placing a pin, writing its note and a picked comment cannot be on together.
 // A pure transition table; board.tsx holds the value and dispatches the events.
 
-export interface PinDraft { cardId: string; n: number; text: string; saved: boolean; x?: number; y?: number }
+// Keep the original timestamp for a saved comment, even if another screen edits it.
+export type PinDraft = { cardId: string; n: number; text: string; x?: number; y?: number }
+  & ({ saved: true; t: string; inline?: true } | { saved: false; inline?: never });
 
 export type PinMode =
   | { kind: 'idle' }

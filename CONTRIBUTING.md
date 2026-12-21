@@ -2,6 +2,12 @@
 
 You can make a first change with Git, Node 24 and a text editor. Use a local clone on macOS or Linux. No account, API key or running agent is needed for tests. To try the product first, follow the [quickstart](README.md#try-it-on-your-computer).
 
+## Report a problem
+
+Open an issue here with what you tried, what happened and what you expected. Include the output of `humanctl --version` without local paths, the server version if known, and your operating system and browser. A small example with invented data helps us reproduce it. For security concerns, follow [the private reporting instructions](SECURITY.md).
+
+Keep discussion and review on the original issue or pull request. If you send a fix, link the issue and include a regression test. Changes to the installed app reach users when a new package is published and their server is upgraded. Check the [release notes](https://github.com/danielgwilson/humanctl/releases) for the version that includes a fix.
+
 ## Make a small change
 
 The meeting planner is a working example of a shell agent. Try adding a phrase such as `Set aside 12 minutes for questions`.

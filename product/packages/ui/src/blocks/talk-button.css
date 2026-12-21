@@ -18,7 +18,14 @@
 .talk-button::after { content: ""; position: absolute; inset: calc((var(--size-tap-target) - var(--size-talk-button)) / -2); }
 .talk-button:active { opacity: .5; }
 .talk-button.is-on { padding: 0 var(--space-scale-10) 0 var(--space-talk-on-start); background: color-mix(in srgb, var(--color-system-red) 14%, transparent); color: var(--color-system-red); }
-.talk-button.is-message { color: var(--color-label-secondary); }
+.talk-button.is-message {
+  flex-direction: column;
+  gap: 0;
+  height: var(--size-tap-target);
+  color: var(--color-label-secondary);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+}
 .talk-button-dot { flex: none; width: var(--size-talk-dot); height: var(--size-talk-dot); border-radius: var(--radius-capsule); background: var(--color-system-red); animation: talk-button-pulse var(--motion-duration-record-pulse) var(--motion-easing-ease-in-out) infinite; }
 
 @keyframes talk-button-pulse { 50% { opacity: .3; } }

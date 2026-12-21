@@ -3,7 +3,7 @@
 .board-details-label { display: none; margin-bottom: var(--space-scale-4); }
 .board-details-zoom::before { content: ""; position: absolute; inset: calc(-1 * var(--space-scale-6)); }
 .board-details-zoom { position: absolute; right: var(--space-scale-10); top: var(--space-scale-10); width: var(--size-zoom-button); height: var(--size-zoom-button); border-radius: var(--radius-capsule); display: grid; place-items: center; color: var(--color-label-on-color); }
-.board-details-sharing { margin: var(--space-scale-6) 0 0; font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
+.board-details-sharing { margin: 0 0 var(--space-scale-6); font: var(--type-footnote); letter-spacing: var(--type-footnote-tracking); color: var(--color-label-secondary); }
 .board-details-note { border-top: var(--size-hairline) solid var(--color-separator-default); }
 [data-presentation="panel"] .board-details-card, [data-presentation="panel"] .board-details-answers { display: none; }
 [data-presentation="panel"] .board-details-label { display: block; }

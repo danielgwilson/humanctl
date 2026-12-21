@@ -16,6 +16,16 @@ type Entry = { date: string; iso: string; title: string; items: string[]; pic?: 
 /* Newest first. Each item names one change a person or an agent can see. */
 const ENTRIES: Entry[] = [
   {
+    date: "December 21, 2026",
+    iso: "2026-12-21",
+    title: "0.21.3 makes Boards easier to use on a phone",
+    items: [
+      "Edit a comment where you wrote it. The field and its controls stay above the keyboard.",
+      "After recording, see whether the audio was saved and which cards got comments. Transcription is optional. Corrections you make to a transcript survive later recordings.",
+      "Pinch to zoom a full-screen picture or the text in card details. Drag to pan a magnified picture and pinch back to fit.",
+    ],
+  },
+  {
     date: "December 15, 2026",
     iso: "2026-12-15",
     title: "0.21 brings the Feed to your computer",

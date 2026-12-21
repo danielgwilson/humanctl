@@ -81,6 +81,35 @@ describe('pins (board.template.html pinSave :1926-1937)', () => {
     const view = await body(await t.req('GET', '/api/boards/p', t.asUser()));
     expect((view.cardList as Json[])[0]?.pins).toEqual([pinned]);
   });
+  it('checks the comment being changed, including a reused number, and stores only the result', async () => {
+    const t = testApp();
+    const token = await t.issue('mac');
+    await t.req('PUT', '/api/boards/p', t.asToken(token), { spec: PICTURES });
+    const put = (b: Json) => t.req('PUT', '/api/boards/p/pins/p1', t.asUser(), b);
+    const first = { n: 1, x: 0.2, y: 0.3, text: 'First', t: '2026-12-02T10:01:00.000Z' };
+    const next = { ...first, text: 'Second' };
+    const moved = { ...next, x: 0.5 };
+    expect((await put({ pins: [first], op: 'add', pin: 1 })).status).toBe(200);
+    expect((await put({ pins: [next], op: 'edit', pin: 1, previous: first })).status).toBe(200);
+    const events = () => t.folder.db.prepare('SELECT count(*) AS n FROM events').get()?.n;
+    const at = events();
+    for (const previous of [first, moved, { ...next, n: 2 }, { ...next, t: 'other' }, { ...next, y: 0.1 }]) {
+      expect((await put({ pins: [first], op: 'edit', pin: 1, previous })).status).toBe(409);
+      expect((await put({ pins: [moved], op: 'move', pin: 1, previous })).status).toBe(409);
+      expect((await put({ pins: [], op: 'remove', pin: 1, previous })).status).toBe(409);
+    }
+    expect(events()).toBe(at);
+    expect((await put({ pins: [moved], op: 'move', pin: 1, previous: next })).status).toBe(200);
+    expect((await put({ pins: [], op: 'remove', pin: 1, previous: moved })).status).toBe(200);
+    expect((await put({ pins: [first], op: 'add', pin: 1, previous: moved })).status).toBe(409);
+    expect((await put({ pins: [first], op: 'add', pin: 1 })).status).toBe(200);
+    expect((await put({ pins: [], op: 'remove', pin: 1, previous: moved })).status).toBe(409);
+    const writes = t.folder.db.prepare('SELECT data FROM pins').all();
+    expect(writes).toHaveLength(1);
+    expect(JSON.parse(String(writes[0]?.data))).toMatchObject({ pins: [first] });
+    expect(writes[0]?.data).not.toContain('previous');
+  });
+
   it('accepts comments without pictures and adds legacy notes to the same thread', async () => {
     const t = testApp();
     const token = await t.issue('mac');

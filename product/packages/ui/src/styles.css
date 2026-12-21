@@ -27,6 +27,7 @@
 @import "./blocks/voice-recorder.css";
 @import "./blocks/reply-field.css";
 @import "./blocks/talk-button.css";
+@import "./blocks/talk-report.css";
 @import "./blocks/board-shell.css";
 @import "./blocks/board-end.css";
 @import "./blocks/board-pins.css";

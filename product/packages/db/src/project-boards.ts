@@ -112,11 +112,14 @@ function commentText(q: Statements, o: string, boardId: unknown, cardId: unknown
 /** Convert a card note to a top-level comment, retaining its author and timestamp. `data.fromNote`
  *  identifies the comment so later edits or deletions affect it and repeated conversions add nothing.
  *  Keep board_notes available to existing readers. */
-export function foldNote(q: Statements, o: string, boardId: unknown, voterId: unknown, cardId: unknown, text: string | null, t: string, at: string, seq: number): void {
+export function foldNote(q: Statements, o: string, boardId: unknown, voterId: unknown, cardId: unknown, text: string | null, t: string, at: string, seq: number, priorTranscript?: string): void {
   const prev = q.get('SELECT pins, file, t, data, created_at FROM pins WHERE owner_id = ? AND board_id = ? AND voter_id = ? AND card_id = ?', o, boardId, voterId, cardId);
   const data = parseJson<J>(prev?.data, {});
   const list = parseJson<J[]>(prev?.pins, []);
-  const mine = typeof data.fromNote === 'number' ? list.findIndex((p) => p.n === data.fromNote) : -1;
+  let mine = typeof data.fromNote === 'number' ? list.findIndex((p) => p.n === data.fromNote) : -1;
+  const marked = mine >= 0 ? Number(data.fromNote) : undefined;
+  // Start a separate comment if the voter corrected the transcript, including during replay.
+  if (mine >= 0 && priorTranscript !== undefined && String(list[mine]!.text ?? '').trim() !== priorTranscript.trim()) mine = -1;
   const words = text?.trim() ?? '';
   let next: J[];
   let from: number | undefined = mine >= 0 ? Number(data.fromNote) : undefined;
@@ -134,7 +137,7 @@ export function foldNote(q: Statements, o: string, boardId: unknown, voterId: un
       next = [...list, { n: from, text: words, t }];
     }
   }
-  if (json(next) === json(list) && from === (mine >= 0 ? Number(data.fromNote) : undefined)) return; // nothing changes: no rewrite
+  if (json(next) === json(list) && from === marked) return; // nothing changes: no rewrite
   // A document the fold made and the note's removal emptied goes with it.
   if (!next.length && !prev?.file && Object.keys(data).every((k) => k === 'pins' || k === 't' || k === 'fromNote')) {
     q.run('DELETE FROM pins WHERE owner_id = ? AND board_id = ? AND voter_id = ? AND card_id = ?', o, boardId, voterId, cardId);
@@ -200,11 +203,14 @@ function applyDoc(q: Statements, ev: EventRecord, p: J): void {
       q.run(`INSERT OR REPLACE INTO votes (owner_id, board_id, voter_id, card_id, v, prev, t, n, sitting, src, data, created_at, updated_at, doc_v) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         o, p.boardId, p.voterId, p.cardId, typeof data.v === 'string' ? data.v : '', str(data.prev), str(data.t), num(data.n), num(data.sitting), str(data.src), ...common, at, ev.seq);
       return;
-    case 'board_notes':
+    case 'board_notes': {
+      const prior = prev ? parseJson<J>(prev.data, {}) : undefined;
       q.run(`INSERT OR REPLACE INTO board_notes (owner_id, board_id, voter_id, card_id, text, t, src, data, created_at, updated_at, doc_v) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         o, p.boardId, p.voterId, p.cardId, typeof data.text === 'string' ? data.text : '', str(data.t), str(data.src), ...common, at, ev.seq);
-      foldNote(q, o, p.boardId, p.voterId, p.cardId, typeof data.text === 'string' ? data.text : null, str(data.t) ?? at, at, ev.seq);
+      foldNote(q, o, p.boardId, p.voterId, p.cardId, typeof data.text === 'string' ? data.text : null, str(data.t) ?? at, at, ev.seq,
+        data.src === 'talk-track' && typeof prior?.text === 'string' ? prior.text : undefined);
       return;
+    }
     case 'pins':
       q.run(`INSERT OR REPLACE INTO pins (owner_id, board_id, voter_id, card_id, pins, file, t, data, created_at, updated_at, doc_v) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         o, p.boardId, p.voterId, p.cardId, json(Array.isArray(data.pins) ? data.pins : []), str(data.file), str(data.t), ...common, at, ev.seq);

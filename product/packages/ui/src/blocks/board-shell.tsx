@@ -4,8 +4,11 @@
 // the feed does (feed-shell), and a screen may not draw its own.
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
+import { useTapTarget } from '../primitives/tap-target';
 
 export interface BoardShellProps {
+  /** Board, reader and card under a press. An update may replace the target before release. */
+  subject?: string;
   /** A NavBar variant="board". */
   bar: ReactNode;
   /** A ProgressBar variant="board". */
@@ -29,11 +32,13 @@ export interface BoardShellProps {
   /** On a stint of the run across boards: the section's name under the progress line, after Up next's play mark
    *  (lib/hub-run-host.ts:56-62). */
   section?: string;
+  /** Recording and transcription status under the progress line (TalkReport). */
+  talk?: ReactNode;
   /** Over the top of the stage: the prediction after an answer (BoardSlip). */
   slip?: ReactNode;
 }
 
-export function BoardShell({ bar, progress, stage, controls, details, rail, panelOpen = false, contained = false, overlay, land = false, section, slip }: BoardShellProps): ReactElement {
+export function BoardShell({ subject, bar, progress, stage, controls, details, rail, panelOpen = false, contained = false, overlay, land = false, section, talk, slip }: BoardShellProps): ReactElement {
   // Disable window scrolling on the board so dragging down cannot trigger Chrome’s pull-to-refresh.
   useEffect(() => {
     if (contained) return undefined;
@@ -41,8 +46,12 @@ export function BoardShell({ bar, progress, stage, controls, details, rail, pane
     root.classList.add('has-board');
     return () => root.classList.remove('has-board');
   }, [contained]);
+  const tap = useTapTarget((target) => {
+    const control = target.closest('button, a, summary, [role="button"], [data-slot="board-card"]');
+    return control ? { control, meaning: subject ?? '' } : null;
+  });
   return (
-    <section data-slot="board-shell" aria-label="Board" className={cn('board-shell', contained ? 'absolute' : 'fixed', panelOpen && 'is-panel-open', land && 'is-land')}>
+    <section {...(contained ? {} : tap)} data-slot="board-shell" aria-label="Board" className={cn('board-shell', contained ? 'absolute' : 'fixed', panelOpen && 'is-panel-open', land && 'is-land')}>
       {bar}
       {progress}
       {section ? (
@@ -51,6 +60,7 @@ export function BoardShell({ bar, progress, stage, controls, details, rail, pane
           <span>{section}</span>
         </div>
       ) : null}
+      {talk}
       {slip ? <div className="board-slip-at">{slip}</div> : null}
       {stage}
       {controls}

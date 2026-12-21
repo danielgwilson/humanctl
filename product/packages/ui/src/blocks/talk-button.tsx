@@ -10,7 +10,7 @@ export interface TalkButtonProps {
   on: boolean;
   /** "0:42" while on. */
   clock?: string;
-  /** "Mic blocked" or "No mic" after a refused start. */
+  /** "Mic blocked" or "No mic" after a refused start. "Audio only" when transcription is unavailable. */
   message?: string;
   onPress: () => void;
 }
@@ -22,7 +22,7 @@ export function TalkButton({ on, clock = '0:00', message, onPress }: TalkButtonP
       data-slot="talk-button"
       aria-pressed={on}
       aria-label={on ? 'Stop the talk track' : 'Record a talk track'}
-      title={on ? 'Recording. Tap to stop.' : 'Record while you swipe. Your server keeps audio even without transcription. Tap again to stop.'}
+      title={on ? 'Recording. Tap to stop.' : message === 'Audio only' ? 'Your server keeps the audio. Transcription is unavailable, so no comments will be added.' : 'Record while you swipe. Your server keeps audio even without transcription. Tap again to stop.'}
       onClick={onPress}
       className={cn('talk-button type-subheadline-medium tabular-nums', on && 'is-on', !on && message && 'is-message')}
     >

@@ -33,9 +33,9 @@ afterAll(async () => {
 });
 
 /** Records about 1.5 s on the open board and returns each talk piece the page sent, as path and status. */
-async function record(page: Page): Promise<string[]> {
+async function record(page: Page, instance: Slice = s): Promise<string[]> {
   const sent: string[] = [];
-  page.on('response', (r) => { if (r.request().method() === 'POST' && r.url().includes('/talk')) sent.push(`${r.url().replace(s.url, '')} ${r.status()}`); });
+  page.on('response', (r) => { if (r.request().method() === 'POST' && r.url().includes('/talk')) sent.push(`${r.url().replace(instance.url, '')} ${r.status()}`); });
   await page.getByRole('button', { name: 'Record a talk track' }).click();
   await page.getByRole('button', { name: 'Stop the talk track' }).waitFor({ timeout: 5000 });
   await page.waitForTimeout(1500);
@@ -67,8 +67,45 @@ describe('the talk track on a board', () => {
     const page = await ctx.newPage();
     await page.goto(`${s.url}/taste/open`);
     await page.locator('[data-slot="board-card"]').first().waitFor({ timeout: 10_000 });
+    await page.getByText('Audio only', { exact: true }).waitFor({ timeout: 5000 });
     expect(await record(page)).toEqual(['/api/boards/open/talk 202']);
+    await page.getByText('Audio saved without a comment', { exact: true }).waitFor({ timeout: 8000 });
     await ctx.close();
+  }, 60_000);
+
+  it('shows the transcribed comment on its card after Stop and remembers a dismissal in this profile', async () => {
+    const instance = await startSlice({ env: { HUMANCTL_TRANSCRIBE: "node -e console.log('Synthetic')" } });
+    const ctx = await signedIn(browser, instance, 'phone-956');
+    try {
+      const put = instance.cli(['boards', 'put', '-', '--id', 'audio'], JSON.stringify(BOARD));
+      if (put.status !== 0) throw new Error(`boards put: ${put.err}`);
+      await ctx.grantPermissions(['microphone'], { origin: instance.url });
+      const page = await ctx.newPage();
+      const calls: Array<{ method: string; profile?: string; take?: string }> = [];
+      page.on('request', r => {
+        if (r.url() !== instance.url + '/api/boards/audio/talk') return;
+        const headers = r.headers();
+        calls.push({ method: r.method(), ...(headers['x-humanctl-profile'] ? { profile: headers['x-humanctl-profile'] } : {}), ...(headers['x-talk-take'] ? { take: headers['x-talk-take'] } : {}) });
+      });
+      await page.goto(instance.url + '/taste/audio');
+      const profile = await page.evaluate(() => document.documentElement.dataset.humanctlProfile);
+      expect(profile).toBeTruthy();
+      await record(page, instance);
+      const report = page.locator('[data-slot="talk-report"]');
+      await report.getByText('Transcript saved on 1 card', { exact: true }).waitFor({ timeout: 10_000 });
+      expect(calls.some(c => c.method === 'GET')).toBe(true);
+      expect(calls.find(c => c.method === 'POST')?.take).toBeTruthy();
+      expect(calls.every(c => c.profile === profile)).toBe(true);
+      await report.getByRole('button', { name: 'See the comment on #1' }).tap();
+      await page.locator('[data-slot="card-comments"]').getByText('Synthetic', { exact: true }).waitFor({ timeout: 5000 });
+      await page.reload();
+      await report.getByRole('button', { name: 'Close', exact: true }).tap({ timeout: 5000 });
+      expect(await page.evaluate(() => localStorage.getItem('humanctl.talk.dismissed:' + document.documentElement.dataset.humanctlProfile))).toContain('audio');
+      expect(await page.evaluate(() => localStorage.getItem('humanctl.talk.dismissed'))).toBeNull();
+    } finally {
+      await ctx.close();
+      await instance.close();
+    }
   }, 60_000);
 
   it('sits before Results in the bar, stops while Results is open and starts again when it closes', async () => {

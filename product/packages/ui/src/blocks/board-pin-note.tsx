@@ -25,6 +25,7 @@ export function BoardPinNote({ n, card, text, saved, onDone, onRemove }: BoardPi
   const [value, setValue] = useState(text);
   const field = useRef<HTMLTextAreaElement>(null);
   const openedAt = useRef(Date.now());
+  const root = useRef<HTMLDivElement>(null);
   const [dock, setDock] = useState(0);
   const done = useRef(false);
   const close = (v: string): void => {
@@ -58,14 +59,22 @@ export function BoardPinNote({ n, card, text, saved, onDone, onRemove }: BoardPi
   }, [value]);
   useEffect(() => {
     const vv = window.visualViewport;
-    const sync = (): void => setDock(vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0);
+    // How far this bar's container ends below the visible bottom. Inside the phone sheet, which already lifts itself
+    // by the keyboard (sheet.tsx), that is 0: the keyboard counts once.
+    const sync = (): void => {
+      const box = root.current;
+      setDock(vv && box ? Math.max(0, Math.round(box.getBoundingClientRect().bottom - (vv.offsetTop + vv.height))) : 0);
+    };
     sync();
+    const watch = root.current && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    if (watch && root.current) watch.observe(root.current);
     vv?.addEventListener('resize', sync);
     vv?.addEventListener('scroll', sync);
     // A phone that is locked or a tab that is left mid-note keeps the note.
     const hide = (): void => { if (document.hidden) close(field.current?.value ?? value); };
     document.addEventListener('visibilitychange', hide);
     return () => {
+      watch?.disconnect();
       vv?.removeEventListener('resize', sync);
       vv?.removeEventListener('scroll', sync);
       document.removeEventListener('visibilitychange', hide);
@@ -73,6 +82,7 @@ export function BoardPinNote({ n, card, text, saved, onDone, onRemove }: BoardPi
   }, []);
   return (
     <div
+      ref={root}
       data-slot="board-pin-note"
       className="pin-note"
       onClick={(e) => {

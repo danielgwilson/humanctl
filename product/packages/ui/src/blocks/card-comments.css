@@ -10,3 +10,9 @@
 @media (hover: hover) and (pointer: fine) {
   .card-comments-kbd { display: inline-block; padding: 0 var(--space-scale-6); border-radius: var(--radius-kbd); background: var(--color-fill-default); color: var(--color-label-secondary); font: var(--type-footnote-emphasized); }
 }
+/* The editor replaces a single bubble in the thread. */
+.card-comment-edit { margin-top: var(--space-scale-16); scroll-margin-block: var(--space-scale-8); }
+.card-comment-edit-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-scale-8); margin-top: var(--space-scale-4); }
+.card-comment-edit-delete { margin-right: auto; }
+.card-comment-act.card-comment-edit-save { color: var(--color-tint-text); }
+.card-comment-edit-save:disabled { opacity: var(--number-opacity-disabled-field); }

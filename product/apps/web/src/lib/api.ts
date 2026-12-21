@@ -197,7 +197,7 @@ export const api = {
   board: (id: string) => call<BoardView>('GET', `/api/boards/${seg(id)}`),
   // The board writes take the board's WriteOpts: the board's hidden flag when the write was made, and keepalive.
   vote: (board: string, card: string, v: string, opts?: WriteOpts) => call<{ v: string }>('PUT', `/api/boards/${seg(board)}/votes/${seg(card)}`, { v, ...(opts?.each ? { each: true } : {}), ...(opts?.undo ? { undo: true } : {}) }, opts),
-  pins: (board: string, card: string, body: { pins: PinView[]; op: 'add' | 'edit' | 'move' | 'remove'; pin: number; w?: number; h?: number }, opts?: WriteOpts) => call<{ pins: PinView[] }>('PUT', `/api/boards/${seg(board)}/pins/${seg(card)}`, body, opts),
+  pins: (board: string, card: string, body: { pins: PinView[]; op: 'add' | 'edit' | 'move' | 'remove'; pin: number; previous?: PinView; w?: number; h?: number }, opts?: WriteOpts) => call<{ pins: PinView[] }>('PUT', `/api/boards/${seg(board)}/pins/${seg(card)}`, body, opts),
   sitting: (board: string, sitting: number, opts?: WriteOpts) => call<BoardView>('POST', `/api/boards/${seg(board)}/sitting`, { sitting }, opts),
   /** Set the cover of a Taste grid tile. Pass false to remove the cover. */
   cover: (board: string, card: string, on: boolean) => call<{ ok: true; cover: BoardCover | null }>('POST', `/api/boards/${seg(board)}/cards/${seg(card)}/cover`, { on }),

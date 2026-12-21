@@ -6,6 +6,8 @@ A meeting planner can ask **“How should the workshop run?”** You type **“1
 
 ## Try it on your computer
 
+**Already using 0.21?** [Upgrade the server and reload your tabs](https://github.com/danielgwilson/humanctl/blob/main/docs/upgrading.md).
+
 **Already using 0.20?** [Check your scripts before updating](#upgrading-from-020). Existing file commands need a `files` prefix.
 
 Use Node.js 24 or newer with npm, a current browser and two terminals. Start in an empty folder. On macOS and Linux, run the following in the first terminal.
@@ -15,7 +17,7 @@ npm install -g humanctl
 humanctl start
 ```
 
-If someone handed you the release archive, use `npm install -g ./humanctl-0.21.2.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
+If someone handed you the release archive, use `npm install -g ./humanctl-0.21.3.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
 
 Open the private link printed by `start` **on this computer**. It works once for ten minutes. Leave this terminal running. The Feed starts empty. In the second terminal, in a folder where you can write a file, run
 
@@ -30,7 +32,7 @@ humanctl demo agenda
 
 ![The planner asks how to run a workshop. A group discussion with 12 minutes for questions produces an agenda with questions from minute 33 to minute 45.](docs/readme-banner.png)
 
-Stop with Ctrl+C in the first terminal. Run `humanctl start` again and open its **new link** to return to the same Feed. Use `humanctl open` in another terminal for a fresh link while the server is running.
+Stop with Ctrl+C in the first terminal. Run `humanctl start` again and open its **new link** to return to the same Feed. Use `humanctl open` in another terminal for a fresh link while the server is running. If a link has expired, open the fresh link in a new tab.
 
 These are small, rules-based agents. They really wait, create files and check their work. They understand the number formats shown in their questions. An unsupported answer brings a clarification instead of a guess.
 

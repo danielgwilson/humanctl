@@ -80,6 +80,7 @@ import sessionList from './session-list';
 import voiceNote from './voice-note';
 import voiceRecorder from './voice-recorder';
 import talkButton from './talk-button';
+import talkReport from './talk-report';
 import boardPins from './board-pins';
 import boardZoomPins from './board-zoom-pins';
 import boardPinNote from './board-pin-note';
@@ -191,6 +192,7 @@ export const entries: Listed[] = [
   { layer: 'blocks', entry: voiceNote },
   { layer: 'blocks', entry: voiceRecorder },
   { layer: 'blocks', entry: talkButton },
+  { layer: 'blocks', entry: talkReport },
   { layer: 'blocks', entry: settingsScreen },
   { layer: 'blocks', entry: themePicker },
   { layer: 'blocks', entry: accentPicker },

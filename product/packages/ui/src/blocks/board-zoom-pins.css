@@ -3,3 +3,5 @@
 .zoom-pins { position: absolute; inset: 0; z-index: var(--z-above); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .zoom-pins .pin-layer { pointer-events: none; }
 .zoom-pins .pin { pointer-events: auto; }
+/* Magnified, a pin keeps its size on screen; the picture and its pins scale together. */
+.zoom-pins .pin { scale: calc(1 / var(--viewer-zoom, 1)); }

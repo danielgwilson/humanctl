@@ -1,8 +1,20 @@
 # Upgrade humanctl
 
-## From 0.21.1
+## From 0.21.1 or 0.21.2
 
-Finish any replies first. Stop the server, install 0.21.2 the same way you installed 0.21.1, then run `humanctl start` again and reload your browser tabs. A local folder installation uses `npx --no-install humanctl start`. The new version uses the same Feed and settings on this computer.
+The server supplies the app to every browser, including paired phones. Finish sending replies and recordings before stopping it. On the computer that runs the Feed, update the same installation under the same account. Keep your data and settings.
+
+For a global installation, stop the server and run
+
+```sh
+npm install -g humanctl@0.21.3
+humanctl --version
+humanctl start
+```
+
+For a folder installation, run `npm install humanctl@0.21.3` in that folder and use `npx --no-install humanctl` for both commands. For a managed server, have the operator update the package and restart the service with its existing configuration.
+
+Reload open tabs on each device. On a Board, open a card and edit one of your comments. The editor should appear in the thread. Voice transcription still requires [server configuration](hosting.md). When enabled, the words appear as saved card comments.
 
 ## From a 0.20 file workspace
 
