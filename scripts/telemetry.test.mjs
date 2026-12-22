@@ -32,6 +32,7 @@ function fixture(t) {
     command: (action, extra) => execute(['--input-type=module', '-e',
       `import { count } from './bin/telemetry.mjs'; await count(${JSON.stringify(action)})`], extra),
     events: () => existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [],
+    demo: (...args) => execute(['dist/bin/humanctl.mjs', 'demo', ...args]),
     marker: join(cwd, '.humanctl-install'),
     cwd,
   }
@@ -76,4 +77,19 @@ test('a contributor checkout does not report installation', t => {
   f.install()
   assert.equal(existsSync(f.marker), false)
   assert.deepEqual(f.events(), [])
+})
+
+test('only a successful demo counts, independent of the JSON flag position', t => {
+  const f = fixture(t)
+  f.install()
+  cpSync('bin/humanctl.mjs', join(folder(f.cwd, 'dist/bin'), 'humanctl.mjs'))
+  cpSync('examples', join(f.cwd, 'examples'), { recursive: true })
+  const cli = join(folder(f.cwd, 'dist/runtime/bin'), 'cli.mjs')
+  writeFileSync(cli, 'console.log(JSON.stringify({ cards: 3 }))')
+  f.demo('board', '--json')
+  f.demo('--json', 'board')
+  f.demo('--help')
+  writeFileSync(cli, 'process.exitCode = 1')
+  assert.throws(() => f.demo('board'), /failed/)
+  assert.deepEqual(f.events().map(c => c.body.event), ['package_installed', 'demo_completed', 'demo_completed'])
 })

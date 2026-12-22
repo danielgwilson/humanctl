@@ -81,6 +81,7 @@ async function demo(cwd) {
   report('complete', `Open the result in your Feed. To read the saved answer later, run\n\n  ${bin} ask get ${ask.key}`, { id: ask.id, key: ask.key, resultId: result.id, resultKey: result.key, file })
 }
 
+export let completed = false
 if (!['agenda', 'slugs', 'board'].includes(job) || args.filter(s => s !== '--json').length !== 1) {
   console.log('Usage  humanctl demo agenda | slugs | board [--json]')
   process.exitCode = job === '--help' ? 0 : 2
@@ -88,6 +89,7 @@ if (!['agenda', 'slugs', 'board'].includes(job) || args.filter(s => s !== '--jso
   const cwd = mkdtempSync(join(tmpdir(), 'workshop-'))
   try {
     await demo(cwd)
+    completed = true
   } catch (error) {
     console.error('humanctl demo  ' + error.message)
     process.exitCode = 1

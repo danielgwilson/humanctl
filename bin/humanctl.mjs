@@ -36,8 +36,8 @@ for example "humanctl files ask list". Existing files stay on disk.`)
 } else if (cmd === 'start' || cmd === 'open' || cmd === 'unpair') {
   await import('./humanctl-server.mjs')
 } else if (cmd === 'demo') {
-  await import('../../examples/demo.mjs')
-  if (!process.exitCode && ['agenda', 'slugs', 'board'].includes(sub)) {
+  const { completed } = await import('../../examples/demo.mjs')
+  if (completed) {
     const { count } = await import('../../bin/telemetry.mjs')
     await count('demo_completed')
   }
