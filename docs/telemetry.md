@@ -21,7 +21,7 @@ For a website funnel, use `surface = site`. Follow visits to `/`, quickstart cli
 
 ## Package
 
-The postinstall script creates a random ID in `.humanctl-install` inside the installed package. This marker is absent from the release archive. Missing or unreadable markers disable runtime counts. npm rebuild preserves the existing ID. A fresh installation can create a new one. Each request has a 900 ms abort timer and no retry. A delivery failure never changes the command result.
+The postinstall script creates a random ID in `.humanctl-install` inside the installed package. This marker is absent from the release archive. Missing or unreadable markers disable runtime counts. npm rebuild preserves the existing ID. A fresh installation can create a new one. Install and demo requests time out after 900 ms. The start request runs in the background with a 3 second timeout to allow for server initialization. No request is retried. A delivery failure never changes the command result.
 
 | Event | Trigger |
 | --- | --- |
