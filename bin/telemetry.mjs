@@ -31,8 +31,11 @@ export async function count(event) {
     const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
     const platform = ['darwin', 'linux', 'win32'].includes(process.platform) ? process.platform : 'other'
     const node = Number(process.versions.node.split('.')[0])
+    // Server initialization can occupy the event loop for most of a second.
+    // Only the background start request can outlive that work.
+    const timeout = event === 'start_requested' ? 3000 : 900
     await fetch('https://humanctl.com/api/metrics', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(900),
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeout),
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ source: 'package', event, id, version, platform, node }),
     })

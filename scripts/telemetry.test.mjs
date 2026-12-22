@@ -16,8 +16,15 @@ function fixture(t) {
   const hook = join(cwd, 'mock.mjs')
   writeFileSync(hook, `
     import { appendFileSync } from 'node:fs'
+    const timeouts = new WeakMap()
+    const timeout = AbortSignal.timeout.bind(AbortSignal)
+    AbortSignal.timeout = ms => {
+      const signal = timeout(ms)
+      timeouts.set(signal, ms)
+      return signal
+    }
     globalThis.fetch = (url, options) => {
-      appendFileSync('calls', JSON.stringify({url, body: JSON.parse(options.body), redirect: options.redirect}) + '\\n')
+      appendFileSync('calls', JSON.stringify({url, body: JSON.parse(options.body), redirect: options.redirect, timeout: timeouts.get(options.signal)}) + '\\n')
       throw Error('test offline')
     }
   `)
@@ -50,6 +57,7 @@ test('one install, start intent and completed demo share only a random package I
   f.command('start_requested', { HUMANCTL_TELEMETRY_DISABLED: 'true' })
   const calls = f.events()
   assert.deepEqual(calls.map(c => c.body.event), ['package_installed', 'start_requested', 'demo_completed'])
+  assert.deepEqual(calls.map(c => c.timeout), [900, 3000, 900])
   assert.equal(new Set(calls.map(c => c.body.id)).size, 1)
   for (const { url, body, redirect } of calls) {
     assert.equal(url, 'https://humanctl.com/api/metrics')
