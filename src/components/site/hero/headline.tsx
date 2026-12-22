@@ -89,14 +89,14 @@ export function Headline({ mode, reduced, children }: { mode: Mode; reduced: boo
         {children}
         <div className={s.controls}>
           {!reduced && (
-            <button type="button" aria-label={paused ? "Play headlines" : "Pause headlines"}
+            <button type="button" title={paused ? "Play headlines" : "Pause headlines"} aria-label={paused ? "Play headlines" : "Pause headlines"}
               onClick={() => setPaused((p) => !p)}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d={paused ? "M4 2l10 6-10 6z" : "M4 3h3v10H4zm5 0h3v10H9z"} />
               </svg>
             </button>
           )}
-          <button type="button" aria-label="Next headline" onClick={next}>
+          <button type="button" title="Next headline" aria-label="Next headline" onClick={next}>
             <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 8h12m-5-5 5 5-5 5" />
             </svg>

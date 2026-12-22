@@ -33,9 +33,9 @@ function dissolve(button: HTMLElement, old: readonly string[]) {
   const start = performance.now();
   let frame = 0;
   const draw = (now: number) => {
-    const t = Math.min(1, Math.max(0, (now - start) / 380));
+    const t = Math.min(1, Math.max(0, (now - start) / 250));
     ctx.clearRect(0, 0, width, height);
-    ctx.globalAlpha = 1 - t;
+    ctx.globalAlpha = 0.55 * (1 - t) ** 2;
     const size = step * (1 - t * 0.8);
     for (const { x, y, dx, dy } of dots) ctx.fillRect(x + dx * t, y + dy * t, size, size);
     if (t < 1) frame = requestAnimationFrame(draw);
@@ -78,11 +78,14 @@ export function transition(button: HTMLElement, old: readonly string[], turn: nu
       animate(leaf(old[i], false), [{ opacity: 1 }, { opacity: 0 }], 80, delay + 220);
       animate(leaf(old[i], true), [flat, { transform: "perspective(600px) rotateX(-90deg)" }], 180, delay);
       animate(leaf(line.textContent ?? "", false), [{ transform: "perspective(600px) rotateX(90deg)" }, flat], 260, delay + 160);
+    } else if (effect === "dissolve") {
+      // Keep the next line legible beneath the outgoing dots.
+      animate(line, [{ opacity: 0.32 }, { opacity: 1 }], 250, 0);
     } else if (effect === "wipe") {
       animate(line, [{ clipPath: "inset(-10% 100% -10% 0)" }, { clipPath: "inset(-10% 0 -10% 0)" }], 400, delay);
     } else {
-      const from = effect === "focus" ? { filter: "blur(5px)" } : { transform: effect === "lift" ? "translateY(.26em)" : "none" };
-      animate(line, [{ ...from, opacity: 0 }, { opacity: 1, transform: "none", filter: "none" }], 370, delay + (stop ? 125 : 0));
+      const from = effect === "focus" ? { filter: "blur(5px)" } : { transform: "translateY(.26em)" };
+      animate(line, [{ ...from, opacity: 0 }, { opacity: 1, transform: "none", filter: "none" }], 370, delay);
     }
   });
   const clear = () => {

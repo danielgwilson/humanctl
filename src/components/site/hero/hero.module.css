@@ -95,8 +95,8 @@
   align-items: center;
 }
 .controls {
-  margin-left: 14px;
-  gap: 2px;
+  margin-left: 12px;
+  gap: 6px;
 }
 .controls button,
 .h1 button {
@@ -109,15 +109,21 @@
 .controls button {
   display: grid;
   place-items: center;
-  width: 34px;
+  width: 36px;
   height: var(--switch-h);
   border-radius: 9px;
-  color: var(--ink-2);
+  background: var(--fill);
+  color: var(--ink);
 }
 .controls button:hover,
 .controls button:focus-visible {
-  color: var(--ink);
-  background: var(--fill);
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+}
+.toolbar button:focus-visible,
+.h1 button:focus-visible {
+  outline: 3px solid var(--tint);
+  outline-offset: 3px;
 }
 .h1 {
   margin-top: var(--switch-gap);
