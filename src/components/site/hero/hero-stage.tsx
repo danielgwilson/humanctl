@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/site-events";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/site/use-in-view";
 import { Headline, type Mode } from "./headline";
@@ -56,7 +57,7 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 function TryThePhone({ steps, onAgain }: { steps: Steps; onAgain: () => void }) {
   const on = steps.findIndex((d) => !d);
   const items: ReactNode[] = [
-    "Try the sample condition and tap a choice.",
+    "Tap “Add condition” for 5 testers, then pick a time.",
     "See how the agent responds.",
     <>
       <a href="#boards">Swipe a board below</a>.
@@ -112,7 +113,7 @@ export function HeroStage({ actions, agent }: { actions: ReactNode; agent: React
   const onReply = useCallback(() => tick(1), [tick]);
 
   useEffect(() => {
-    const onBoard = () => tick(2);
+    const onBoard = () => { track("board_voted"); tick(2); };
     window.addEventListener(BOARD_ANSWER_EVENT, onBoard);
     return () => window.removeEventListener(BOARD_ANSWER_EVENT, onBoard);
   }, [tick]);
@@ -136,8 +137,12 @@ export function HeroStage({ actions, agent }: { actions: ReactNode; agent: React
   return (
     <>
       <div className={s.copy}>
-        <ModeSwitch mode={mode} onChange={setMode} />
-        <Headline mode={mode} reduced={reduced} />
+        <Headline mode={mode} reduced={reduced}>
+          <ModeSwitch mode={mode} onChange={(next) => {
+            if (next !== mode) track(next === "agent" ? "agent_view_opened" : "human_view_opened");
+            setMode(next);
+          }} />
+        </Headline>
         <div className={s.stack}>
           {(["human", "agent"] as const).map((m) => (
             <p key={m} className={s.sub} data-on={mode === m} aria-hidden={mode !== m}>

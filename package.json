@@ -1,6 +1,6 @@
 {
   "name": "humanctl",
-  "version": "0.21.3",
+  "version": "0.22.0",
   "description": "A feed for your agents. Post results, answer questions and vote on boards from your phone or laptop.",
   "engines": {
     "node": ">=22"
@@ -13,6 +13,7 @@
   "files": [
     ".agents/skills/humanctl/SKILL.md",
     ".agents/skills/humanctl/agents/openai.yaml",
+    "bin/telemetry.mjs",
     "dist/bin/humanctl.mjs",
     "dist/bin/humanctl-server.mjs",
     "dist/bin/files.js",
@@ -32,6 +33,7 @@
     "start": "next start",
     "lint": "eslint .",
     "package:check": "node scripts/package-hygiene-check.js",
+    "postinstall": "node bin/telemetry.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
     "leak:scan": "node scripts/leak-scan.mjs --repo",
     "leak:selftest": "node scripts/leak-scan.mjs --selftest",
@@ -52,7 +54,7 @@
     "legacy:test": "npm run pulse:selftest && npm run reader:selftest && npm run commands:selftest && npm run quota:selftest && npm run span:selftest",
     "guides:write": "node scripts/sync-guides.mjs --write",
     "guides:check": "node scripts/sync-guides.mjs",
-    "examples:test": "node --test scripts/examples.test.mjs",
+    "examples:test": "node --test scripts/examples.test.mjs scripts/telemetry.test.mjs",
     "kit:test": "node scripts/test-kit.mjs",
     "phone:check": "node scripts/phone-check.mjs",
     "upgrade:check": "node scripts/upgrade-check.mjs",
@@ -91,6 +93,7 @@
     "eslint-config-next": "16.5.1",
     "fumadocs-core": "16.19.11",
     "next": "16.5.1",
+    "posthog-node": "6.13.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tsup": "^8.5.1",

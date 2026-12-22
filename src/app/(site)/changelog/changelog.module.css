@@ -37,6 +37,7 @@
   max-width: 680px;
 }
 .items li {
+  overflow-wrap: anywhere;
   position: relative;
   padding: 7px 0 7px 22px;
   font: 400 17px/1.55 var(--font-text);

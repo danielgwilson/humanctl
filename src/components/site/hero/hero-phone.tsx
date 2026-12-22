@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/site-events";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { POSTS, RADAR_REPLY, type DemoPost } from "@/components/app-ui/demo";
@@ -149,6 +150,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
     if (!opened || replied) return undefined;
     const t = setTimeout(() => {
       setReplied(true);
+      track("demo_reply_shown");
       onReply();
     }, REPLY_AFTER_MS);
     return () => clearTimeout(t);
@@ -186,6 +188,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
     busy.current = true;
     setInvite(false);
     setChoice(id);
+    track(limited ? "demo_answered_with_condition" : "demo_answered");
     onAnswer();
     if (!reduced && screen.current && zone.current) await settle(screen.current, zone.current, index);
     if (!alive.current) return;
@@ -223,7 +226,7 @@ export function HeroPhone({ reduced, onAnswer, onReply }: Props) {
       onClick={() => { if (!busy.current) setLimited((v) => !v); }}
     >
       <G name="bubble" className="a-ic" />
-      {limited ? condition : "Add condition"}
+      {limited ? condition : "Add condition · 5 testers"}
       {limited ? <span aria-hidden="true">×</span> : null}
     </button>
   ) : undefined;

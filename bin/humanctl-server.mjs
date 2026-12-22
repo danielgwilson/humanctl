@@ -47,5 +47,9 @@ requires an authenticating proxy and HUMANCTL_PROXY_SECRET. Agent access uses to
     if (String(warning).includes('SQLite is an experimental feature') && (rest[0] === 'ExperimentalWarning' || rest[0]?.type === 'ExperimentalWarning')) return
     emit(warning, ...rest)
   }
+  if (process.argv[2] === 'start') {
+    const { count } = await import('../../bin/telemetry.mjs')
+    void count('start_requested')
+  }
   await import('../runtime/bin/server.mjs')
 }

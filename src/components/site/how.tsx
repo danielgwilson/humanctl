@@ -163,7 +163,7 @@ const STEPS: Step[] = [
     t: "Start your Feed.",
     p: "Use Node 24 or newer. Open the private link on this computer and leave the terminal running.",
     cmds: [
-      { c: "npm install -g humanctl", s: "Install the app and command line together." },
+      { c: "npm install -g humanctl", s: "To skip install and usage counts, run export HUMANCTL_TELEMETRY_DISABLED=1 first." },
       { c: "humanctl start", s: "Start with an empty Feed." },
     ],
   },

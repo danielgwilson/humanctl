@@ -1,4 +1,5 @@
 // Exercise a production build on a random loopback port with synthetic settings.
+import { siteInteractions } from './site-interactions.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -116,6 +117,7 @@ try {
         const phone = page.getByRole('region', { name: /Interactive preview/ })
         await page.getByRole('radio', { name: 'Agent', exact: true }).click()
         await page.getByText('Wait for the choice and any conditions.').first().waitFor()
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 1, name + ' Agent width')
         await page.getByRole('radio', { name: 'Human', exact: true }).click()
         await phone.getByRole('button', { name: 'Add condition' }).click()
         await phone.getByText('Only the first 5 testers').waitFor()
@@ -145,6 +147,7 @@ try {
   if (evidence) writeFileSync(join(evidence, 'website.json'), JSON.stringify(result, null, 2) + '\n')
   assert.deepEqual(result.externalOrigins, [])
   assert.deepEqual(result.issues, [])
+  await siteInteractions(browser, base)
   console.log(`Website passed. ${routes.size} pages, ${urls.size} request paths, three viewport sizes, no external requests, production file UI unavailable.`)
 } finally {
   await browser?.close()

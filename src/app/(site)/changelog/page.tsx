@@ -16,6 +16,16 @@ type Entry = { date: string; iso: string; title: string; items: string[]; pic?: 
 /* Newest first. Each item names one change a person or an agent can see. */
 const ENTRIES: Entry[] = [
   {
+    date: "December 22, 2026",
+    iso: "2026-12-22",
+    title: "Headlines, the five-tester demo and telemetry",
+    items: [
+      "Tap the headline to advance or pause it beside the Human and Agent switch. With reduced motion on, it changes only when you ask.",
+      "Try the sample condition to send a build to five testers first.",
+      "The site counts visits and demo actions. From 0.22, the package counts installs, start requests and completed demos. To opt out, set HUMANCTL_TELEMETRY_DISABLED=1 before installing.",
+    ],
+  },
+  {
     date: "December 21, 2026",
     iso: "2026-12-21",
     title: "0.21.3 makes Boards easier to use on a phone",

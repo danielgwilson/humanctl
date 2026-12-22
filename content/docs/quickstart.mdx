@@ -3,13 +3,23 @@ title: Quickstart
 description: Start with an empty Feed, give a planner a decision and a condition, and get a checked agenda. No account, AI model or project required.
 ---
 
-You need Node.js 24 or newer, npm, a browser and two terminals. On macOS or Linux, start in a new folder.
+You need Node.js 24 or newer, npm, a browser and two terminals. One terminal keeps the Feed running. The second runs the sample agent. On macOS or Linux, start in a new folder.
 
 **Already on 0.20?** [Check the upgrade guide](https://github.com/danielgwilson/humanctl/blob/main/docs/upgrading.md) before changing your global install. Existing file commands need a `files` prefix.
 
 ## Open your Feed
 
-```bash title="First terminal"
+Choose **one** block. From 0.22, humanctl counts installs, start requests and completed demos to see how far people get during setup. The counts exclude your work. [What telemetry includes](/docs/faq#telemetry)
+
+```bash title="First terminal · Default install"
+npm install -g humanctl
+humanctl start
+```
+
+Or install with counts off for this copy.
+
+```bash title="First terminal · Without telemetry"
+export HUMANCTL_TELEMETRY_DISABLED=1
 npm install -g humanctl
 humanctl start
 ```

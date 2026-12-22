@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/site-events";
 import { useState } from "react";
 import { G } from "@/components/app-ui/icons";
 import styles from "./copy-line.module.css";
@@ -10,6 +11,7 @@ export function CopyLine({ command, prompt = "$" }: { command: string; prompt?: 
   async function copy() {
     try {
       await navigator.clipboard.writeText(command);
+      track(command.startsWith("npm install ") ? "install_copied" : "command_copied");
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

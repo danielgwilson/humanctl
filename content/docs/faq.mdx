@@ -9,7 +9,23 @@ The local server keeps its database and attachments in `~/.humanctl/public/serve
 
 ## Does anything go to an outside service?
 
-Installation fetches packages from npm. The running app talks to your own server. This build has no third-party analytics or recording. Linking another machine, fetching a remote attachment or taking a web screenshot makes network requests to the addresses you specify. Your proxy, agent, integrations and transcription program each have their own access to the data you give them.
+Installation fetches packages from npm. The running app talks to your own server. See the telemetry settings below for the optional counts. Linking another machine, fetching a remote attachment or taking a web screenshot makes network requests to the addresses you specify. Your proxy, agent, integrations and transcription program each have their own access to the data you give them.
+
+## Telemetry
+
+To turn off counts, run this **before installing** humanctl. For an existing install, set it in each shell that runs humanctl or in your shell profile.
+
+```bash
+export HUMANCTL_TELEMETRY_DISABLED=1
+```
+
+From 0.22, the npm package sends three kinds of events by default. It counts an install, a request to start the Feed and a completed demo. Each event includes the package version, Node major version, operating system family and a random ID for that installation. Reinstalling from scratch gives you a new ID. A shared global install has one ID for everyone using it.
+
+The installer also honors `DO_NOT_TRACK=1` and `CI=1`. Skipping install scripts or opting out at install leaves that copy without an ID, so it sends no later counts. The Feed, boards and other commands have no tracking or replay.
+
+This website counts page visits, demo actions, headline taps, switches between Human and Agent, board votes, links to the quickstart and GitHub, and successful copies. It uses a random ID for this tab. Set Do Not Track or Global Privacy Control in your browser to opt out. The website and package use separate IDs.
+
+Requests go to humanctl.com, which sees the connection IP. It sends only the listed event data to PostHog in the US. No posts, choices, search text, clipboard text, file paths, tokens or private links go into the events.
 
 ## Which agents work with it?
 

@@ -23,7 +23,7 @@ export function environment(home, bin) {
     HOME: home, TMPDIR: home, LANG: 'C.UTF-8', NO_COLOR: '1',
     PATH: [bin, dirname(process.execPath), '/usr/local/bin', '/usr/bin', '/bin'].filter(Boolean).join(':'),
     npm_config_fund: 'false', npm_config_audit: 'false', npm_config_update_notifier: 'false',
-    HUMANCTL_NO_SERVICE_MANAGER: '1', GIT_CONFIG_NOSYSTEM: '1',
+    HUMANCTL_TELEMETRY_DISABLED: '1', HUMANCTL_NO_SERVICE_MANAGER: '1', GIT_CONFIG_NOSYSTEM: '1',
   }
 }
 

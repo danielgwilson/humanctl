@@ -13,6 +13,7 @@ const pkg = require('../package.json')
 const declarations = [
   '.agents/skills/humanctl/SKILL.md',
   '.agents/skills/humanctl/agents/openai.yaml',
+  'bin/telemetry.mjs',
   'dist/bin/humanctl.mjs',
   'dist/bin/humanctl-server.mjs',
   'dist/bin/files.js',
@@ -62,7 +63,8 @@ async function main() {
   process.chdir(path.join(__dirname, '..'))
   assert.deepEqual(pkg.files, declarations)
   assert.deepEqual(pkg.bin, { humanctl: 'dist/bin/humanctl.mjs', 'humanctl-server': 'dist/bin/humanctl-server.mjs' })
-  assert.ok(!pkg.main && !pkg.scripts.install && !pkg.scripts.postinstall && !pkg.scripts.preinstall)
+  assert.equal(pkg.scripts.postinstall, 'node bin/telemetry.mjs')
+  assert.ok(!pkg.main && !pkg.scripts.install && !pkg.scripts.preinstall)
   execFileSync(process.execPath, ['scripts/leak-scan.mjs', '--repo'], { stdio: 'inherit' })
   const dir = scratch('pack')
   let kit

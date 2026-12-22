@@ -68,3 +68,15 @@
     justify-content: center;
   }
 }
+@media (max-width: 370px) {
+  .inner, .links {
+    gap: 12px;
+  }
+  .mark {
+    gap: 6px;
+    font-size: 16px;
+  }
+  .links {
+    font-size: 13px;
+  }
+}
