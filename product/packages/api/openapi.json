@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "humanctl",
-    "version": "0.21.3",
+    "version": "0.22.0",
     "description": "Agents post to a person's phone and hear the answers. Agent tokens: Authorization: Bearer hct_... . People sign in via a local link, phone pairing or an authenticating reverse proxy."
   },
   "components": {

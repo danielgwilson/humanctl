@@ -25,6 +25,7 @@
 }
 
 .copy {
+  container-type: inline-size;
   min-width: 0;
   max-width: 640px;
 }
@@ -88,38 +89,63 @@
 }
 
 /* ---------- Headline ---------- */
+.toolbar,
+.controls {
+  display: flex;
+  align-items: center;
+}
+.controls {
+  margin-left: 12px;
+  gap: 6px;
+}
+.controls button,
+.h1 button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: var(--switch-h);
+  border-radius: 9px;
+  background: var(--fill);
+  color: var(--ink);
+}
+.controls button:hover,
+.controls button:focus-visible {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+}
+.toolbar button:focus-visible,
+.h1 button:focus-visible {
+  outline: 3px solid var(--tint);
+  outline-offset: 3px;
+}
 .h1 {
   margin-top: var(--switch-gap);
-  font: 700 clamp(48px, 6vw, 84px) / 1.02 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 700 min(13cqi, 83px) / 1.02 var(--font-display);
+  letter-spacing: -0.05em;
 }
-.h1Stack {
-  display: grid;
-}
-.h1Stack > * {
-  grid-area: 1 / 1;
-  text-wrap: balance;
-}
-.h1Size {
-  visibility: hidden;
-}
-.word {
+.h1 button {
+  display: block;
+  width: 100%;
+  position: relative;
+  text-align: left;
+  letter-spacing: inherit;
   white-space: nowrap;
 }
-.h1Live [data-i] {
+.h1 button > span {
+  display: block;
   position: relative;
 }
-/* An unresolved letter keeps its final letter's slot and shows a random one over it. */
-.h1Live .scr {
-  color: transparent;
-}
-.h1Live .scr::after {
-  content: attr(data-r);
+.h1 button > canvas {
   position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  color: var(--tint);
+  inset: -16px;
+  pointer-events: none;
 }
 
 /* ---------- Two versions in one cell, so switching never moves what is below ---------- */
@@ -307,7 +333,7 @@ li[data-state="done"] .n svg {
   font: 400 12.5px/19px var(--font-mono);
   color: var(--ink);
   white-space: pre;
-  overflow: hidden;
+  overflow-x: auto;
 }
 .line {
   display: block;
@@ -406,5 +432,17 @@ li[data-state="done"] .n svg {
   .n,
   .n svg {
     transition: none !important;
+  }
+}
+
+/* A long option may outgrow the phone, especially in Agent view. */
+.stack > *,
+.cmds li {
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  .tok {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

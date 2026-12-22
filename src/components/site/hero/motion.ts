@@ -34,7 +34,7 @@ export async function settle(screen: HTMLElement, zone: HTMLElement, chosen: num
   const W = A.width / k;
   const H = A.height / k;
   const tint = getComputedStyle(screen).getPropertyValue("--a-tint-fill").trim() || "#5856d6";
-  Object.assign(zone.style, { position: "relative", height: `${H}px`, overflow: "visible" });
+  Object.assign(zone.style, { position: "relative", height: `${H}px`, overflow: "hidden" });
   btns.forEach((b, i) => {
     const r = R[i];
     if (!r) return;
@@ -54,6 +54,7 @@ export async function settle(screen: HTMLElement, zone: HTMLElement, chosen: num
     const x = (r.left - A.left) / k;
     const w = r.width / k;
     if (i === chosen) {
+      b.style.zIndex = "1";
       runs.push(
         b.animate([{ left: `${x}px`, width: `${w}px` }, { left: "0px", width: `${W}px` }], {
           duration: TAKE,
@@ -69,18 +70,12 @@ export async function settle(screen: HTMLElement, zone: HTMLElement, chosen: num
         }),
       );
     } else {
-      runs.push(
-        b.animate([{ left: `${x}px`, width: `${w}px` }, { left: `${i < chosen ? 0 : W}px`, width: "0px" }], {
-          duration: TAKE,
-          easing: CURVE,
-          fill: "both",
-        }),
-      );
+      // Fade in place behind the selected option so the label never spills off the card.
+      b.style.zIndex = "0";
       runs.push(b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FOLD_FADE, easing: EASE_OUT, fill: "both" }));
     }
   });
   await Promise.all(runs.map((a) => a.finished));
-  zone.style.overflow = "hidden";
   const land = zone.animate([{ height: `${H}px` }, { height: `${LINE_H}px` }], { duration: LAND, easing: CURVE, fill: "both" });
   held?.animate([{ opacity: 1 }, { opacity: 0 }], { delay: HELD_OUT_DELAY, duration: HELD_OUT, easing: EASE_OUT, fill: "both" });
   await land.finished;

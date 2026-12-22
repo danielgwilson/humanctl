@@ -22,6 +22,9 @@ if (!cmd || ['--help', '-h'].includes(cmd)) {
   humanctl-server --help        Self-hosting, tokens and backups
   humanctl files --help         File workspaces from 0.20
 
+Install, start and demo counts go to PostHog via humanctl.com.
+Set HUMANCTL_TELEMETRY_DISABLED=1 to disable. See https://humanctl.com/docs/faq#telemetry
+
 Upgrading from 0.20? Prefix previous commands with "humanctl files",
 for example "humanctl files ask list". Existing files stay on disk.`)
 } else if (cmd === 'files') {
@@ -33,7 +36,11 @@ for example "humanctl files ask list". Existing files stay on disk.`)
 } else if (cmd === 'start' || cmd === 'open' || cmd === 'unpair') {
   await import('./humanctl-server.mjs')
 } else if (cmd === 'demo') {
-  await import('../../examples/demo.mjs')
+  const { completed } = await import('../../examples/demo.mjs')
+  if (completed) {
+    const { count } = await import('../../bin/telemetry.mjs')
+    await count('demo_completed')
+  }
 } else if (['note', 'btw', 'span', 'pulse', 'app', 'watch'].includes(cmd) || (cmd === 'ask' && sub === 'answer')) {
   console.error(`For a 0.20 workspace use "humanctl files ${cmd} …". In the Feed use "humanctl post" to share work and answer in the browser.`)
   process.exitCode = 2

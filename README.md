@@ -10,6 +10,8 @@ A meeting planner can ask **“How should the workshop run?”** You type **“1
 
 **Already using 0.20?** [Check your scripts before updating](#upgrading-from-020). Existing file commands need a `files` prefix.
 
+To skip [telemetry](#privacy), run `export HUMANCTL_TELEMETRY_DISABLED=1` before installing.
+
 Use Node.js 24 or newer with npm, a current browser and two terminals. Start in an empty folder. On macOS and Linux, run the following in the first terminal.
 
 ```sh
@@ -17,7 +19,7 @@ npm install -g humanctl
 humanctl start
 ```
 
-If someone handed you the release archive, use `npm install -g ./humanctl-0.21.3.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
+If someone handed you the release archive, use `npm install -g ./humanctl-0.22.0.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
 
 Open the private link printed by `start` **on this computer**. It works once for ten minutes. Leave this terminal running. The Feed starts empty. In the second terminal, in a folder where you can write a file, run
 
@@ -97,7 +99,9 @@ The phone stays paired for up to 30 days across restarts at the same address. Us
 
 Your SQLite database and attachments stay in `~/.humanctl/public/server`. Settings and the agent token live in `~/.humanctl/public/cli.json`. Keep that folder and browser links private. Each browser can cache recent items and pending votes. Use a private browser profile on shared machines.
 
-Local setup has no analytics or session sharing. Installing uses the npm registry. The CLI sends requests to the server you choose. Posts can include the project or folder name, a workspace ID, agent or session identifiers, and attachments you select. Remote attachments and web screenshots contact their target URLs. Session uploads, hooks and transcription are separate opt-ins. Session summaries cover multiple projects. Only `sessions push --titles` includes prompt excerpts. Hidden controls your view. Agents with the right machine token can still read hidden activity. This build has no third-party analytics or replay. See [privacy and security](https://github.com/danielgwilson/humanctl/blob/main/SECURITY.md).
+By default the npm package counts installs, start requests and completed demos. These events go to humanctl.com and then to PostHog in the US. They contain a random installation ID, package version, OS family and Node major version. The service sees the connection IP. No commands, arguments, paths or Feed contents are sent. Run `export HUMANCTL_TELEMETRY_DISABLED=1` or `export DO_NOT_TRACK=1` before installation to turn counts off for that copy. For existing installs set the variable in each shell or in your profile. CI and installs with scripts disabled skip telemetry. [Details](https://humanctl.com/docs/faq#telemetry)
+
+Session sharing is off by default. Installing uses the npm registry. The CLI sends requests to the server you choose. Posts can include the project or folder name, a workspace ID, agent or session identifiers, and attachments you select. Remote attachments and web screenshots contact their target URLs. Session uploads, hooks and transcription are separate opt-ins. Session summaries cover multiple projects. Only `sessions push --titles` includes prompt excerpts. Hidden controls your view. Agents with the right machine token can still read hidden activity. The Feed has no tracking or replay. See [privacy and security](https://github.com/danielgwilson/humanctl/blob/main/SECURITY.md).
 
 ## Upgrading from 0.20
 

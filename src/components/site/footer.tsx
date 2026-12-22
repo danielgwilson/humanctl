@@ -15,6 +15,7 @@ export function Footer() {
           <Link href="/docs">Docs</Link>
           <Link href="/docs/quickstart">Quickstart</Link>
           <Link href="/changelog">Changelog</Link>
+          <Link href="/docs/faq#telemetry">Privacy</Link>
           <a href="/llms.txt">llms.txt</a>
           <a href={GITHUB_URL}>GitHub</a>
         </nav>

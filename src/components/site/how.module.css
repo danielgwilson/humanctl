@@ -258,6 +258,7 @@
   min-width: 0;
 }
 .cmd > span {
+  overflow-wrap: anywhere;
   padding-left: 4px;
   font: 400 15px/1.45 var(--font-text);
   color: var(--ink-2);

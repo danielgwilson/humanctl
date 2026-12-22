@@ -1,17 +1,19 @@
 "use client";
 
+import { track } from "@/lib/site-events";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { CheckIcon, CopyIcon } from "./icons";
 
-function useCopied(): [boolean, (text: string) => void] {
+function useCopied(code = false): [boolean, (text: string) => void] {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copy = (text: string) => {
     void navigator.clipboard.writeText(text).then(() => {
+      track(code && text.includes("npm install -g humanctl\nhumanctl start") ? "install_copied" : "guide_copied");
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1600);
-    });
+    }).catch(() => setCopied(false));
   };
   return [copied, copy];
 }
@@ -29,7 +31,7 @@ function preAttrs(props: Omit<PreProps, "title" | "allowCopy" | "children" | "cl
 /** A code block from Shiki, with its title when the block has one and a copy button. */
 export function CodeBlock({ title, allowCopy, children, className, ...rest }: PreProps) {
   const pre = useRef<HTMLPreElement>(null);
-  const [copied, copy] = useCopied();
+  const [copied, copy] = useCopied(true);
   const canCopy = allowCopy !== "false" && allowCopy !== false;
   const button = canCopy ? (
     <button

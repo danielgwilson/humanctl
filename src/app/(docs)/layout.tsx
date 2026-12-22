@@ -1,3 +1,4 @@
+import { Metrics } from "@/components/site/metrics";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./docs.css";
@@ -32,7 +33,10 @@ export const viewport: Viewport = {
 export default function DocsRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body>{children}</body>
+      <body>
+        <Metrics />
+        {children}
+      </body>
     </html>
   );
 }

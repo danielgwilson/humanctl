@@ -1,3 +1,4 @@
+import { Metrics } from "@/components/site/metrics";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IconSprite } from "@/components/app-ui/icons";
@@ -37,6 +38,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={inter.variable}>
       <body>
+        <Metrics />
         <IconSprite />
         {children}
       </body>

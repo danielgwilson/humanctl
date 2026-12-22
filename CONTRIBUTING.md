@@ -72,3 +72,7 @@ npm run site:check
 Keep the change focused, include a test, describe what you saw and list the checks you ran. For UI changes include a small screenshot with invented data. Never include real work, browser links, agent logs, home paths or credentials. Check the staged diff, including generated files. See [repository hygiene](docs/repo-hygiene.md) and [security](SECURITY.md) before sharing anything.
 
 Edit agent instructions in `.agents/skills/humanctl/SKILL.md` and hosting instructions in `docs/hosting.md`. Run `npm run guides:write` to update their website copies. For release verification see [the release checklist](docs/releasing.md).
+
+## Check telemetry
+
+See [the event list and verification steps](docs/telemetry.md). Contributor installs and the package test fixtures skip telemetry. The public site tests intercept requests to check the payloads without sending them.
