@@ -16,6 +16,15 @@ type Entry = { date: string; iso: string; title: string; items: string[]; pic?: 
 /* Newest first. Each item names one change a person or an agent can see. */
 const ENTRIES: Entry[] = [
   {
+    date: "December 23, 2026",
+    iso: "2026-12-23",
+    title: "0.22.1 tells you when an update is available",
+    items: [
+      "Run humanctl update --check on the computer running the Feed for the latest version and upgrade steps.",
+      "Interactive starts check npm at most once a day. Set NO_UPDATE_NOTIFIER=1 to turn off automatic checks. You choose when to install and restart.",
+    ],
+  },
+  {
     date: "December 22, 2026",
     iso: "2026-12-22",
     title: "Headlines, the five-tester demo and telemetry",

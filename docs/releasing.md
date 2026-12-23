@@ -1,12 +1,49 @@
 # Verify a release
 
-Use a fresh clone, the Node version in `.nvmrc` and the npm version in `packageManager`. Keep the working tree, Git history and handoff clean.
+Only an authorized maintainer pushes a version tag. That action publishes to npm. The GitHub release stays in draft until a maintainer approves the download.
 
-1. Inspect the diff from the public base and all new commits, filenames, author metadata and binary assets. Review examples and decoded images, including thumbnails and site assets. Use synthetic fixtures for screenshots. Run the repository scans and `git diff --check`.
-2. Match the package and `product/packages/api/src/version.ts` versions. Update public instructions and the changelog. Regenerate OpenAPI with `npm --prefix product run openapi -w @humanctl/api`. Check both lockfiles. Run `npm audit` here and in `product`.
-3. Follow the [package checks](../CONTRIBUTING.md#test-the-package). Run the product tests and phone check. Inspect the unpacked archive and the production site, including network requests. Test a fresh install, a cold restart and a copy from the previous release.
-4. Give a fresh tester only the package and public instructions. Record setup, first useful result and every point of confusion. Repeat after fixing problems. Label browser simulation and any untested device steps.
-5. Rebuild the identical tarball in a fresh checkout. Put its SHA-256 line with two spaces before the basename in `release/VERSION.sha256`, then run `npm run publish:check -- --verify`. Never regenerate a checksum to silence an unexplained difference.
-6. Get approval for the exact public commit, website and tarball. Only an authorized maintainer releases. The tag workflow requires `vVERSION` on current main, runs CI and compares a fresh build against the reviewed digest before publishing that archive with provenance. Confirm that the registry tarball matches, install it from scratch and verify the deployed site and links. If any part fails, stop distribution and record the partial state.
+## Prepare a candidate
 
-The npm tarball pins direct runtime versions. Transitive and platform dependencies are installed by npm. Record the resolved dependency tree for the actual test host separately. Keep evidence, signing material and test outputs outside the public checkout.
+Use a fresh checkout of the public repository with the Node version in `.nvmrc` and the npm version in `packageManager`. Run `npm ci` and `npm run app:install`. Start a release branch from current `origin/main`. Bring in the reviewed changes. Write user-facing notes in `release/VERSION.md` and name the new version in the [changelog](../src/app/(site)/changelog/page.tsx). Check the [installation template](../release/START-HERE.md). Commit the reviewed changes and notes locally.
+
+Replace `VERSION` below with the next stable version, without a leading v.
+
+```sh
+git fetch origin main
+node scripts/prepare-release.mjs prepare VERSION
+git diff --check
+git diff
+```
+
+The helper checks for a clean release branch, current main and an unused tag. It uses [npm version](https://docs.npmjs.com/cli/v11/commands/npm-version/) without creating a commit or tag. It updates the package, root lockfile, CLI version and install examples, then regenerates OpenAPI with `npm --prefix product run openapi -w @humanctl/api`. Review the changes to all six files and commit them locally.
+
+## Review the package
+
+1. Inspect the diff from the public base, new commits, filenames, author metadata and binary assets. Review decoded images, including thumbnails and site assets. Use synthetic fixtures for screenshots. Run the repository scans, check both lockfiles and run `npm audit` here and in `product`.
+2. Run the [package checks](../CONTRIBUTING.md#test-the-package), including the product tests and phone check. Inspect the unpacked archive and production site, including network requests. Test a fresh install, a cold restart and a copy of data from the previous release.
+3. Give a fresh tester only the package and public instructions. Record setup, first useful result and any confusion. Repeat after fixing problems. Distinguish browser simulation from physical device checks.
+4. Keep the approved archive and its SHA-256 outside the checkout. The tarball pins direct runtime versions. Record the dependencies that npm actually installed on each test host. Keep evidence, signing material and test outputs out of Git.
+
+## Record the reviewed bytes
+
+Use a second clean checkout of the same release branch with both dependency sets installed. Replace `SHA256` with the 64 lowercase hex characters from the reviewed archive.
+
+```sh
+node scripts/prepare-release.mjs record VERSION SHA256
+npm run publish:check -- --verify
+python3 scripts/release-kit.py
+```
+
+The record step rebuilds and rehearses the npm publish offline. It writes `release/VERSION.sha256` only on a match and refuses to overwrite an existing digest. Investigate any difference before continuing. Inspect `output/humanctl-VERSION.zip`, its three files and `output/release-notes.md`.
+
+Commit the checksum, push the release branch and run `gh pr create --base main`. Include the exact digest and evidence from the package checks. Get independent review and green CI for the final head before merging.
+
+## Publish and confirm delivery
+
+Verify the live site and links. Compare the merged tree with the reviewed tree and confirm that main still points to the approved release commit. With release approval, push just the `vVERSION` tag on that commit. Watch [Publish](../.github/workflows/publish.yml).
+
+- `publish` runs after CI, checks the tag, current main and reviewed checksum, then publishes the exact archive with provenance.
+- `verify-published` waits for npm's latest version and provenance. It verifies the downloaded bytes and signed source, installs a fresh copy, starts the server and checks the Feed in a browser.
+- `draft-release` rebuilds the ZIP from the registry and attaches it to a GitHub draft. Inspect the draft notes and compare the downloaded attachment against the reviewed ZIP. Publish the draft only after they match. Download the public asset again and check the package and release links.
+
+If verification fails after npm publication, record the partial release and stop further distribution. Check the registry before attempting any recovery. Never republish the same version or move a released tag. For a transient verification failure, use `gh run rerun RUN_ID --failed` after confirming that `publish` succeeded. You can also run `node scripts/verify-published.mjs` on the exact tagged checkout while it is the latest version. If a draft already exists, inspect it before retrying its creation.

@@ -12,9 +12,9 @@ Keep discussion and review on the original issue or pull request. If you send a 
 
 The meeting planner is a working example of a shell agent. Try adding a phrase such as `Set aside 12 minutes for questions`.
 
-1. Run `npm run examples:test`. These tests use Node alone and work before installing packages.
+1. Run `node --test scripts/examples.test.mjs`. These tests use Node alone and work before installing packages.
 2. In `scripts/examples.test.mjs` add an assertion in the agenda test. Use `assert.equal(limitFor('agenda', 'pairs', 'Set aside 12 minutes for questions'), 12)`. Run the test again and observe it fail.
-3. Edit `limitFor` in `examples/work.mjs`. Keep the numeric bounds and reject extra instructions that the example cannot honor. Add a rejection case. Run `npm run examples:test` again.
+3. Edit `limitFor` in `examples/work.mjs`. Keep the numeric bounds and reject extra instructions that the example cannot honor. Add a rejection case. Run `node --test scripts/examples.test.mjs` again.
 
 The tests generate both agenda formats for every supported duration and run the generated JavaScript formatter with both separators at every allowed limit. For other areas see [how the app fits together](product/README.md).
 

@@ -58,3 +58,55 @@ jobs:
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
           npm publish "./output/humanctl-$version.tgz" --ignore-scripts --provenance --access public
+
+  verify-published:
+    needs: publish
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HUMANCTL_CHROME: /usr/bin/google-chrome
+      HUMANCTL_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install -g npm@11.12.1 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify npm download, provenance and installed Feed
+        run: node scripts/verify-published.mjs
+      - if: failure()
+        run: |
+          echo "npm publish already succeeded. Re-run only the failed verification job with gh run rerun $GITHUB_RUN_ID --failed." >> "$GITHUB_STEP_SUMMARY"
+
+  draft-release:
+    needs: verify-published
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Recreate the reviewed kit from the registry
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          mkdir -p output
+          file="humanctl-$version.tgz"
+          curl --fail --silent --show-error --retry 3 "https://registry.npmjs.org/humanctl/-/$file" -o "output/$file"
+          python3 scripts/release-kit.py
+      - name: Leave a draft for the maintainer to inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" "output/humanctl-$version.zip" --verify-tag --draft \
+            --title "humanctl $version" --notes-file output/release-notes.md

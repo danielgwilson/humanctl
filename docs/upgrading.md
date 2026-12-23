@@ -1,6 +1,12 @@
 # Upgrade humanctl
 
-## From 0.21
+## Check for an update
+
+From 0.22.1, run `humanctl update --check` on the server computer. It shows the installed and latest stable versions and prints upgrade steps when a newer version exists. For scripts, add `--json`. An explicit check contacts npm even when automatic checks are off, unless npm is in offline mode. Older installations can use `npm view humanctl version`.
+
+Interactive starts check npm in the background at most once a day. The cache at `~/.cache/humanctl/last-update-check` holds only a timestamp. To disable automatic checks, set `NO_UPDATE_NOTIFIER=1`. They also stay off in CI, without a terminal, during offline operation, when telemetry is disabled or when the install script did not create a marker. A failed lookup leaves the Feed running. Neither check installs software or restarts the server.
+
+## From 0.21 or 0.22
 
 The 0.22 package counts installs, start requests and completed demos by default. Run `export HUMANCTL_TELEMETRY_DISABLED=1` before upgrading to opt out. See [privacy](../README.md#privacy).
 
@@ -9,12 +15,12 @@ The server supplies the app to every browser, including paired phones. Finish se
 For a global installation, stop the server and run
 
 ```sh
-npm install -g humanctl@0.22.0
+npm install -g humanctl@0.22.1
 humanctl --version
 humanctl start
 ```
 
-For a folder installation, run `npm install humanctl@0.22.0` in that folder and use `npx --no-install humanctl` for both commands. For a managed server, have the operator update the package and restart the service with its existing configuration.
+For a folder installation, run `npm install humanctl@0.22.1` in that folder and use `npx --no-install humanctl` for both commands. For a managed server, have the operator update the package and restart the service with its existing configuration.
 
 Reload open tabs on each device. On a Board, open a card and edit one of your comments. The editor should appear in the thread. Voice transcription still requires [server configuration](hosting.md). When enabled, the words appear as saved card comments.
 

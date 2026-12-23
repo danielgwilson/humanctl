@@ -6,6 +6,7 @@ if (!cmd || ['--help', '-h'].includes(cmd)) {
   console.log(`humanctl
 
   humanctl start [--name NAME]  Start a private feed on this computer
+  humanctl update --check       Check npm for a newer version and see upgrade steps
   humanctl open                 Print a fresh browser link
   humanctl open --phone         Pair through the HTTPS address given to start --site
   humanctl unpair               Revoke the phone and pending pairing link
@@ -33,6 +34,9 @@ for example "humanctl files ask list". Existing files stay on disk.`)
 } else if (Number(process.versions.node.split('.')[0]) < 24) {
   console.error('The feed needs Node 24 or newer. File workspaces still work with Node 22 via humanctl files.')
   process.exitCode = 2
+} else if (cmd === 'update') {
+  const { check } = await import('../../bin/update.mjs')
+  await check(process.argv.slice(3))
 } else if (cmd === 'start' || cmd === 'open' || cmd === 'unpair') {
   await import('./humanctl-server.mjs')
 } else if (cmd === 'demo') {
