@@ -8,7 +8,7 @@
 // older CLI sends.
 
 /** The CLI that ships with this server. The CLI reports this same constant. */
-export const CLI_VERSION = '0.22.0';
+export const CLI_VERSION = '0.22.1';
 /** The wire this build speaks. */
 export const WIRE = 1;
 /** The oldest wire this server accepts. */

@@ -11,6 +11,10 @@ The local server keeps its database and attachments in `~/.humanctl/public/serve
 
 Installation fetches packages from npm. The running app talks to your own server. See the telemetry settings below for the optional counts. Linking another machine, fetching a remote attachment or taking a web screenshot makes network requests to the addresses you specify. Your proxy, agent, integrations and transcription program each have their own access to the data you give them.
 
+## How do I get updates?
+
+Run `humanctl update --check` on the computer running the Feed. From 0.22.1, interactive starts also check npm at most once a day. That request sends no installation ID, version or Feed data. Set `NO_UPDATE_NOTIFIER=1` to turn off the automatic lookup. Older versions can use `npm view humanctl version`. Follow the [upgrade guide](https://github.com/danielgwilson/humanctl/blob/main/docs/upgrading.md) and reload your phone after restarting the server.
+
 ## Telemetry
 
 To turn off counts, run this **before installing** humanctl. For an existing install, set it in each shell that runs humanctl or in your shell profile.

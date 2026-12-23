@@ -8,6 +8,8 @@ if (Number(process.versions.node.split('.')[0]) < 24) {
   Start a private Feed on 127.0.0.1. Choose a name and a lowercase machine
   ID on the first run. The default port is 4747. Use --port 0 to find a free
   port. Restart with humanctl start to use the same settings and work.
+  Interactive starts check npm for updates at most daily. Set
+  NO_UPDATE_NOTIFIER=1 to skip that check. Run humanctl update to check now.
 
   For a phone, use ngrok or your own HTTPS proxy. Pass your dedicated
   origin with --site on every start. The proxy can see the contents of
@@ -52,4 +54,8 @@ requires an authenticating proxy and HUMANCTL_PROXY_SECRET. Agent access uses to
     void count('start_requested')
   }
   await import('../runtime/bin/server.mjs')
+  if (process.argv[2] === 'start' && process.stdout.isTTY && process.stderr.isTTY && !process.argv.includes('--json')) {
+    // A slow registry or unavailable cache must never delay starting the Feed.
+    void import('../../bin/update.mjs').then(({ notify }) => notify()).catch(() => {})
+  }
 }

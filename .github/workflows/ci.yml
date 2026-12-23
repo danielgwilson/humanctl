@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -44,6 +45,21 @@ jobs:
       - run: npm run legacy:test
       - run: npm run build:lib
       - run: npm run publish:check
+      - run: python3 scripts/test-release-kit.py
+      - name: Check the reviewed kit on a version change or tag
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python3 scripts/release-kit.py
+          else
+            before=$(git show "$BASE_SHA:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+            after=$(node -p "require('./package.json').version")
+            files=$(git diff --name-only "$BASE_SHA" HEAD)
+            if [[ "$before" != "$after" ]] || grep -Eq '^(release/[0-9]|product/packages/api/src/version\.ts$)' <<< "$files"; then
+              python3 scripts/release-kit.py
+            fi
+          fi
       - run: npm run upgrade:check -- output/humanctl-*.tgz
       - run: npm run kit:test -- output/humanctl-*.tgz
       - run: npm run privacy:check -- output/humanctl-*.tgz

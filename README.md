@@ -19,7 +19,7 @@ npm install -g humanctl
 humanctl start
 ```
 
-If someone handed you the release archive, use `npm install -g ./humanctl-0.22.0.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
+If someone handed you the release archive, use `npm install -g ./humanctl-0.22.1.tgz` for the install step. To keep the installation in this folder, drop `-g` and use `npx --no-install humanctl` in place of `humanctl` in both terminals.
 
 Open the private link printed by `start` **on this computer**. It works once for ten minutes. Leave this terminal running. The Feed starts empty. In the second terminal, in a folder where you can write a file, run
 
@@ -42,6 +42,7 @@ These are small, rules-based agents. They really wait, create files and check th
 | --- | --- |
 | `humanctl demo slugs` | Type `max 18 characters` and choose a separator. The agent writes a JavaScript formatter, runs four tests and shares the source. |
 | `humanctl demo board` | Open **Taste**. Tap a card on your phone to comment before voting. Swipe or use the buttons to rate three workshop ideas. Run `humanctl taste export` to see what the agent learns. |
+| `humanctl update --check` | Check npm for a newer stable version and see [upgrade steps](https://github.com/danielgwilson/humanctl/blob/main/docs/upgrading.md). |
 | `humanctl doctor` | Check the connection, token and live updates. Optional integrations can stay off. |
 
 ## Bring your own agent
@@ -100,6 +101,8 @@ The phone stays paired for up to 30 days across restarts at the same address. Us
 Your SQLite database and attachments stay in `~/.humanctl/public/server`. Settings and the agent token live in `~/.humanctl/public/cli.json`. Keep that folder and browser links private. Each browser can cache recent items and pending votes. Use a private browser profile on shared machines.
 
 By default the npm package counts installs, start requests and completed demos. These events go to humanctl.com and then to PostHog in the US. They contain a random installation ID, package version, OS family and Node major version. The service sees the connection IP. No commands, arguments, paths or Feed contents are sent. Run `export HUMANCTL_TELEMETRY_DISABLED=1` or `export DO_NOT_TRACK=1` before installation to turn counts off for that copy. For existing installs set the variable in each shell or in your profile. CI and installs with scripts disabled skip telemetry. [Details](https://humanctl.com/docs/faq#telemetry)
+
+An interactive `humanctl start` checks npm for a newer version at most once a day. Set `NO_UPDATE_NOTIFIER=1` to skip this. The request includes no installation ID, current version or Feed data. No update is installed automatically.
 
 Session sharing is off by default. Installing uses the npm registry. The CLI sends requests to the server you choose. Posts can include the project or folder name, a workspace ID, agent or session identifiers, and attachments you select. Remote attachments and web screenshots contact their target URLs. Session uploads, hooks and transcription are separate opt-ins. Session summaries cover multiple projects. Only `sessions push --titles` includes prompt excerpts. Hidden controls your view. Agents with the right machine token can still read hidden activity. The Feed has no tracking or replay. See [privacy and security](https://github.com/danielgwilson/humanctl/blob/main/SECURITY.md).
 

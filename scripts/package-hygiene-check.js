@@ -14,6 +14,7 @@ const declarations = [
   '.agents/skills/humanctl/SKILL.md',
   '.agents/skills/humanctl/agents/openai.yaml',
   'bin/telemetry.mjs',
+  'bin/update.mjs',
   'dist/bin/humanctl.mjs',
   'dist/bin/humanctl-server.mjs',
   'dist/bin/files.js',
